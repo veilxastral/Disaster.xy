@@ -1,0 +1,31 @@
+name: Gemini image test
+
+# Quick test: generates one original pixel-art image with the Gemini API.
+# The key comes only from the GEMINI_API_KEY repository secret and is never printed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/review/gemini_test_image.py"
+      - ".github/workflows/gemini-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate test image
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/review/gemini_test_image.py gemini_out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gemini-test
+          path: gemini_out
+          retention-days: 14

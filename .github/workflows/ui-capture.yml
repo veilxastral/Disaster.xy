@@ -1,0 +1,79 @@
+name: UI capture
+
+# Builds the game on GitHub's runner and renders every screen, map,
+# sequence and sprite animation to PNG for review. No secrets are used.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "assets/**"
+      - "tools/review/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/ui-capture.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-capture
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build capture tool
+        run: cargo build --release -p disaster-game --bin ui_capture --bin headless
+
+      - name: Render every screen, map and sequence
+        run: |
+          mkdir -p out
+          ./target/release/ui_capture assets out 2>&1 | tee out/capture.log
+
+      - name: Build review sheets
+        if: always()
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/review/build_sheets.py assets out 2>&1 | tee out/sheets.log
+
+      - name: Run tests
+        if: always()
+        continue-on-error: true
+        run: cargo test --workspace --release 2>&1 | tee out/test.log
+
+      - name: Upload review (sheets, screens, logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: |
+            out/review
+            out/menus_tr
+            out/menus_en
+            out/ingame
+            out/maps
+            out/SUMMARY.txt
+            out/maps_full/SIZES.txt
+            out/*.log
+          retention-days: 30
+
+      - name: Upload raw frames and full-size maps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw
+          path: |
+            out/seq
+            out/maps_full
+            out/languages
+          retention-days: 14

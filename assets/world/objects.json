@@ -1,0 +1,5187 @@
+{
+  "version": 1,
+  "tag_names": [
+    "obj_camerachecker",
+    "obj_corpse",
+    "obj_floor_parent",
+    "obj_hiding_parent",
+    "obj_limpcity_echain1",
+    "obj_menu_button",
+    "obj_platform_jumptrough",
+    "obj_ring",
+    "obj_solid_block",
+    "obj_solid_parent",
+    "obj_spring_parent",
+    "obj_spring_up",
+    "obj_weed_convejor",
+    "obj_weed_lantern"
+  ],
+  "objects": {
+    "obj_abadon_cloud": {
+      "id": 0,
+      "sprite": "spr_am_cloud",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Abandon Mines",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_abandon_face": {
+      "id": 1,
+      "sprite": "spr_am_face",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Abandon Mines",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_abandon_mine": {
+      "id": 2,
+      "sprite": "spr_am_ooh",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Abandon Mines",
+      "events": [
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_abyss": {
+      "id": 3,
+      "sprite": "spr_abyss",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Abyss",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_abyss_target": {
+      "id": 4,
+      "sprite": "spr_abyss_target",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Abyss",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_achivements": {
+      "id": 5,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": true,
+      "folder": "Save",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Alarm_2",
+        "Alarm_3",
+        "Alarm_4",
+        "Alarm_5",
+        "Alarm_6",
+        "Alarm_7",
+        "Create_0",
+        "Draw_64",
+        "Other_3",
+        "Other_4"
+      ]
+    },
+    "obj_act9_bodies": {
+      "id": 6,
+      "sprite": "spr_act9_dead",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Act9",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_act9_instakill": {
+      "id": 7,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Act9",
+      "events": []
+    },
+    "obj_act9_wall": {
+      "id": 8,
+      "sprite": "spr_act9_wall",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Act9",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_1"
+      ]
+    },
+    "obj_aiz_bush": {
+      "id": 9,
+      "sprite": "spr_aiz_decor2",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Angel Island",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_aiz_palm": {
+      "id": 10,
+      "sprite": "spr_aiz_decor",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Angel Island",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_aiz_zipline": {
+      "id": 11,
+      "sprite": "spr_aiz_zipline",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Angel Island",
+      "events": [
+        "Create_0",
+        "Draw_72",
+        "Draw_76",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_aiz_zipline_end": {
+      "id": 12,
+      "sprite": "spr_aiz_zipline",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Angel Island",
+      "events": []
+    },
+    "obj_aiz_zipline_start": {
+      "id": 13,
+      "sprite": "spr_aiz_zipline",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Angel Island",
+      "events": []
+    },
+    "obj_am_collision": {
+      "id": 14,
+      "sprite": "spr_am_collision",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Abandon Mines",
+      "events": []
+    },
+    "obj_am_controller": {
+      "id": 15,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Abandon Mines",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_1",
+        "Step_2"
+      ]
+    },
+    "obj_am_hideobject": {
+      "id": 16,
+      "sprite": "spr_green293",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Abandon Mines",
+      "events": [
+        "Create_0",
+        "Step_1"
+      ]
+    },
+    "obj_amy": {
+      "id": 17,
+      "sprite": "spr_amy_idle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Amy",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_angleallower": {
+      "id": 18,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Angle Stuff",
+      "events": []
+    },
+    "obj_angleanuller": {
+      "id": 19,
+      "sprite": "spr_ramphelper_right",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Angle Stuff",
+      "events": []
+    },
+    "obj_angleanuller_eggsafe": {
+      "id": 20,
+      "sprite": "spr_ramphelper_right",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Angle Stuff",
+      "events": []
+    },
+    "obj_asteroid": {
+      "id": 21,
+      "sprite": "spr_sota2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_asteroid_breakable": {
+      "id": 22,
+      "sprite": "spr_sota",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_asteroid_part": {
+      "id": 23,
+      "sprite": "spr_sota3",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_bigring": {
+      "id": 24,
+      "sprite": "spr_bigring",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_bigring_teleport": {
+      "id": 25,
+      "sprite": "spr_ring_teleport",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Effects",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_blackfadein": {
+      "id": 26,
+      "sprite": "spr_black",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_blackfadeout": {
+      "id": 27,
+      "sprite": "spr_black",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_blackring": {
+      "id": 28,
+      "sprite": "spr_blackring",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_blackring_spawner": {
+      "id": 29,
+      "sprite": "spr_blackring",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Spawners",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_bluespheres_sphere": {
+      "id": 30,
+      "sprite": "spr_blueshperes_sphere",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Blue Spheres",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_bspring_left": {
+      "id": 31,
+      "sprite": "spr_bspring_left",
+      "mask": null,
+      "parent": "obj_spring_up",
+      "ancestors": [
+        "obj_spring_up",
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 3073,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_bspring_right": {
+      "id": 32,
+      "sprite": "spr_bspring_right",
+      "mask": null,
+      "parent": "obj_spring_up",
+      "ancestors": [
+        "obj_spring_up",
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 3073,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_bspring_up": {
+      "id": 33,
+      "sprite": "spr_bspring_up",
+      "mask": null,
+      "parent": "obj_spring_parent",
+      "ancestors": [
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1025,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_camera": {
+      "id": 34,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Alarm_1",
+        "Create_0",
+        "Draw_76"
+      ]
+    },
+    "obj_camerachecker": {
+      "id": 35,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Parents",
+      "events": [
+        "Step_1"
+      ]
+    },
+    "obj_chaos": {
+      "id": 36,
+      "sprite": "spr_chaos_emotion1",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Chaos",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_chaos_kapla": {
+      "id": 37,
+      "sprite": "spr_chaos_kapla",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Chaos",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_config": {
+      "id": 38,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": true,
+      "folder": "Save",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Other_3",
+        "Other_4"
+      ]
+    },
+    "obj_connecting": {
+      "id": 39,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Message",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_controls": {
+      "id": 40,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": true,
+      "folder": "(kok)",
+      "events": [
+        "Create_0",
+        "Draw_64",
+        "Other_4",
+        "Step_1"
+      ]
+    },
+    "obj_corpse": {
+      "id": 41,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 2,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Corpses",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_corpse_amy": {
+      "id": 42,
+      "sprite": "spr_corpse_amy",
+      "mask": null,
+      "parent": "obj_corpse",
+      "ancestors": [
+        "obj_corpse"
+      ],
+      "tag_bits": 2,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Corpses",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_corpse_cream": {
+      "id": 43,
+      "sprite": "spr_corpse_cream",
+      "mask": null,
+      "parent": "obj_corpse",
+      "ancestors": [
+        "obj_corpse"
+      ],
+      "tag_bits": 2,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Corpses",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_corpse_eggman": {
+      "id": 44,
+      "sprite": "spr_corpse_eggman",
+      "mask": null,
+      "parent": "obj_corpse",
+      "ancestors": [
+        "obj_corpse"
+      ],
+      "tag_bits": 2,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Corpses",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_corpse_knux": {
+      "id": 45,
+      "sprite": "spr_corpse_knux",
+      "mask": null,
+      "parent": "obj_corpse",
+      "ancestors": [
+        "obj_corpse"
+      ],
+      "tag_bits": 2,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Corpses",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_corpse_tails": {
+      "id": 46,
+      "sprite": "spr_corpse_tails",
+      "mask": null,
+      "parent": "obj_corpse",
+      "ancestors": [
+        "obj_corpse"
+      ],
+      "tag_bits": 2,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Corpses",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_cream": {
+      "id": 47,
+      "sprite": "spr_cream_fall",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Cream",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_damage": {
+      "id": 48,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": []
+    },
+    "obj_darktower_ball": {
+      "id": 49,
+      "sprite": "spr_darktower_ball",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_darktower_darkness": {
+      "id": 50,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Create_0",
+        "Draw_64"
+      ]
+    },
+    "obj_darktower_fog": {
+      "id": 51,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Draw_64"
+      ]
+    },
+    "obj_darktower_jumpscare": {
+      "id": 52,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_64"
+      ]
+    },
+    "obj_darktower_kapla": {
+      "id": 53,
+      "sprite": "spr_darktower_staloktiti1",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_darktower_sisi": {
+      "id": 54,
+      "sprite": "spr_darktower_staloktiti",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Destroy_0",
+        "Step_2"
+      ]
+    },
+    "obj_darktower_sisipart": {
+      "id": 55,
+      "sprite": "spr_darktower_staloktiti2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_darktower_tailsdoll": {
+      "id": 56,
+      "sprite": "spr_darktower_tailsol",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Dark Tower",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Step_2"
+      ]
+    },
+    "obj_deathtp": {
+      "id": 57,
+      "sprite": "spr_deathtp",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Death Teleporters",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_deathtp_point": {
+      "id": 58,
+      "sprite": "spr_deathtp_point",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Death Teleporters",
+      "events": []
+    },
+    "obj_demon_indicator": {
+      "id": 59,
+      "sprite": "spr_indicator2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_deserttown": {
+      "id": 60,
+      "sprite": "spr_deserttown_tiles",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_deserttown_hide": {
+      "id": 61,
+      "sprite": "spr_deserttown_hide",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": []
+    },
+    "obj_deserttown_hide2": {
+      "id": 62,
+      "sprite": "spr_deserttown_hide2",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": []
+    },
+    "obj_deserttown_i": {
+      "id": 63,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_deserttown_misc": {
+      "id": 64,
+      "sprite": "spr_deserttown_misc",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_deserttown_tiles": {
+      "id": 65,
+      "sprite": "spr_deserttown_misctiles",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_deserttown_trigger": {
+      "id": 66,
+      "sprite": "spr_green",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Desert Town",
+      "events": []
+    },
+    "obj_dotdotdot_i": {
+      "id": 67,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/...",
+      "events": [
+        "Create_0",
+        "Draw_64",
+        "Step_0",
+        "Step_1"
+      ]
+    },
+    "obj_dotdotdot_shitladder": {
+      "id": 68,
+      "sprite": "spr_merfurmu2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/...",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_72",
+        "Step_0"
+      ]
+    },
+    "obj_dotdotdot_trigger": {
+      "id": 69,
+      "sprite": "spr_green",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/...",
+      "events": []
+    },
+    "obj_dotdotdot_trigger2": {
+      "id": 70,
+      "sprite": "spr_abyss",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/...",
+      "events": []
+    },
+    "obj_dotdotdot_trigger3": {
+      "id": 71,
+      "sprite": "spr_green",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/...",
+      "events": []
+    },
+    "obj_egg": {
+      "id": 72,
+      "sprite": "spr_egg_idle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Egg",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_eggstatue": {
+      "id": 73,
+      "sprite": "spr_dot_eggstatue",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/...",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_eggtrack": {
+      "id": 74,
+      "sprite": "spr_eggtrack",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Egg",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_ending": {
+      "id": 75,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_64"
+      ]
+    },
+    "obj_exe": {
+      "id": 76,
+      "sprite": "spr_exe_idle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Original",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_exe_indicator": {
+      "id": 77,
+      "sprite": "spr_indicator",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Original",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_2"
+      ]
+    },
+    "obj_exe_sprindicator": {
+      "id": 78,
+      "sprite": "spr_indicator3",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Original",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_2"
+      ]
+    },
+    "obj_exeller": {
+      "id": 79,
+      "sprite": "spr_exeller_clone",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exeller",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_exeller_clone": {
+      "id": 80,
+      "sprite": "spr_exeller_clone",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exeller",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_exeller_indicator": {
+      "id": 81,
+      "sprite": "spr_indicator",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exeller",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_2"
+      ]
+    },
+    "obj_exeller_indicator_down": {
+      "id": 82,
+      "sprite": "spr_exeller_clonetracker2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exeller",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_2"
+      ]
+    },
+    "obj_exeller_indicator_up": {
+      "id": 83,
+      "sprite": "spr_exeller_clonetracker",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exeller",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_2"
+      ]
+    },
+    "obj_exespawn": {
+      "id": 84,
+      "sprite": "spr_exespawn",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Spawners",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_exetior": {
+      "id": 85,
+      "sprite": "spr_exetior_lost",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exetior",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_exetior_indicator": {
+      "id": 86,
+      "sprite": "spr_indicator",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exetior",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_2"
+      ]
+    },
+    "obj_exetior_stompballs": {
+      "id": 87,
+      "sprite": "spr_exetior_stompballs",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Exes/Exetior",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_fart_ass": {
+      "id": 88,
+      "sprite": "spr_boom",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Fartzone",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_fart_controller": {
+      "id": 89,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Fartzone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_72",
+        "Step_0"
+      ]
+    },
+    "obj_fart_dummy": {
+      "id": 90,
+      "sprite": "spr_fart_dummy",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Fartzone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_fart_mermer": {
+      "id": 91,
+      "sprite": "spr_merfurmu",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Fartzone",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_fart_text": {
+      "id": 92,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Fartzone",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_fart_tile": {
+      "id": 93,
+      "sprite": "spr_fartzone",
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 5,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Fartzone",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_flash": {
+      "id": 94,
+      "sprite": "spr_white",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_floor_parent": {
+      "id": 95,
+      "sprite": null,
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 5,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Parents",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_ghz_controller": {
+      "id": 96,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0",
+        "Draw_72",
+        "Step_0"
+      ]
+    },
+    "obj_ghz_rain": {
+      "id": 97,
+      "sprite": "spr_ghz_rain",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_ghz_slope": {
+      "id": 98,
+      "sprite": "spr_ghz_slope1",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ghz_slope2": {
+      "id": 99,
+      "sprite": "spr_ghz_slope2",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ghz_slope3": {
+      "id": 100,
+      "sprite": "spr_ghz_slope3",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ghz_slope4": {
+      "id": 101,
+      "sprite": "spr_ghz_slope4",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ghz_slope5": {
+      "id": 102,
+      "sprite": "spr_ghz_slope5",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ghz_water": {
+      "id": 103,
+      "sprite": "spr_green",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_ghz_wave": {
+      "id": 104,
+      "sprite": "spr_ghz_wave",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Green Hill",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_granny": {
+      "id": 105,
+      "sprite": "spr_minisnoc_extra",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_hd_collision": {
+      "id": 106,
+      "sprite": "spd_hd_colliison",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Haunt Dream",
+      "events": []
+    },
+    "obj_hd_crystal": {
+      "id": 107,
+      "sprite": "spr_hd_crystal",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Haunt Dream",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_hd_door": {
+      "id": 108,
+      "sprite": "spr_hd_door",
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 5,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Haunt Dream",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Draw_0",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_hd_door2": {
+      "id": 109,
+      "sprite": "spr_hd_door2",
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 5,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Haunt Dream",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Draw_0",
+        "Step_2"
+      ]
+    },
+    "obj_hd_hide": {
+      "id": 110,
+      "sprite": "spr_hd_hide",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Haunt Dream",
+      "events": []
+    },
+    "obj_hd_spring": {
+      "id": 111,
+      "sprite": "spr_hd_spring",
+      "mask": "spr_hd_spring",
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Haunt Dream",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Step_1"
+      ]
+    },
+    "obj_heal_particle": {
+      "id": 112,
+      "sprite": "spr_heal_part",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_heal_progress": {
+      "id": 113,
+      "sprite": "spr_heal",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_1",
+        "Step_2"
+      ]
+    },
+    "obj_hiding_parent": {
+      "id": 114,
+      "sprite": null,
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Parents",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_hn2_slope1": {
+      "id": 115,
+      "sprite": "spr_hs2_slope1",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Hide and Seek 2",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_hn2_slope2": {
+      "id": 116,
+      "sprite": "spr_hs2_slope2",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Hide and Seek 2",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_jack_in_the_box": {
+      "id": 117,
+      "sprite": "spr_hs2_box",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Hide and Seek 2",
+      "events": []
+    },
+    "obj_kaf_slope1": {
+      "id": 118,
+      "sprite": "spr_kindnfair_slope1",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Kind And Fair",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_kaf_slope2": {
+      "id": 119,
+      "sprite": "spr_kindnfair_slope2",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Kind And Fair",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_kaf_speedboobster": {
+      "id": 120,
+      "sprite": "spr_kindnfair_speedboobs",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Kind And Fair",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Step_2"
+      ]
+    },
+    "obj_knux": {
+      "id": 121,
+      "sprite": "spr_knux_idle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Knux",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_leftvitalkivatel": {
+      "id": 122,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Create_0",
+        "Step_0",
+        "Step_1",
+        "Step_2"
+      ]
+    },
+    "obj_level": {
+      "id": 123,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Alarm_1",
+        "Alarm_2",
+        "Create_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_limpcity_echain1": {
+      "id": 124,
+      "sprite": "spr_limpcity_chain1",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 17,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_limpcity_echain2": {
+      "id": 125,
+      "sprite": "spr_limpcity_chain2",
+      "mask": null,
+      "parent": "obj_limpcity_echain1",
+      "ancestors": [
+        "obj_limpcity_echain1",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 17,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": []
+    },
+    "obj_limpcity_eyeA": {
+      "id": 126,
+      "sprite": "spr_limpcity_eye_recharge",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_limpcity_eyeB": {
+      "id": 127,
+      "sprite": "spr_limpcity_eye_recharge",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_limpcity_eyechain": {
+      "id": 128,
+      "sprite": "spr_limpcity_eye_chain",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": [
+        "Create_0",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_limpcity_eyechain2": {
+      "id": 129,
+      "sprite": "spr_limpcity_eye_chain",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_limpcity_hideeye": {
+      "id": 130,
+      "sprite": "spr_limpcity_hideeye",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Limp City",
+      "events": []
+    },
+    "obj_lobby": {
+      "id": 131,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "KeyPress_13",
+        "KeyPress_84",
+        "Step_0"
+      ]
+    },
+    "obj_lobby_blood": {
+      "id": 132,
+      "sprite": "spr_blood2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_lobby_fire": {
+      "id": 133,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_lobby_icon": {
+      "id": 134,
+      "sprite": "spr_lobby_icon",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_lobby_prolet": {
+      "id": 135,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_lobby_votekick": {
+      "id": 136,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Draw_0"
+      ]
+    },
+    "obj_lobby_waiting": {
+      "id": 137,
+      "sprite": "spr_lobby_waiting",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": []
+    },
+    "obj_lobby_white": {
+      "id": 138,
+      "sprite": "spr_white",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Lobby",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_logo": {
+      "id": 139,
+      "sprite": "spr_logo_logos",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Logo",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_77",
+        "Keyboard_1",
+        "Step_0"
+      ]
+    },
+    "obj_majong_controller": {
+      "id": 140,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Majong",
+      "events": [
+        "Create_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_majong_slope": {
+      "id": 141,
+      "sprite": "spr_majong_slope",
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 5,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Majong",
+      "events": []
+    },
+    "obj_majong_sound": {
+      "id": 142,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Majong",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_1"
+      ]
+    },
+    "obj_majong_trigger": {
+      "id": 143,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Majong",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_majong_trigger_point": {
+      "id": 144,
+      "sprite": "spr_deathtp_point",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Majong",
+      "events": []
+    },
+    "obj_marijuna_crystal": {
+      "id": 145,
+      "sprite": "spr_marijuna_crystal",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_crystalcontroller": {
+      "id": 146,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "Alarm_0",
+        "CleanUp_0",
+        "Create_0",
+        "Draw_64",
+        "Draw_77",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_guko": {
+      "id": 147,
+      "sprite": "spr_marijuna_guko",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_judger": {
+      "id": 148,
+      "sprite": "spr_marijuna_judger",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_judgerpor": {
+      "id": 149,
+      "sprite": "spr_marijuna_hueta2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_lavaplatform": {
+      "id": 150,
+      "sprite": "spr_marijuna_lavaplatform",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_platform": {
+      "id": 151,
+      "sprite": "spr_green293",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_marijuna_slops": {
+      "id": 152,
+      "sprite": "spr_marijuna_slopes",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_marjiuna_static": {
+      "id": 153,
+      "sprite": "spr_static",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Marijua",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu": {
+      "id": 154,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_menu_abouttext": {
+      "id": 155,
+      "sprite": "spr_letter1",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_achivements": {
+      "id": 156,
+      "sprite": "spr_achivements",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Mouse_60",
+        "Mouse_61"
+      ]
+    },
+    "obj_menu_achvarrow": {
+      "id": 157,
+      "sprite": "spr_achivarrows",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_menu_button": {
+      "id": 158,
+      "sprite": "spr_menu_buttons",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_menu_character": {
+      "id": 159,
+      "sprite": "spr_menu_egg",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": []
+    },
+    "obj_menu_characters": {
+      "id": 160,
+      "sprite": "spr_menu_characters",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": []
+    },
+    "obj_menu_credits": {
+      "id": 161,
+      "sprite": "spr_menu_credits",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_menu_exeempire": {
+      "id": 162,
+      "sprite": "spr_menu_links2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Mouse_4"
+      ]
+    },
+    "obj_menu_gif": {
+      "id": 163,
+      "sprite": "spr_menu_spin",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_menu_icon": {
+      "id": 164,
+      "sprite": "spr_menu_icon",
+      "mask": null,
+      "parent": "obj_menu_button",
+      "ancestors": [
+        "obj_menu_button"
+      ],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_join": {
+      "id": 165,
+      "sprite": "spr_menu_buttons",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_link1": {
+      "id": 166,
+      "sprite": "spr_menu_links2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_menu_link2": {
+      "id": 167,
+      "sprite": "spr_menu_links",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_menu_mobilebutton": {
+      "id": 168,
+      "sprite": "spr_mobile_button",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_menu_mobilebutton2": {
+      "id": 169,
+      "sprite": "spr_mobile_emotionbutton",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_menu_mobiledpad": {
+      "id": 170,
+      "sprite": "spr_mobile_dpad",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_menu_money": {
+      "id": 171,
+      "sprite": "spr_counter",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_menu_moneys": {
+      "id": 172,
+      "sprite": "spr_pay_us_money",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_particle": {
+      "id": 173,
+      "sprite": "spr_menu_particle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_menu_particlespawner": {
+      "id": 174,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_menu_pet": {
+      "id": 175,
+      "sprite": "spr_menu_icon",
+      "mask": null,
+      "parent": "obj_menu_button",
+      "ancestors": [
+        "obj_menu_button"
+      ],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_secret": {
+      "id": 176,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Step_2"
+      ]
+    },
+    "obj_menu_serverbutton": {
+      "id": 177,
+      "sprite": "spr_menu_public",
+      "mask": null,
+      "parent": "obj_menu_button",
+      "ancestors": [
+        "obj_menu_button"
+      ],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_skin": {
+      "id": 178,
+      "sprite": "spr_menu_skin",
+      "mask": null,
+      "parent": "obj_menu_button",
+      "ancestors": [
+        "obj_menu_button"
+      ],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_2"
+      ]
+    },
+    "obj_menu_slider": {
+      "id": 179,
+      "sprite": "spr_menu_slider",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_taunt": {
+      "id": 180,
+      "sprite": "spr_menu_icon",
+      "mask": null,
+      "parent": "obj_menu_button",
+      "ancestors": [
+        "obj_menu_button"
+      ],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_text": {
+      "id": 181,
+      "sprite": "spr_menu_buttons",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": []
+    },
+    "obj_menu_textbox": {
+      "id": 182,
+      "sprite": "spr_menu_textbox",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_textpanel": {
+      "id": 183,
+      "sprite": "spr_menu_textpanel",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_togglebutton": {
+      "id": 184,
+      "sprite": "spr_menu_buttons",
+      "mask": null,
+      "parent": "obj_menu_button",
+      "ancestors": [
+        "obj_menu_button"
+      ],
+      "tag_bits": 32,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_menu_version": {
+      "id": 185,
+      "sprite": "spr_letter1",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Main Menu",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_menu_waiting": {
+      "id": 186,
+      "sprite": "spr_menu_waiting",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Message",
+      "events": [
+        "Alarm_0",
+        "CleanUp_0",
+        "Create_0",
+        "Draw_64",
+        "KeyPress_13",
+        "KeyPress_84",
+        "Step_0"
+      ]
+    },
+    "obj_menu_waitkick": {
+      "id": 187,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Message",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Draw_0"
+      ]
+    },
+    "obj_message": {
+      "id": 188,
+      "sprite": "spr_menu_error",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Message",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_minigame": {
+      "id": 189,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Alarm_2",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Other_5",
+        "Step_0"
+      ]
+    },
+    "obj_minisnoc": {
+      "id": 190,
+      "sprite": "spr_minisnoc",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Alarm_2",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_minisnoc_eggy": {
+      "id": 191,
+      "sprite": "spr_minisnoc_graveyard",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Alarm_0",
+        "CleanUp_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_minisnoc_eggy2": {
+      "id": 192,
+      "sprite": "spr_minisnoc_mcbigtasty",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_minisnoc_fade": {
+      "id": 193,
+      "sprite": "spr_sota",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_minisnoc_pil": {
+      "id": 194,
+      "sprite": "spr_dust",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Mingame",
+      "events": [
+        "Alarm_0",
+        "Create_0"
+      ]
+    },
+    "obj_movingspike": {
+      "id": 195,
+      "sprite": "spr_spike_moving",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Spikes",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_1"
+      ]
+    },
+    "obj_nap_controller": {
+      "id": 196,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_nap_iceblock": {
+      "id": 197,
+      "sprite": "spr_nap_iceblock",
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 5,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_nap_iceblock_part": {
+      "id": 198,
+      "sprite": "spr_nap_iceblock_part",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_nap_icespike": {
+      "id": 199,
+      "sprite": "spr_nap_icespike",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": []
+    },
+    "obj_nap_snow": {
+      "id": 200,
+      "sprite": "spr_nap_snow",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_nap_snowball": {
+      "id": 201,
+      "sprite": "spr_nap_snowball",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_nap_snowball_part": {
+      "id": 202,
+      "sprite": "spr_nap_snowball_part",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_nap_snowball_waypoint": {
+      "id": 203,
+      "sprite": "spr_snbway",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": []
+    },
+    "obj_nap_trigger": {
+      "id": 204,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Nasty Paradise",
+      "events": []
+    },
+    "obj_netclient": {
+      "id": 205,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": true,
+      "folder": "(kok)",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Draw_77",
+        "Other_4",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_np_background": {
+      "id": 206,
+      "sprite": "background_notperf",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_72"
+      ]
+    },
+    "obj_np_controller": {
+      "id": 207,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_np_teleporn": {
+      "id": 208,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_np_white": {
+      "id": 209,
+      "sprite": "spr_white",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_npring": {
+      "id": 210,
+      "sprite": "spr_bigring",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_parallax": {
+      "id": 211,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_72"
+      ]
+    },
+    "obj_pet_chao": {
+      "id": 212,
+      "sprite": "spr_pet_chao",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pet_dadol": {
+      "id": 213,
+      "sprite": "spr_pet_daldol",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_pet_egg": {
+      "id": 214,
+      "sprite": "spr_pet_egg",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pet_flicky": {
+      "id": 215,
+      "sprite": "spr_pet_flicky",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pet_majin": {
+      "id": 216,
+      "sprite": "spr_pet_majin",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pet_metal": {
+      "id": 217,
+      "sprite": "spr_pet_metal",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pet_mknux": {
+      "id": 218,
+      "sprite": "spr_pet_mknux",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pet_secret": {
+      "id": 219,
+      "sprite": "spr_pet_tits",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Pets",
+      "events": [
+        "Create_0",
+        "Draw_76",
+        "Step_0"
+      ]
+    },
+    "obj_pf_lift": {
+      "id": 220,
+      "sprite": "spr_pf_lift",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Priceless Freedom",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_72",
+        "Draw_76",
+        "Step_0",
+        "Step_1",
+        "Step_2"
+      ]
+    },
+    "obj_platform_jumptrough": {
+      "id": 221,
+      "sprite": "spr_platform",
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Solid",
+      "events": []
+    },
+    "obj_player_POVODOK": {
+      "id": 222,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_player_puppet": {
+      "id": 223,
+      "sprite": "spr_merfurmu",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Alarm_2",
+        "CleanUp_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_72",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_player_sensorAL": {
+      "id": 224,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorAR": {
+      "id": 225,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorBL": {
+      "id": 226,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorBR": {
+      "id": 227,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorL": {
+      "id": 228,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorR": {
+      "id": 229,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorTL": {
+      "id": 230,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_sensorTR": {
+      "id": 231,
+      "sprite": "spr_sensor",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Sensors",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_player_warning": {
+      "id": 232,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_75"
+      ]
+    },
+    "obj_playerui": {
+      "id": 233,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_64"
+      ]
+    },
+    "obj_puppet_tail": {
+      "id": 234,
+      "sprite": "spr_tails_tail2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Tails",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_72",
+        "Step_2"
+      ]
+    },
+    "obj_quickeffect": {
+      "id": 235,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Effects",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_quickeffect_fade": {
+      "id": 236,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Effects",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_ravinemist_bush": {
+      "id": 237,
+      "sprite": "spr_ravinemist_bush",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Ravine Mist",
+      "events": []
+    },
+    "obj_ravinemist_bush_animated": {
+      "id": 238,
+      "sprite": "spr_ravinemist_bush_animated",
+      "mask": null,
+      "parent": "obj_hiding_parent",
+      "ancestors": [
+        "obj_hiding_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 9,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Ravine Mist",
+      "events": []
+    },
+    "obj_ravinemist_controller": {
+      "id": 239,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Ravine Mist",
+      "events": [
+        "Create_0",
+        "Draw_64"
+      ]
+    },
+    "obj_ravintmist_shard": {
+      "id": 240,
+      "sprite": "spr_ravinemist_shard",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Ravine Mist",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_redring": {
+      "id": 241,
+      "sprite": "spr_redring",
+      "mask": null,
+      "parent": "obj_ring",
+      "ancestors": [
+        "obj_ring",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 129,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_redring_screen": {
+      "id": 242,
+      "sprite": "spr_redring_fore",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_redring_screen2": {
+      "id": 243,
+      "sprite": "spr_redring_fore",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_results": {
+      "id": 244,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Results",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_results_icon": {
+      "id": 245,
+      "sprite": "spr_results_icons",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Menus/Results",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_revival_puppet": {
+      "id": 246,
+      "sprite": "spr_revival",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Create_0",
+        "Step_2"
+      ]
+    },
+    "obj_rightvitalkivatel": {
+      "id": 247,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Not Perfect",
+      "events": [
+        "Create_0",
+        "Step_0",
+        "Step_1",
+        "Step_2"
+      ]
+    },
+    "obj_ring": {
+      "id": 248,
+      "sprite": "spr_ring",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 129,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_ring_spawner": {
+      "id": 249,
+      "sprite": "spr_ring",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Spawners",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ringpart": {
+      "id": 250,
+      "sprite": "spr_ringpart",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Step_2"
+      ]
+    },
+    "obj_ringspawn": {
+      "id": 251,
+      "sprite": "spr_ringspawn",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Spawners",
+      "events": []
+    },
+    "obj_rmzsonic": {
+      "id": 252,
+      "sprite": "spr_ravinemist_sonic",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Ravine Mist",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_sally": {
+      "id": 253,
+      "sprite": "spr_sally_idle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Sally",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_shadertest": {
+      "id": 254,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "(kok)",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "KeyPress_65",
+        "KeyPress_68",
+        "KeyPress_83"
+      ]
+    },
+    "obj_solid_block": {
+      "id": 255,
+      "sprite": "spr_block",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Solid",
+      "events": []
+    },
+    "obj_solid_block2": {
+      "id": 256,
+      "sprite": "spr_block2",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Solid",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_solid_parent": {
+      "id": 257,
+      "sprite": null,
+      "mask": null,
+      "parent": "obj_floor_parent",
+      "ancestors": [
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Parents",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_soundemitter": {
+      "id": 258,
+      "sprite": "spr_soundemitter",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Spawners",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Step_2"
+      ]
+    },
+    "obj_spawnpoint": {
+      "id": 259,
+      "sprite": "spr_spawnpoint",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Spawners",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_spike": {
+      "id": 260,
+      "sprite": "spr_spike",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 517,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Spikes",
+      "events": [
+        "Create_0",
+        "Draw_0"
+      ]
+    },
+    "obj_spile_r": {
+      "id": 261,
+      "sprite": "spr_spike_r",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Spikes",
+      "events": []
+    },
+    "obj_spring_left": {
+      "id": 262,
+      "sprite": "spr_spring_left",
+      "mask": null,
+      "parent": "obj_spring_up",
+      "ancestors": [
+        "obj_spring_up",
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 3073,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_spring_parent": {
+      "id": 263,
+      "sprite": null,
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1025,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Parents",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Create_0"
+      ]
+    },
+    "obj_spring_right": {
+      "id": 264,
+      "sprite": "spr_spring_right",
+      "mask": null,
+      "parent": "obj_spring_up",
+      "ancestors": [
+        "obj_spring_up",
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 3073,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_spring_up": {
+      "id": 265,
+      "sprite": "spr_spring_up",
+      "mask": null,
+      "parent": "obj_spring_parent",
+      "ancestors": [
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 3073,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_suddendeath": {
+      "id": 266,
+      "sprite": "spr_sudden_death",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/General & UI",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_64"
+      ]
+    },
+    "obj_surv_indicator": {
+      "id": 267,
+      "sprite": "spr_sindicator",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_surv_lampindicator": {
+      "id": 268,
+      "sprite": "spr_sindicator3",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Alarm_0",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_surv_ringindicator": {
+      "id": 269,
+      "sprite": "spr_sindicator2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Step_0"
+      ]
+    },
+    "obj_tails": {
+      "id": 270,
+      "sprite": "spr_tails_idle",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Tails",
+      "events": [
+        "Alarm_4",
+        "Create_0",
+        "Draw_0",
+        "Draw_64",
+        "Draw_76",
+        "Other_7",
+        "Step_0",
+        "Step_2"
+      ]
+    },
+    "obj_tails_projectile": {
+      "id": 271,
+      "sprite": "spr_tails_ray",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Tails",
+      "events": [
+        "Collision_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_tails_tail": {
+      "id": 272,
+      "sprite": "spr_tails_tail2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Player/Survivors/Tails",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_72",
+        "Step_2"
+      ]
+    },
+    "obj_tile": {
+      "id": 273,
+      "sprite": "spr_green293",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_1"
+      ]
+    },
+    "obj_unlockables": {
+      "id": 274,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": true,
+      "folder": "Save",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Other_3"
+      ]
+    },
+    "obj_vv_barrel": {
+      "id": 275,
+      "sprite": "spr_vv_barrel",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Volcano Valley",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_vv_barrel2": {
+      "id": 276,
+      "sprite": "spr_vv_barrel2",
+      "mask": null,
+      "parent": "obj_camerachecker",
+      "ancestors": [
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Volcano Valley",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_vv_lavacolumn": {
+      "id": 277,
+      "sprite": "spr_vv_lavacolumn",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Volcano Valley",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_vv_vase": {
+      "id": 278,
+      "sprite": "spr_vv_vase",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Volcano Valley",
+      "events": [
+        "CleanUp_0",
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_vv_vasepiece": {
+      "id": 279,
+      "sprite": "spr_vv_vasepiece",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Volcano Valley",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_warning": {
+      "id": 280,
+      "sprite": "spr_warning",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects",
+      "events": [
+        "Step_0"
+      ]
+    },
+    "obj_weed": {
+      "id": 281,
+      "sprite": null,
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Alarm_0",
+        "Alarm_1",
+        "Create_0",
+        "Draw_64",
+        "Draw_72",
+        "Step_0"
+      ]
+    },
+    "obj_weed_convejor": {
+      "id": 282,
+      "sprite": "spr_weed_convejor",
+      "mask": null,
+      "parent": "obj_solid_parent",
+      "ancestors": [
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 4613,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_weed_convejor2": {
+      "id": 283,
+      "sprite": "spr_weed_convejor2",
+      "mask": null,
+      "parent": "obj_weed_convejor",
+      "ancestors": [
+        "obj_weed_convejor",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 4613,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": []
+    },
+    "obj_weed_convejor3": {
+      "id": 284,
+      "sprite": "spr_weed_convejor3",
+      "mask": null,
+      "parent": "obj_weed_convejor",
+      "ancestors": [
+        "obj_weed_convejor",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 4613,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": []
+    },
+    "obj_weed_ghost": {
+      "id": 285,
+      "sprite": "spr_weed_prizraks",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_72"
+      ]
+    },
+    "obj_weed_ghost2": {
+      "id": 286,
+      "sprite": "spr_weed_prizraks2",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_72"
+      ]
+    },
+    "obj_weed_lantern": {
+      "id": 287,
+      "sprite": "spr_weed_latern",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 8192,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_weed_lantern2": {
+      "id": 288,
+      "sprite": "spr_weed_chain",
+      "mask": null,
+      "parent": "obj_weed_lantern",
+      "ancestors": [
+        "obj_weed_lantern"
+      ],
+      "tag_bits": 8192,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_weed_lantern3": {
+      "id": 289,
+      "sprite": "spr_weed_chain2",
+      "mask": null,
+      "parent": "obj_weed_lantern",
+      "ancestors": [
+        "obj_weed_lantern"
+      ],
+      "tag_bits": 8192,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Step_0"
+      ]
+    },
+    "obj_weed_light": {
+      "id": 290,
+      "sprite": "spr_weed_light",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0",
+        "Draw_0",
+        "Draw_64"
+      ]
+    },
+    "obj_weed_selfinsert": {
+      "id": 291,
+      "sprite": "spr_selfinsert",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Draw_0"
+      ]
+    },
+    "obj_weed_slope": {
+      "id": 292,
+      "sprite": "spr_weed_slopus",
+      "mask": null,
+      "parent": "obj_solid_block",
+      "ancestors": [
+        "obj_solid_block",
+        "obj_solid_parent",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 773,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_weed_slopus": {
+      "id": 293,
+      "sprite": "spr_weed_slopnus",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_weed_zone": {
+      "id": 294,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/Weed Zone",
+      "events": []
+    },
+    "obj_ycr_slope": {
+      "id": 295,
+      "sprite": "spr_ycr_slope",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/You Cant Run",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ycr_slope2": {
+      "id": 296,
+      "sprite": "spr_ycr_slope2",
+      "mask": null,
+      "parent": "obj_platform_jumptrough",
+      "ancestors": [
+        "obj_platform_jumptrough",
+        "obj_floor_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 69,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/You Cant Run",
+      "events": [
+        "Create_0"
+      ]
+    },
+    "obj_ycr_smoke": {
+      "id": 297,
+      "sprite": "spr_smoke",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/You Cant Run",
+      "events": [
+        "Create_0",
+        "Step_0"
+      ]
+    },
+    "obj_ycr_smokearea": {
+      "id": 298,
+      "sprite": "spr_red",
+      "mask": null,
+      "parent": null,
+      "ancestors": [],
+      "tag_bits": 0,
+      "visible": false,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Specific/You Cant Run",
+      "events": [
+        "Create_0",
+        "Destroy_0",
+        "Step_0"
+      ]
+    },
+    "obj_yspring_up": {
+      "id": 299,
+      "sprite": "spr_yspring_up",
+      "mask": null,
+      "parent": "obj_spring_parent",
+      "ancestors": [
+        "obj_spring_parent",
+        "obj_camerachecker"
+      ],
+      "tag_bits": 1025,
+      "visible": true,
+      "solid": false,
+      "persistent": false,
+      "folder": "Game Objects/Level Objects/Springs",
+      "events": [
+        "Create_0"
+      ]
+    }
+  }
+}

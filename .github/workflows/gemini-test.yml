@@ -7,11 +7,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/review/gemini_test_image.py"
+      - "tools/gemini/test_image.py"
       - ".github/workflows/gemini-test.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate:
@@ -22,7 +22,17 @@ jobs:
       - name: Generate test image
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 tools/review/gemini_test_image.py gemini_out
+        run: python3 tools/gemini/test_image.py gemini_out
+      - name: Publish result to the gemini-test branch
+        if: always()
+        run: |
+          cd gemini_out
+          git init -q -b gemini-test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Gemini test output for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-test
       - uses: actions/upload-artifact@v4
         if: always()
         with:

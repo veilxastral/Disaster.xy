@@ -24,7 +24,7 @@ PROMPT = (
     "a blood-red moon behind thin clouds, dark crimson and deep navy tones, "
     "parallax-ready layers, eerie and quiet."
 )
-MODELS = ["gemini-nano-banana-3", "gemini-3.1-flash-image", "gemini-3-pro-image"]
+MODELS = ["gemini-nano-banana-3", "gemini-3.1-flash-image", "gemini-3.1-flash-lite-image", "gemini-3-pro-image", "gemini-2.5-flash-image"]
 
 body = json.dumps({
     "contents": [{"parts": [{"text": PROMPT}]}],
@@ -48,10 +48,11 @@ for model in MODELS:
             msg = ""
         msg = msg.replace(key, "***")[:300]
         log.write(f"{model}: HTTP {e.code} {msg}\n")
-        print(f"{model}: HTTP {e.code}")
+        print(f"{model}: HTTP {e.code} {msg}")
         continue
     except Exception as e:
         log.write(f"{model}: {type(e).__name__}\n")
+        print(f"{model}: {type(e).__name__}")
         continue
     for cand in data.get("candidates", []):
         for part in cand.get("content", {}).get("parts", []):

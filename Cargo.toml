@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/disaster-assets",
+    "crates/disaster-core",
+    "crates/disaster-game",
+]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+[profile.dev]
+opt-level = 1

@@ -1,0 +1,16 @@
+# Build output
+/target/
+**/target/
+
+# Signing keys and secrets: never commit
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+local.properties
+.env
+.env.*
+google-services.json

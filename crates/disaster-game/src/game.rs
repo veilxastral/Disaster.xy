@@ -489,11 +489,25 @@ pub const CR_RULE_HZ: Rect = (248, 206, 220, 24);
 pub const CR_LAUNCH_BTN: Rect = (248, 238, 220, 26);
 
 // Full-screen Online Lobby
-pub const LOB_BOT_ADD: Rect = (14, 234, 60, 22);
-pub const LOB_BOT_REM: Rect = (78, 234, 60, 22);
-pub const LOB_SPEC_BTN: Rect = (142, 234, 66, 22);
-pub const LOB_READY_BTN: Rect = (228, 232, 114, 26);
-pub const LOB_START_BTN: Rect = (348, 232, 116, 26);
+pub const LOB_MAP_ART: Rect = (12, 36, 224, 60);
+pub const LOB_BOT_ADD: Rect = (12, 238, 72, 26);
+pub const LOB_BOT_REM: Rect = (88, 238, 72, 26);
+pub const LOB_SPEC_BTN: Rect = (164, 238, 72, 26);
+pub const LOB_READY_BTN: Rect = (248, 238, 106, 26);
+pub const LOB_START_BTN: Rect = (362, 238, 106, 26);
+pub const LOB_CHAT: Rect = (248, 150, 220, 80);
+/// One player card in the 2x4 grid under the map.
+fn lob_slot_rect(i: usize) -> Rect {
+    let col = (i % 2) as i32;
+    let row = (i / 2) as i32;
+    (12 + col * 114, 116 + row * 30, 110, 27)
+}
+/// One portrait in the 6x2 character grid.
+fn lob_char_rect(i: usize) -> Rect {
+    let col = (i % 6) as i32;
+    let row = (i / 6) as i32;
+    (248 + col * 37, 50 + row * 40, 34, 37)
+}
 
 // Full-screen Mode Select cards
 // Offline first: it is the full game. Online is the preview.
@@ -2067,10 +2081,7 @@ impl Game {
                         // All 11 playable characters (6 Survivors + 5 EXEs) in 6x2 portrait grid
                         let mut picked = false;
                         for ci in 0..LOBBY_CHARS.len() {
-                            let col = (ci % 6) as i32;
-                            let row = (ci / 6) as i32;
-                            let cr: Rect = (228 + col * 40, 52 + row * 34, 37, 31);
-                            if hit(cr, t) {
+                            if hit(lob_char_rect(ci), t) {
                                 self.select_sfx();
                                 self.chosen_idx = ci;
                                 self.chosen = LOBBY_CHARS[ci];
@@ -2081,7 +2092,7 @@ impl Game {
                         }
                         if !picked {
                             let msgs = if self.is_tr() { QUICK_CHAT_TR } else { QUICK_CHAT_EN };
-                            if hit((228, 140, 236, 86), t) {
+                            if hit(LOB_CHAT, t) {
                                 let idx = (self.frame_no as usize / 15) % msgs.len();
                                 self.select_sfx();
                                 self.online.push_chat(&self.player_name, msgs[idx]);
@@ -2137,7 +2148,7 @@ impl Game {
                     // Three steppers, then three switches, down the right side.
                     for row_idx in 0..3usize {
                         let ry = offline_row_y(row_idx);
-                        let st: Rect = (OFFLINE_ROW_X + OFFLINE_ROW_W - 112, ry + 2, 108, 22);
+                        let st: Rect = (OFFLINE_ROW_X + OFFLINE_ROW_W - 102, ry + 2, 98, 22);
                         let minus_r = crate::ui::theme::stepper_minus(st);
                         let row_r: Rect = (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26);
                         if hit(minus_r, t) {
@@ -3777,131 +3788,109 @@ impl Game {
                 }
             }
             Scene::OnlineLobby => {
+                use crate::ui::theme as t;
                 use crate::ui_pack::UiPack;
                 let is_tr = self.is_tr();
+                let f = &self.hd_font;
                 self.draw_crimson_bg(out, 122);
-                let cur_map = self.rooms.get(self.selected_map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
-                let top_pill = format!("{} | {}/{}", cur_map, self.online.slots.len(), self.online.active_max_players);
-                self.draw_fs_header(
-                    out,
-                    &self.online.active_name,
-                    Some((&top_pill, pack(135, 248, 178, 255))),
-                );
+                let n_maps = self.rooms.len().max(1);
+                let map_idx = self.selected_map_idx.min(n_maps - 1);
+                self.draw_fs_header(out, &self.online.active_name, None);
 
-                // Left Panel: Players List (8 slots) + Bots + Spectate toggle
-                UiPack::draw_crimson_panel(out, (8, 34, 206, 228), pack(195, 44, 62, 240));
-                let p_hdr = if is_tr {
-                    format!("Oyuncular ({}/{}) {}", self.online.slots.len(), self.online.active_max_players, self.online.active_code)
-                } else {
-                    format!("Players ({}/{}) {}", self.online.slots.len(), self.online.active_max_players, self.online.active_code)
-                };
-                self.hd_font.draw_in_rect(out, &p_hdr, (14, 37, 194, 13), 7.8, TextAlign::Center, pack(185, 236, 255, 255));
-                for si in 0..self.online.active_max_players.min(8) {
-                    let ry = 52 + si as i32 * 22;
-                    if let Some(sl) = self.online.slots.get(si) {
-                        out.ui_fill_rect(14, ry, 194, 20, if sl.ready { pack(24, 36, 30, 242) } else { pack(26, 9, 14, 238) });
-                        out.ui_rect_outline(14, ry, 194, 20, if sl.is_spectator { pack(95, 215, 255, 240) } else if sl.ready { pack(95, 240, 155, 240) } else { pack(155, 38, 52, 220) });
-                        if sl.is_host {
-                            UiPack::blit_fit_rect(out, &self.ui.ico_crown, (16, ry + 4, 12, 12));
+                // Left: the map as a banner, then the players.
+                let code = self.online.active_code.trim_start_matches('#').to_string();
+                self.draw_map_art(out, map_idx, LOB_MAP_ART, Some(&format!("#{}", code)));
+                let n_players = self.online.slots.iter().filter(|s| !s.is_spectator).count();
+                let max_p = self.online.active_max_players.clamp(1, 8);
+                t::caption(out, f, (12, 100, 160, 12), &format!("{}  {}/{}", if is_tr { "OYUNCULAR" } else { "PLAYERS" }, n_players, max_p));
+                for si in 0..max_p {
+                    let r = lob_slot_rect(si);
+                    match self.online.slots.get(si) {
+                        Some(sl) => {
+                            out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::SURFACE_HI);
+                            let edge = if sl.ready && !sl.is_spectator { t::POSITIVE } else { t::LINE };
+                            out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, edge);
+                            if sl.ready && !sl.is_spectator {
+                                out.ui_fill_rect_raw(r.0, r.1, 2, r.3, t::POSITIVE);
+                            }
+                            self.draw_profile_icon(out, sl.icon, (r.0 + 4, r.1 + 4, 19, 19));
+                            let ck = LOBBY_CHARS[sl.char_idx % LOBBY_CHARS.len()];
+                            let name_w = if sl.is_host { r.2 - 44 } else { r.2 - 30 };
+                            f.draw_in_rect(out, &sl.name, (r.0 + 27, r.1 + 2, name_w, 13), t::T_SMALL, TextAlign::Left, t::TEXT);
+                            if sl.is_host {
+                                UiPack::blit_fit_rect(out, &self.ui.ico_crown, (r.0 + r.2 - 15, r.1 + 3, 11, 10));
+                            }
+                            let sub = if sl.is_spectator {
+                                (if is_tr { "İzleyici" } else { "Spectator" }).to_string()
+                            } else if sl.is_bot {
+                                format!("{} · Bot", kind_title(ck))
+                            } else if sl.ready {
+                                format!("{} · {}", kind_title(ck), if is_tr { "Hazır" } else { "Ready" })
+                            } else {
+                                kind_title(ck).to_string()
+                            };
+                            let sub_col = if sl.is_spectator { t::INFO } else if sl.ready { t::POSITIVE } else { t::TEXT_MUTED };
+                            f.draw_in_rect(out, &sub, (r.0 + 27, r.1 + 14, r.2 - 30, 11), t::T_MIN, TextAlign::Left, sub_col);
                         }
-                        self.draw_profile_icon(out, sl.icon, (29, ry + 3, 14, 14));
-                        let ck = LOBBY_CHARS[sl.char_idx % LOBBY_CHARS.len()];
-                        self.hd_font.draw_in_rect(out, &format!("{} [{}]", sl.name, kind_title(ck)), (46, ry + 3, 110, 14), 7.2, TextAlign::Left, 0xFFFFF4F6);
-                        let st = if sl.is_spectator {
-                            if is_tr { "İzleyici" } else { "Spec" }
-                        } else if sl.ready {
-                            if is_tr { "Hazır" } else { "Ready" }
-                        } else if is_tr {
-                            "Bekle"
-                        } else {
-                            "Wait"
-                        };
-                        let st_col = if sl.is_spectator {
-                            pack(120, 232, 255, 255)
-                        } else if sl.ready {
-                            pack(110, 255, 165, 255)
-                        } else {
-                            pack(235, 185, 195, 255)
-                        };
-                        self.hd_font.draw_in_rect(out, st, (156, ry + 3, 48, 14), 6.8, TextAlign::Right, st_col);
-                    } else {
-                        out.ui_fill_rect(14, ry, 194, 20, pack(18, 6, 10, 210));
-                        out.ui_rect_outline(14, ry, 194, 20, pack(95, 28, 40, 180));
-                        self.hd_font.draw_in_rect(out, if is_tr { "- Boş Yuva -" } else { "- Empty Slot -" }, (16, ry + 3, 190, 14), 7.2, TextAlign::Center, pack(160, 110, 120, 235));
+                        None => {
+                            out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(22, 18, 24, 150));
+                            out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::rgba(255, 255, 255, 18));
+                            f.draw_in_rect(out, if is_tr { "Boş" } else { "Open" }, r, t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
+                        }
                     }
                 }
-                draw_btn(out, &self.hd_font, LOB_BOT_ADD, "+Bot", pack(26, 98, 56, 244), pack(105, 245, 155, 255), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, LOB_BOT_REM, "-Bot", pack(105, 22, 34, 244), pack(245, 86, 98, 255), 0xFFFFFFFF);
-                let sp_lbl = if self.online.self_spectating {
-                    if is_tr { "İzle: ON" } else { "Spec: ON" }
-                } else if is_tr {
-                    "İzle"
+                let can_add = self.online.slots.len() < max_p;
+                let has_bot = self.online.slots.iter().any(|s| s.is_bot);
+                t::button(out, f, LOB_BOT_ADD, "+ Bot", if can_add { t::Btn::Secondary } else { t::Btn::Disabled });
+                t::button(out, f, LOB_BOT_REM, "- Bot", if has_bot { t::Btn::Secondary } else { t::Btn::Disabled });
+                let spec_style = if !self.online.active_allow_spectator {
+                    t::Btn::Disabled
+                } else if self.online.self_spectating {
+                    t::Btn::Selected
                 } else {
-                    "Spec"
+                    t::Btn::Secondary
                 };
-                draw_btn(
-                    out, &self.hd_font, LOB_SPEC_BTN, sp_lbl,
-                    if self.online.self_spectating { pack(20, 92, 138, 248) } else { pack(34, 11, 18, 240) },
-                    if self.online.active_allow_spectator { pack(95, 228, 255, 245) } else { pack(110, 34, 48, 180) },
-                    0xFFFFFFFF,
-                );
+                t::button(out, f, LOB_SPEC_BTN, if is_tr { "İzle" } else { "Watch" }, spec_style);
 
-                // Right Panel: 11-Char Selection + Chat + Ready/Start (ZERO gold!)
-                UiPack::draw_crimson_panel(out, (220, 34, 252, 228), pack(195, 44, 62, 240));
-                self.hd_font.draw_in_rect(out, if is_tr { "Karakter Seçimi (6 Kurtulan + 5 EXE)" } else { "Character Select (6 Survivors + 5 EXEs)" }, (226, 37, 240, 13), 7.8, TextAlign::Center, pack(235, 195, 205, 255));
+                // Right: pick a character, chat, ready and start.
+                t::caption(out, f, (248, 36, 220, 12), if is_tr { "KARAKTERİN" } else { "YOUR CHARACTER" });
                 for (ci, &k) in LOBBY_CHARS.iter().enumerate() {
-                    let col = (ci % 6) as i32;
-                    let row = (ci / 6) as i32;
-                    let cr: Rect = (228 + col * 40, 52 + row * 34, 37, 31);
+                    let cr = lob_char_rect(ci);
                     let sel = ci == self.chosen_idx % LOBBY_CHARS.len();
-                    out.ui_fill_rect(cr.0, cr.1, cr.2, cr.3, if sel { pack(22, 68, 98, 248) } else { pack(30, 10, 16, 240) });
-                    out.ui_rect_outline(cr.0, cr.1, cr.2, cr.3, if sel { pack(95, 232, 255, 255) } else { pack(175, 42, 58, 235) });
+                    out.ui_fill_rect_raw(cr.0, cr.1, cr.2, cr.3, if sel { t::PRIMARY_DEEP } else { t::SURFACE });
+                    out.ui_rect_outline_raw(cr.0, cr.1, cr.2, cr.3, if sel { t::PRIMARY_HI } else { t::LINE });
                     if k.is_exe() {
-                        let espr = exe_icon_sprite(k);
-                        self.bank.draw_fit_box(out, espr, 0, cr.0 + 4, cr.1 + 2, 29, 18, 1.0, 0xFFFFFFFF);
+                        self.bank.draw_fit_box(out, exe_icon_sprite(k), 0, cr.0 + 3, cr.1 + 3, 28, 22, 1.0, 0xFFFFFFFF);
                     } else {
-                        self.bank.draw_fit_box(out, "spr_playerhealth", ci * 7, cr.0 + 6, cr.1 + 2, 25, 18, 1.0, 0xFFFFFFFF);
+                        self.bank.draw_fit_box(out, "spr_playerhealth", ci * 7, cr.0 + 3, cr.1 + 3, 28, 22, 1.0, 0xFFFFFFFF);
                     }
                     let nm = match k {
+                        Kind::Knux => "Knux",
                         Kind::Exe => "EXE",
-                        Kind::Exetior => "Exetr",
-                        Kind::Exeller => "Exllr",
-                        Kind::Rewrite => "Rewrt",
                         _ => kind_title(k),
                     };
-                    self.hd_font.draw_in_rect(out, nm, (cr.0 + 2, cr.1 + 21, cr.2 - 4, 9), 5.8, TextAlign::Center, if sel { pack(175, 246, 255, 255) } else { 0xFFFFE6EA });
+                    f.draw_in_rect(out, nm, (cr.0 + 1, cr.1 + 25, cr.2 - 2, 11), t::T_MIN, TextAlign::Center, if sel { t::TEXT } else { t::TEXT_DIM });
                 }
-                let sel_line = format!(
-                    "{}: {}  |  {}: {}",
-                    if is_tr { "Seçilen" } else { "Picked" },
-                    kind_title(self.chosen),
-                    if is_tr { "Harita" } else { "Map" },
-                    cur_map
-                );
-                self.hd_font.draw_in_rect(out, &sel_line, (228, 123, 236, 14), 7.6, TextAlign::Left, pack(160, 244, 255, 255));
+                let team = if self.chosen.is_exe() { "EXE" } else if is_tr { "Kurtulan" } else { "Survivor" };
+                f.draw_in_rect(out, &format!("{} · {}", kind_title(self.chosen), team), (248, 132, 220, 14), t::T_BODY, TextAlign::Left, t::TEXT);
 
-                // Room Chat box (`(228, 140, 236, 86)`)
-                out.ui_fill_rect(228, 140, 236, 86, pack(14, 4, 8, 246));
-                out.ui_rect_outline(228, 140, 236, 86, pack(155, 36, 52, 230));
-                self.hd_font.draw_in_rect(out, if is_tr { "Oda Sohbeti (Hızlı mesaj için dokun)" } else { "Room Chat (Tap for quick chat)" }, (233, 143, 226, 12), 6.8, TextAlign::Left, pack(235, 165, 175, 255));
-                let start_c = self.online.chat.len().saturating_sub(5);
-                for (ci, line) in self.online.chat[start_c..].iter().enumerate() {
-                    self.hd_font.draw_in_rect(out, line, (233, 157 + ci as i32 * 13, 226, 12), 7.2, TextAlign::Left, 0xFFFFEEF0);
+                t::panel(out, LOB_CHAT);
+                let start_c = self.online.chat.len().saturating_sub(4);
+                if self.online.chat.is_empty() {
+                    f.draw_in_rect(out, if is_tr { "Sohbet boş. Hızlı mesaj için dokun." } else { "No messages. Tap for a quick message." }, LOB_CHAT, t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
+                } else {
+                    for (ci, line) in self.online.chat[start_c..].iter().enumerate() {
+                        f.draw_in_rect(out, line, (LOB_CHAT.0 + 8, LOB_CHAT.1 + 5 + ci as i32 * 15, LOB_CHAT.2 - 16, 14), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                    }
                 }
 
                 let is_ready = self.online.slots.first().map(|s| s.ready).unwrap_or(true);
-                draw_btn(
-                    out, &self.hd_font, LOB_READY_BTN,
-                    if is_ready { if is_tr { "Hazır ✓" } else { "Ready ✓" } } else if is_tr { "Hazır Ol" } else { "Set Ready" },
-                    if is_ready { pack(24, 112, 66, 248) } else { pack(44, 14, 22, 244) },
-                    if is_ready { pack(105, 245, 155, 255) } else { pack(220, 56, 72, 250) },
-                    0xFFFFFFFF,
+                t::button(
+                    out, f, LOB_READY_BTN,
+                    if is_ready { if is_tr { "Hazırım ✓" } else { "Ready ✓" } } else if is_tr { "Hazır Ol" } else { "Get Ready" },
+                    if is_ready { t::Btn::Selected } else { t::Btn::Secondary },
                 );
-                draw_btn(
-                    out, &self.hd_font, LOB_START_BTN,
-                    if is_tr { "Maça Başla" } else { "Start Match" },
-                    pack(168, 24, 42, 252), pack(255, 92, 110, 255), 0xFFFFFFFF,
-                );
+                t::button(out, f, LOB_START_BTN, if is_tr { "Maça Başla" } else { "Start Match" }, t::Btn::Primary);
             }
             Scene::OfflineSetup => {
                 use crate::ui_pack::UiPack;
@@ -3940,7 +3929,7 @@ impl Game {
                     for (ri, (lbl, val)) in steppers.iter().enumerate() {
                         let ry = offline_row_y(ri);
                         t::row(out, f, (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26), lbl, 100);
-                        t::stepper(out, f, (OFFLINE_ROW_X + OFFLINE_ROW_W - 112, ry + 2, 108, 22), val);
+                        t::stepper(out, f, (OFFLINE_ROW_X + OFFLINE_ROW_W - 102, ry + 2, 98, 22), val);
                     }
                     let switches = [
                         (self.tr(Key::EscapeRing), self.match_cfg.escape_ring_enabled),

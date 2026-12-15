@@ -699,6 +699,14 @@ impl HdFont {
         })
     }
 
+    /// True when `c` draws as itself (or its plain letter), not as '?'.
+    pub fn can_render(&self, c: char) -> bool {
+        c == ' ' || self.glyphs.contains_key(&(c as u32)) || {
+            let (base, _) = decompose_unicode(c);
+            self.glyphs.contains_key(&(base as u32))
+        }
+    }
+
     #[inline]
     fn glyph(&self, c: char) -> Option<&HdGlyph> {
         self.glyphs

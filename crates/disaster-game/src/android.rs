@@ -8,7 +8,7 @@
 
 use crate::assets::AssetIo;
 use crate::audio_out;
-use crate::game::{controls_from_touches_with_sens, Controls, Game};
+use crate::game::{controls_from_touches_with_sens, Controls, Game, TextField};
 use crate::gfx::{Frame, SCREEN_H, SCREEN_W};
 use android_activity::input::{InputEvent, KeyAction, Keycode, MotionAction};
 use android_activity::{AndroidApp, InputStatus, MainEvent, PollEvent, WindowManagerFlags};
@@ -692,6 +692,184 @@ fn keycode_to_name(k: Keycode) -> Option<&'static str> {
     }
 }
 
+
+/// The phone's own keyboard, through a small dialog in MainActivity.
+/// Raw JNI by function-table index (the indices are fixed by the JNI spec).
+mod ime {
+    use std::ffi::{c_char, c_void, CString};
+
+    type Env = *mut *const *const c_void;
+    type Vm = *mut *const *const c_void;
+
+    const EXCEPTION_CLEAR: usize = 17;
+    const DELETE_LOCAL_REF: usize = 23;
+    const GET_OBJECT_CLASS: usize = 31;
+    const GET_METHOD_ID: usize = 33;
+    const CALL_OBJECT_METHOD_A: usize = 36;
+    const CALL_VOID_METHOD_A: usize = 63;
+    const NEW_STRING_UTF: usize = 167;
+    const GET_STRING_UTF_CHARS: usize = 169;
+    const RELEASE_STRING_UTF_CHARS: usize = 170;
+    const EXCEPTION_CHECK: usize = 228;
+    const VM_ATTACH_CURRENT_THREAD: usize = 4;
+    const VM_GET_ENV: usize = 6;
+    const JNI_VERSION_1_6: i32 = 0x0001_0006;
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    union JValue {
+        l: *mut c_void,
+        i: i32,
+        z: u8,
+    }
+
+    unsafe fn f(env: Env, idx: usize) -> *const c_void {
+        *(*env).add(idx)
+    }
+
+    unsafe fn env_for(vm: *mut c_void) -> Option<Env> {
+        if vm.is_null() {
+            return None;
+        }
+        let vm = vm as Vm;
+        let get_env: unsafe extern "system" fn(Vm, *mut Env, i32) -> i32 =
+            std::mem::transmute(*(*vm).add(VM_GET_ENV));
+        let mut env: Env = std::ptr::null_mut();
+        if get_env(vm, &mut env, JNI_VERSION_1_6) == 0 && !env.is_null() {
+            return Some(env);
+        }
+        let attach: unsafe extern "system" fn(Vm, *mut Env, *mut c_void) -> i32 =
+            std::mem::transmute(*(*vm).add(VM_ATTACH_CURRENT_THREAD));
+        if attach(vm, &mut env, std::ptr::null_mut()) == 0 && !env.is_null() {
+            Some(env)
+        } else {
+            None
+        }
+    }
+
+    unsafe fn clear_exception(env: Env) -> bool {
+        let check: unsafe extern "system" fn(Env) -> u8 = std::mem::transmute(f(env, EXCEPTION_CHECK));
+        if check(env) != 0 {
+            let clear: unsafe extern "system" fn(Env) = std::mem::transmute(f(env, EXCEPTION_CLEAR));
+            clear(env);
+            true
+        } else {
+            false
+        }
+    }
+
+    unsafe fn method(env: Env, obj: *mut c_void, name: &str, sig: &str) -> Option<*mut c_void> {
+        let get_class: unsafe extern "system" fn(Env, *mut c_void) -> *mut c_void =
+            std::mem::transmute(f(env, GET_OBJECT_CLASS));
+        let get_mid: unsafe extern "system" fn(Env, *mut c_void, *const c_char, *const c_char) -> *mut c_void =
+            std::mem::transmute(f(env, GET_METHOD_ID));
+        let del: unsafe extern "system" fn(Env, *mut c_void) = std::mem::transmute(f(env, DELETE_LOCAL_REF));
+        let cls = get_class(env, obj);
+        if cls.is_null() {
+            clear_exception(env);
+            return None;
+        }
+        let n = CString::new(name).ok()?;
+        let sg = CString::new(sig).ok()?;
+        let mid = get_mid(env, cls, n.as_ptr(), sg.as_ptr());
+        del(env, cls);
+        if mid.is_null() || clear_exception(env) {
+            return None;
+        }
+        Some(mid)
+    }
+
+    unsafe fn new_string(env: Env, s: &str) -> *mut c_void {
+        let new_str: unsafe extern "system" fn(Env, *const c_char) -> *mut c_void =
+            std::mem::transmute(f(env, NEW_STRING_UTF));
+        let clean: String = s.chars().filter(|c| *c != '\0').collect();
+        match CString::new(clean) {
+            Ok(c) => new_str(env, c.as_ptr()),
+            Err(_) => std::ptr::null_mut(),
+        }
+    }
+
+    /// Opens the dialog. False when the Java side is missing or failed.
+    pub fn show(vm: *mut c_void, activity: *mut c_void, title: &str, initial: &str, max_len: usize, password: bool) -> bool {
+        unsafe {
+            if activity.is_null() {
+                return false;
+            }
+            let env = match env_for(vm) {
+                Some(e) => e,
+                None => return false,
+            };
+            let mid = match method(env, activity, "showTextInput", "(Ljava/lang/String;Ljava/lang/String;IZ)V") {
+                Some(m) => m,
+                None => return false,
+            };
+            let jt = new_string(env, title);
+            let ji = new_string(env, initial);
+            let args = [
+                JValue { l: jt },
+                JValue { l: ji },
+                JValue { i: max_len as i32 },
+                JValue { z: password as u8 },
+            ];
+            let call: unsafe extern "system" fn(Env, *mut c_void, *mut c_void, *const JValue) =
+                std::mem::transmute(f(env, CALL_VOID_METHOD_A));
+            call(env, activity, mid, args.as_ptr());
+            let failed = clear_exception(env);
+            let del: unsafe extern "system" fn(Env, *mut c_void) = std::mem::transmute(f(env, DELETE_LOCAL_REF));
+            if !jt.is_null() { del(env, jt); }
+            if !ji.is_null() { del(env, ji); }
+            !failed
+        }
+    }
+
+    pub enum Poll {
+        Pending,
+        Done(Option<String>),
+        Broken,
+    }
+
+    pub fn poll(vm: *mut c_void, activity: *mut c_void) -> Poll {
+        unsafe {
+            let env = match env_for(vm) {
+                Some(e) => e,
+                None => return Poll::Broken,
+            };
+            let mid = match method(env, activity, "pollTextInput", "()Ljava/lang/String;") {
+                Some(m) => m,
+                None => return Poll::Broken,
+            };
+            let call: unsafe extern "system" fn(Env, *mut c_void, *mut c_void, *const JValue) -> *mut c_void =
+                std::mem::transmute(f(env, CALL_OBJECT_METHOD_A));
+            let js = call(env, activity, mid, std::ptr::null());
+            if clear_exception(env) {
+                return Poll::Broken;
+            }
+            if js.is_null() {
+                return Poll::Pending;
+            }
+            let get_chars: unsafe extern "system" fn(Env, *mut c_void, *mut u8) -> *const c_char =
+                std::mem::transmute(f(env, GET_STRING_UTF_CHARS));
+            let rel_chars: unsafe extern "system" fn(Env, *mut c_void, *const c_char) =
+                std::mem::transmute(f(env, RELEASE_STRING_UTF_CHARS));
+            let del: unsafe extern "system" fn(Env, *mut c_void) = std::mem::transmute(f(env, DELETE_LOCAL_REF));
+            let p = get_chars(env, js, std::ptr::null_mut());
+            let text = if p.is_null() {
+                clear_exception(env);
+                String::new()
+            } else {
+                let t = String::from_utf8_lossy(std::ffi::CStr::from_ptr(p).to_bytes()).into_owned();
+                rel_chars(env, js, p);
+                t
+            };
+            del(env, js);
+            match text.strip_prefix('1') {
+                Some(rest) => Poll::Done(Some(rest.to_string())),
+                None => Poll::Done(None),
+            }
+        }
+    }
+}
+
 #[no_mangle]
 fn android_main(app: AndroidApp) {
     init_logging();
@@ -708,6 +886,8 @@ fn android_main(app: AndroidApp) {
     if let Some(dir) = app.internal_data_path() {
         game.enable_persistence(dir.join("disaster_settings.json"));
     }
+    game.system_ime = true;
+    let mut ime_waiting: Option<TextField> = None;
     let audio_stream = if game.sound.enabled {
         audio_out::start(game.sound.queue.clone())
     } else {
@@ -893,6 +1073,33 @@ fn android_main(app: AndroidApp) {
         }
         if ticks == 2 {
             next = Instant::now();
+        }
+        if ticks > 0 {
+            let vm = app.vm_as_ptr();
+            let act = app.activity_as_ptr();
+            match ime_waiting {
+                None => {
+                    if let Some(req) = game.take_text_request() {
+                        if ime::show(vm, act, &req.title, &req.initial, req.max_len, req.password) {
+                            ime_waiting = Some(req.field);
+                        } else {
+                            log::warn!("system keyboard unavailable, using the in-game one");
+                            game.text_input_unavailable(req.field);
+                        }
+                    }
+                }
+                Some(field) => match ime::poll(vm, act) {
+                    ime::Poll::Pending => {}
+                    ime::Poll::Done(value) => {
+                        ime_waiting = None;
+                        game.finish_text_input(field, value);
+                    }
+                    ime::Poll::Broken => {
+                        ime_waiting = None;
+                        game.text_input_unavailable(field);
+                    }
+                },
+            }
         }
         if ticks > 0 {
             game.render(&mut frame);

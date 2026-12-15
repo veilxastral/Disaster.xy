@@ -231,6 +231,26 @@ pub enum KbTarget {
     JoinRoomPassword,
 }
 
+/// A text box that the phone's own keyboard fills in.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum TextField {
+    RoomName,
+    RoomPassword,
+    JoinPassword,
+    PlayerName,
+    LangSearch,
+}
+
+/// What the platform should ask the player to type.
+#[derive(Clone, Debug)]
+pub struct TextRequest {
+    pub field: TextField,
+    pub title: String,
+    pub initial: String,
+    pub max_len: usize,
+    pub password: bool,
+}
+
 #[derive(Serialize, Deserialize)]
 struct SavedSettings {
     player_name: String,
@@ -428,45 +448,45 @@ pub const SHOP_TAB_ICON: Rect = (398, 42, 72, 48);
 pub const SHOP_PREV_BTN: Rect = (254, 236, 62, 22);
 pub const SHOP_NEXT_BTN: Rect = (404, 236, 62, 22);
 
-// Full-screen Online Server Browser
-pub const SRV_REGION_BTN: Rect = (8, 35, 228, 22);
-pub const SRV_REFRESH_BTN: Rect = (244, 35, 228, 22);
-pub const SRV_CREATE_BTN: Rect = (8, 232, 228, 28);
-pub const SRV_JOIN_BTN: Rect = (244, 232, 228, 28);
+// Online rooms: region and refresh in a toolbar, the room list, then
+// Create and Join along the bottom.
+pub const SRV_REGION_BTN: Rect = (12, 36, 150, 24);
+pub const SRV_REFRESH_BTN: Rect = (166, 36, 92, 24);
+pub const SRV_CREATE_BTN: Rect = (12, 238, 224, 26);
+pub const SRV_JOIN_BTN: Rect = (244, 238, 224, 26);
+const SRV_LIST: Rect = (12, 66, 456, 166);
+const SRV_ROWS: usize = 5;
+fn srv_row_rect(idx: usize) -> Rect {
+    (SRV_LIST.0 + 4, SRV_LIST.1 + 4 + idx as i32 * 32, SRV_LIST.2 - 8, 30)
+}
 
-// Full-screen Online Create Room (matching 1797261932115.jpg blueprint)
 /// Results screen actions, along the bottom of the right panel.
 const RES_AGAIN_BTN: Rect = (272, 238, 64, 21);
 const RES_CHARS_BTN: Rect = (340, 238, 66, 21);
 const RES_MENU_BTN: Rect = (410, 238, 60, 21);
 
-// Create Room: settings rows on the left (label, then the control), rules
-// as switches on the right, Cancel and Create along the bottom.
-const CR_ROW_X: i32 = 12;
-const CR_ROW_W: i32 = 278;
-const CR_CTRL_X: i32 = 84;
-const CR_ROW_Y: [i32; 6] = [38, 72, 106, 140, 174, 208];
-pub const CR_NAME_BTN: Rect = (84, 41, 134, 22);
-pub const CR_NAME_PRESET_BTN: Rect = (222, 41, 64, 22);
-pub const CR_MAP_PREV: Rect = (84, 75, 22, 22);
-pub const CR_MAP_NEXT: Rect = (264, 75, 22, 22);
-pub const CR_MAXP: Rect = (84, 109, 124, 22);
-pub const CR_MAXP_MINUS: Rect = (84, 109, 22, 22);
-pub const CR_MAXP_PLUS: Rect = (186, 109, 22, 22);
-pub const CR_VIS: Rect = (84, 143, 202, 22);
-pub const CR_VIS_PUBLIC: Rect = (84, 143, 101, 22);
-pub const CR_VIS_PRIVATE: Rect = (185, 143, 101, 22);
-pub const CR_PASS_BTN: Rect = (84, 177, 202, 22);
-pub const CR_DIFF_SEG: Rect = (84, 211, 202, 22);
-pub const CR_RULE_SPEC: Rect = (298, 50, 170, 24);
-pub const CR_BOTS_BTN: Rect = (298, 77, 170, 24);
-pub const CR_RULE_SD: Rect = (298, 104, 170, 24);
-pub const CR_RULE_DM: Rect = (298, 131, 170, 24);
-pub const CR_RULE_RR: Rect = (298, 158, 170, 24);
-pub const CR_RULE_ER: Rect = (298, 185, 170, 24);
-pub const CR_RULE_HZ: Rect = (298, 212, 170, 24);
-pub const CR_CANCEL_BTN: Rect = (12, 242, 100, 24);
-pub const CR_LAUNCH_BTN: Rect = (298, 242, 170, 24);
+// Create Room: a large map picture on the left with the room name, size
+// and privacy under it; rules as switches on the right, Create below them.
+pub const CR_MAP_ART: Rect = (12, 36, 224, 112);
+pub const CR_MAP_PREV: Rect = (16, 78, 26, 28);
+pub const CR_MAP_NEXT: Rect = (206, 78, 26, 28);
+pub const CR_NAME_BTN: Rect = (12, 158, 156, 26);
+pub const CR_NAME_PRESET_BTN: Rect = (172, 158, 64, 26);
+pub const CR_MAXP: Rect = (12, 198, 108, 26);
+pub const CR_MAXP_MINUS: Rect = (12, 198, 26, 26);
+pub const CR_MAXP_PLUS: Rect = (94, 198, 26, 26);
+pub const CR_VIS: Rect = (124, 198, 112, 26);
+pub const CR_VIS_PUBLIC: Rect = (124, 198, 56, 26);
+pub const CR_VIS_PRIVATE: Rect = (180, 198, 56, 26);
+pub const CR_PASS_BTN: Rect = (12, 238, 224, 26);
+pub const CR_RULE_SPEC: Rect = (248, 50, 220, 24);
+pub const CR_BOTS_BTN: Rect = (248, 76, 220, 24);
+pub const CR_RULE_SD: Rect = (248, 102, 220, 24);
+pub const CR_RULE_DM: Rect = (248, 128, 220, 24);
+pub const CR_RULE_RR: Rect = (248, 154, 220, 24);
+pub const CR_RULE_ER: Rect = (248, 180, 220, 24);
+pub const CR_RULE_HZ: Rect = (248, 206, 220, 24);
+pub const CR_LAUNCH_BTN: Rect = (248, 238, 220, 26);
 
 // Full-screen Online Lobby
 pub const LOB_BOT_ADD: Rect = (14, 234, 60, 22);
@@ -480,11 +500,18 @@ pub const LOB_START_BTN: Rect = (348, 232, 116, 26);
 pub const MODE_ONLINE_CARD: Rect = (244, 36, 224, 224);
 pub const MODE_OFFLINE_CARD: Rect = (12, 36, 224, 224);
 
-// Full-screen Single-Page Offline Setup
-pub const OFFLINE_MAP_PREV: Rect = (14, 172, 34, 22);
-pub const OFFLINE_MAP_NEXT: Rect = (174, 172, 34, 22);
-pub const OFFLINE_ALL_MAPS_BTN: Rect = (14, 199, 194, 22);
-pub const OFFLINE_START_BTN: Rect = (14, 226, 194, 28);
+// Match settings: a large map picture with bot difficulty under it on the
+// left, the rules on the right and Pick Character below them.
+pub const OFFLINE_MAP_ART: Rect = (12, 36, 224, 160);
+pub const OFFLINE_MAP_PREV: Rect = (16, 102, 26, 28);
+pub const OFFLINE_MAP_NEXT: Rect = (206, 102, 26, 28);
+pub const OFFLINE_DIFF_SEG: Rect = (12, 238, 224, 26);
+pub const OFFLINE_START_BTN: Rect = (248, 238, 220, 26);
+const OFFLINE_ROW_X: i32 = 248;
+const OFFLINE_ROW_W: i32 = 220;
+fn offline_row_y(i: usize) -> i32 {
+    50 + i as i32 * 30
+}
 
 // Full-screen Options (left sidebar x=10..104, right panel x=114..474)
 pub const OPT_TAB_AUDIO: Rect = (10, 38, 94, 40);
@@ -684,6 +711,13 @@ pub struct Game {
     pub last_error: Option<String>,
     pub lobby_anim: LobbyAnimState,
     lobby_frame_cache: RefCell<(String, Option<Image>)>,
+    bg_frame_cache: RefCell<(usize, Option<Image>)>,
+    icon_gallery: Option<Image>,
+    /// Set by a platform with a system keyboard (Android): text boxes then
+    /// ask it instead of drawing the in-game keyboard.
+    pub system_ime: bool,
+    text_request: Option<TextRequest>,
+    ime_open: Option<TextField>,
     pub scene_fade: u8,
     pub btn_flash: Option<(Rect, u8)>,
     pub kb_target: Option<KbTarget>,
@@ -935,6 +969,7 @@ impl Game {
         let icon_trophy = load_ui("ui/icon_trophy.png");
         let icon_gear = load_ui("ui/icon_gear.png");
         let icon_info = load_ui("ui/icon_info.png");
+        let icon_gallery = load_ui("ui/icon_gallery.png");
         let redring_strip = load_ui("ui/redring_strip.png");
         let aura_imgs = [
             load_ui("ui/aura_crimson.png"),
@@ -1021,6 +1056,11 @@ impl Game {
             last_error: None,
             lobby_anim: LobbyAnimState::Idle,
             lobby_frame_cache: RefCell::new((String::new(), None)),
+            bg_frame_cache: RefCell::new((usize::MAX, None)),
+            icon_gallery,
+            system_ime: false,
+            text_request: None,
+            ime_open: None,
             scene_fade: 0,
             btn_flash: None,
             kb_target: None,
@@ -1365,6 +1405,153 @@ impl Game {
         self.btn_flash = Some((r, 8));
     }
 
+    /// Asks the phone's keyboard for text. Returns false when there is no
+    /// system keyboard, so the caller falls back to the in-game one.
+    fn ask_text(&mut self, field: TextField, initial: String) -> bool {
+        if !self.system_ime || self.ime_open.is_some() {
+            return self.system_ime && self.ime_open.is_some();
+        }
+        let is_tr = self.is_tr();
+        let (title, max_len, password) = match field {
+            TextField::RoomName => (if is_tr { "Oda adı" } else { "Room name" }, 20, false),
+            TextField::RoomPassword => (if is_tr { "Oda şifresi" } else { "Room password" }, 16, true),
+            TextField::JoinPassword => (if is_tr { "Odanın şifresi" } else { "Room password" }, 16, true),
+            TextField::PlayerName => (if is_tr { "Oyuncu adı" } else { "Player name" }, 14, false),
+            TextField::LangSearch => (if is_tr { "Dil ara" } else { "Search languages" }, 12, false),
+        };
+        self.text_request = Some(TextRequest { field, title: title.to_string(), initial, max_len, password });
+        self.ime_open = Some(field);
+        true
+    }
+
+    /// The platform takes the pending keyboard request, if any.
+    pub fn take_text_request(&mut self) -> Option<TextRequest> {
+        self.text_request.take()
+    }
+
+    /// The system keyboard could not open: use the in-game one from now on.
+    pub fn text_input_unavailable(&mut self, field: TextField) {
+        self.ime_open = None;
+        self.system_ime = false;
+        match field {
+            TextField::RoomName => {
+                self.kb_buf = self.online.create_room_name.clone();
+                self.kb_target = Some(KbTarget::CreateRoomName);
+            }
+            TextField::RoomPassword => {
+                self.kb_buf = self.online.create_password.clone();
+                self.kb_target = Some(KbTarget::CreateRoomPassword);
+            }
+            TextField::JoinPassword => {
+                self.kb_buf.clear();
+                self.kb_target = Some(KbTarget::JoinRoomPassword);
+            }
+            TextField::PlayerName => {
+                self.name_return_scene = Scene::Options;
+                self.goto(Scene::NameEditor);
+            }
+            TextField::LangSearch => self.lang_kb_open = true,
+        }
+    }
+
+    /// Text from the system keyboard; `None` when the player cancelled.
+    pub fn finish_text_input(&mut self, field: TextField, value: Option<String>) {
+        self.ime_open = None;
+        let Some(raw) = value else { return };
+        let max = match field {
+            TextField::RoomName => 20,
+            TextField::RoomPassword | TextField::JoinPassword => 16,
+            TextField::PlayerName => 14,
+            TextField::LangSearch => 12,
+        };
+        let text: String = raw
+            .chars()
+            .filter(|c| !c.is_control() && self.hd_font.can_render(*c))
+            .take(max)
+            .collect();
+        match field {
+            TextField::RoomName => {
+                let tr = text.trim();
+                if !tr.is_empty() {
+                    self.online.create_room_name = tr.to_string();
+                }
+            }
+            TextField::RoomPassword => {
+                self.online.create_password = text;
+                if !self.online.create_password.is_empty() {
+                    self.online.create_private = true;
+                }
+            }
+            TextField::JoinPassword => {
+                let is_tr = self.is_tr();
+                match self.online.join_filtered_room_checked(
+                    self.online.selected_room,
+                    &text,
+                    &self.player_name,
+                    self.progress.equipped_icon,
+                    self.progress.equipped_pet,
+                    0,
+                    self.chosen_idx,
+                    is_tr,
+                ) {
+                    Ok(()) => {
+                        self.join_err = None;
+                        self.click();
+                        self.play_lobby_music();
+                        self.goto(Scene::OnlineLobby);
+                    }
+                    Err(e) => {
+                        self.join_err = Some(e.to_string());
+                        self.select_sfx();
+                    }
+                }
+            }
+            TextField::PlayerName => {
+                let tr = text.trim();
+                if !tr.is_empty() {
+                    self.player_name = tr.to_string();
+                    self.save_settings();
+                }
+            }
+            TextField::LangSearch => {
+                self.lang_query = text;
+                self.lang_page = 0;
+            }
+        }
+    }
+
+    /// The map's own picture, cropped from its vote card and scaled to fill
+    /// `r`, with the name (and an optional counter) on a dark strip at the
+    /// bottom.
+    fn draw_map_art(&self, out: &mut Frame, room_idx: usize, r: Rect, counter: Option<&str>) {
+        use crate::ui::theme as t;
+        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(8, 6, 9, 255));
+        if self.bank.has("spr_mapvote") {
+            let nf = self.bank.frame_count("spr_mapvote").max(1);
+            // Inside the card's frame the picture spans x 4..119, y 16..88.
+            let (ix, iy, iw, ih) = (4.0f32, 16.0f32, 115.0f32, 72.0f32);
+            let us = out.ui_scale().max(1) as f32;
+            let (bw, bh) = (r.2 as f32 * us, r.3 as f32 * us);
+            let sc = (bw / iw).max(bh / ih);
+            let x = r.0 as f32 * us + (bw - iw * sc) * 0.5 - ix * sc;
+            let y = r.1 as f32 * us + (bh - ih * sc) * 0.5 - iy * sc;
+            let clip = ((r.0 as f32 * us) as i32, (r.1 as f32 * us) as i32, ((r.0 + r.2) as f32 * us) as i32, ((r.1 + r.3) as f32 * us) as i32);
+            self.bank.draw_clipped(out, "spr_mapvote", room_idx % nf, x, y, sc, sc, 255, 0xFFFFFFFF, clip);
+        }
+        // Bottom fade with the name.
+        for i in 0..8i32 {
+            out.ui_fill_rect_raw(r.0, r.1 + r.3 - 30 + i * 2, r.2, 2, t::rgba(6, 4, 7, (40 + i * 22) as u8));
+        }
+        out.ui_fill_rect_raw(r.0, r.1 + r.3 - 14, r.2, 14, t::rgba(6, 4, 7, 236));
+        let name = self.rooms.get(room_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
+        let cw = if counter.is_some() { 44 } else { 0 };
+        self.hd_font.draw_in_rect(out, &name, (r.0 + 8, r.1 + r.3 - 20, r.2 - 16 - cw, 18), t::T_HEAD, TextAlign::Left, t::TEXT);
+        if let Some(c) = counter {
+            self.hd_font.draw_in_rect(out, c, (r.0 + r.2 - 8 - cw, r.1 + r.3 - 19, cw, 16), t::T_SMALL, TextAlign::Right, t::TEXT_DIM);
+        }
+        out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::LINE);
+    }
+
     fn blit_lobby_gif_frame(&self, out: &mut Frame, folder: &str, idx: usize) -> bool {
         let path = format!("ui/{folder}/f_{idx:02}.png");
         let mut cache = self.lobby_frame_cache.borrow_mut();
@@ -1675,9 +1862,11 @@ impl Game {
                             .unwrap_or(false);
                         if needs_pw {
                             self.click();
-                            self.kb_buf.clear();
                             self.join_err = None;
-                            self.kb_target = Some(KbTarget::JoinRoomPassword);
+                            if !self.ask_text(TextField::JoinPassword, String::new()) {
+                                self.kb_buf.clear();
+                                self.kb_target = Some(KbTarget::JoinRoomPassword);
+                            }
                         } else if self
                             .online
                             .join_filtered_room_checked(
@@ -1698,9 +1887,9 @@ impl Game {
                             self.goto(Scene::OnlineLobby);
                         }
                     } else {
-                        let list_len = self.online.filtered_rooms().len().min(6);
+                        let list_len = self.online.filtered_rooms().len().min(SRV_ROWS);
                         for idx in 0..list_len {
-                            let row_r: Rect = (14, 66 + idx as i32 * 26, 452, 23);
+                            let row_r = srv_row_rect(idx);
                             if hit(row_r, t) {
                                 self.select_sfx();
                                 self.online.selected_room = idx;
@@ -1754,14 +1943,16 @@ impl Game {
                 }
                 if let Some(t) = tap {
                     let n_maps = self.rooms.len().max(1);
-                    if hit(TOP_BACK_BTN, t) || hit(CR_CANCEL_BTN, t) {
+                    if hit(TOP_BACK_BTN, t) {
                         self.click();
                         self.goto(Scene::ServerBrowser);
                     } else if hit(CR_NAME_BTN, t) {
                         self.select_sfx();
-                        self.kb_buf = self.online.create_room_name.clone();
                         self.join_err = None;
-                        self.kb_target = Some(KbTarget::CreateRoomName);
+                        if !self.ask_text(TextField::RoomName, self.online.create_room_name.clone()) {
+                            self.kb_buf = self.online.create_room_name.clone();
+                            self.kb_target = Some(KbTarget::CreateRoomName);
+                        }
                     } else if hit(CR_NAME_PRESET_BTN, t) {
                         self.select_sfx();
                         self.online.create_name_idx = (self.online.create_name_idx + 1) % ROOM_PRESET_NAMES.len();
@@ -1780,18 +1971,17 @@ impl Game {
                         self.online.create_private = true;
                     } else if hit(CR_PASS_BTN, t) {
                         self.select_sfx();
-                        self.kb_buf = self.online.create_password.clone();
                         self.join_err = None;
-                        self.kb_target = Some(KbTarget::CreateRoomPassword);
+                        if !self.ask_text(TextField::RoomPassword, self.online.create_password.clone()) {
+                            self.kb_buf = self.online.create_password.clone();
+                            self.kb_target = Some(KbTarget::CreateRoomPassword);
+                        }
                     } else if hit(CR_MAP_PREV, t) {
                         self.select_sfx();
                         self.online.create_map_idx = (self.online.create_map_idx + n_maps - 1) % n_maps;
                     } else if hit(CR_MAP_NEXT, t) {
                         self.select_sfx();
                         self.online.create_map_idx = (self.online.create_map_idx + 1) % n_maps;
-                    } else if let Some(d) = crate::ui::theme::segment_hit(CR_DIFF_SEG, 4, t) {
-                        self.select_sfx();
-                        self.online.create_bot_diff = d as u8;
                     } else if hit(CR_RULE_SPEC, t) {
                         self.select_sfx();
                         self.online.create_allow_spectator = !self.online.create_allow_spectator;
@@ -1925,7 +2115,8 @@ impl Game {
                         self.selected_map_idx = (self.selected_map_idx + 1) % n_maps;
                         self.map_page = self.selected_map_idx / 3;
                         return;
-                    } else if hit(OFFLINE_ALL_MAPS_BTN, t) || hit((14, 52, 194, 114), t) {
+                    } else if hit(OFFLINE_MAP_ART, t) {
+                        // The picture itself opens the grid of every map.
                         self.click();
                         self.active_slider = None;
                         self.goto(Scene::Maps);
@@ -1938,23 +2129,17 @@ impl Game {
                         self.goto(Scene::Chars);
                         self.play_lobby_music();
                         return;
+                    } else if let Some(d) = crate::ui::theme::segment_hit(OFFLINE_DIFF_SEG, 4, t) {
+                        self.select_sfx();
+                        self.match_cfg.difficulty = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness][d];
+                        return;
                     }
-                    // Single-page difficulty chips (`y=54`, 4 chips across x=228..464)
-                    let diffs = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness];
-                    for (di, &df) in diffs.iter().enumerate() {
-                        let chip_r: Rect = (228 + di as i32 * 60, 54, 56, 22);
-                        if hit(chip_r, t) {
-                            self.select_sfx();
-                            self.match_cfg.difficulty = df;
-                            return;
-                        }
-                    }
-                    // Single-page 3 steppers (`y=84, 114, 144`)
+                    // Three steppers, then three switches, down the right side.
                     for row_idx in 0..3usize {
-                        let ry = 84 + row_idx as i32 * 30;
-                        let minus_r: Rect = (366, ry + 2, 26, 22);
-                        let plus_r: Rect = (438, ry + 2, 26, 22);
-                        let row_r: Rect = (228, ry, 236, 26);
+                        let ry = offline_row_y(row_idx);
+                        let st: Rect = (OFFLINE_ROW_X + OFFLINE_ROW_W - 112, ry + 2, 108, 22);
+                        let minus_r = crate::ui::theme::stepper_minus(st);
+                        let row_r: Rect = (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26);
                         if hit(minus_r, t) {
                             self.select_sfx();
                             match row_idx {
@@ -1963,7 +2148,7 @@ impl Game {
                                 _ => self.match_cfg.exe_speed_pct = self.match_cfg.exe_speed_pct.saturating_sub(10).max(80),
                             }
                             return;
-                        } else if hit(plus_r, t) || hit(row_r, t) {
+                        } else if hit(row_r, t) {
                             self.select_sfx();
                             match row_idx {
                                 0 => self.match_cfg.survivor_count = (self.match_cfg.survivor_count + 1).min(8),
@@ -1973,10 +2158,8 @@ impl Game {
                             return;
                         }
                     }
-                    // Single-page checkboxes (`y=178, 206, 234`)
                     for row_idx in 0..3usize {
-                        let cy = 178 + row_idx as i32 * 28;
-                        let row_r: Rect = (228, cy, 236, 24);
+                        let row_r: Rect = (OFFLINE_ROW_X, offline_row_y(3 + row_idx), OFFLINE_ROW_W, 26);
                         if hit(row_r, t) {
                             self.select_sfx();
                             match row_idx {
@@ -2202,8 +2385,10 @@ impl Game {
                                     self.goto(Scene::LanguageSelect);
                                 } else if hit(OPT_NAME_ROW, t) {
                                     self.click();
-                                    self.name_return_scene = Scene::Options;
-                                    self.goto(Scene::NameEditor);
+                                    if !self.ask_text(TextField::PlayerName, self.player_name.clone()) {
+                                        self.name_return_scene = Scene::Options;
+                                        self.goto(Scene::NameEditor);
+                                    }
                                 } else if hit(OPT_SYS_RESET_DATA, t) {
                                     self.select_sfx();
                                     self.player_name = "Player".to_string();
@@ -2259,8 +2444,10 @@ impl Game {
                         self.save_settings();
                         self.click();
                     } else if hit(LANG_SEARCH_BAR, t) {
-                        self.lang_kb_open = !self.lang_kb_open;
                         self.select_sfx();
+                        if !self.ask_text(TextField::LangSearch, self.lang_query.clone()) {
+                            self.lang_kb_open = !self.lang_kb_open;
+                        }
                     } else if hit(LANG_CLEAR_BTN, t) {
                         self.lang_query.clear();
                         self.lang_page = 0;
@@ -3036,6 +3223,40 @@ impl Game {
         use crate::ui::theme as t;
         out.clear(t::BG);
         let _ = dim_alpha;
+        // 30-frame animated backdrop, one frame per 100 ms (6 ticks at 60 Hz).
+        let idx = (self.frame_no as usize / 6) % 30;
+        {
+            let mut cache = self.bg_frame_cache.borrow_mut();
+            if cache.0 != idx {
+                let img = self
+                    .io
+                    .read(&format!("ui/bg_menu/f_{idx:02}.png"))
+                    .ok()
+                    .and_then(|b| Image::decode_png(&b).ok());
+                if img.is_some() || cache.1.is_none() {
+                    *cache = (idx, img);
+                }
+            }
+            if let Some(ref bg) = cache.1 {
+                out.blit_bilinear(
+                    bg,
+                    &Blit {
+                        sx: 0,
+                        sy: 0,
+                        sw: bg.w as i32,
+                        sh: bg.h as i32,
+                        dx: 0.0,
+                        dy: 0.0,
+                        xs: out.w as f32 / bg.w.max(1) as f32,
+                        ys: out.h as f32 / bg.h.max(1) as f32,
+                        alpha: 255,
+                        tint: 0xFFFFFFFF,
+                    },
+                );
+                return;
+            }
+        }
+        // Fallback when the frames are missing: the still chain picture, dimmed.
         if let Some(ref bg) = self.bg_crimson_chains {
             out.blit_bilinear(
                 bg,
@@ -3053,24 +3274,7 @@ impl Game {
                 },
             );
         }
-        // Soft red glow rising from the bottom.
-        for i in 0..14i32 {
-            let a = (2 + i * 2) as u8;
-            out.ui_fill_rect_raw(0, 200 + i * 5, SCREEN_W as i32, 5, t::rgba(120, 18, 32, a));
-        }
-        // Darkened edges.
-        for i in 0..10i32 {
-            let a = (70 - i * 7) as u8;
-            out.ui_fill_rect_raw(0, i * 3, SCREEN_W as i32, 3, t::rgba(0, 0, 0, a));
-            out.ui_fill_rect_raw(0, 0, i * 4 + 4, SCREEN_H as i32, t::rgba(0, 0, 0, a / 3));
-            out.ui_fill_rect_raw(SCREEN_W as i32 - i * 4 - 4, 0, i * 4 + 4, SCREEN_H as i32, t::rgba(0, 0, 0, a / 3));
-        }
-        // A few slow embers.
-        for k in 0..8i32 {
-            let ex = ((k * 89 + (self.frame_no as i32 / 3) * (if k % 2 == 0 { 1 } else { -1 })).rem_euclid(480)) as i32;
-            let ey = (268 - ((k * 41 + self.frame_no as i32 / 2) % 244)) as i32;
-            out.ui_fill_rect_raw(ex, ey, 1, 1, t::rgba(255, 110, 100, 120));
-        }
+    }
     }
 
     /// Renders a spinning 8-frame HD Red Ring centered at `(cx, cy)` scaled to `size` logical px.
@@ -3341,15 +3545,10 @@ impl Game {
                         out.ui_fill_rect_raw(br.0, br.1, br.2, br.3, t::PRIMARY);
                         self.hd_font.draw_in_rect(out, &txt, br, 6.4, TextAlign::Center, t::TEXT);
                     }
-                    // Gallery: a simple framed picture (mountain and sun).
                     let gr = MENU_EXTRA_BTN;
-                    let (gx, gy) = (gr.0 + 8, gr.1 + 8);
-                    out.ui_rect_outline_raw(gx, gy, 18, 16, t::TEXT);
-                    out.ui_fill_rect_raw(gx + 3, gy + 10, 4, 3, t::TEXT);
-                    out.ui_fill_rect_raw(gx + 5, gy + 8, 3, 2, t::TEXT);
-                    out.ui_fill_rect_raw(gx + 7, gy + 9, 4, 4, t::TEXT);
-                    out.ui_fill_rect_raw(gx + 11, gy + 11, 4, 2, t::TEXT);
-                    out.ui_fill_circle(gx + 12, gy + 5, 2, t::ACCENT);
+                    if !Self::draw_ui_icon(out, &self.icon_gallery, gr.0 + gr.2 / 2, gr.1 + gr.3 / 2, 18) {
+                        out.ui_rect_outline_raw(gr.0 + 8, gr.1 + 8, 18, 16, t::TEXT);
+                    }
                     let or = MENU_OPTIONS_BTN;
                     Self::draw_ui_icon(out, &self.icon_gear, or.0 + or.2 / 2, or.1 + or.3 / 2, 18);
                     let ir = MENU_ABOUT_BTN;
@@ -3430,66 +3629,80 @@ impl Game {
                 use crate::ui_pack::UiPack;
                 let is_tr = self.is_tr();
                 self.draw_crimson_bg(out, 118);
+                use crate::ui::theme as t;
+                let f = &self.hd_font;
                 let reg = self.online.region();
-                let ping_pill = format!("{} ({}ms)", reg.code, reg.est_ping_ms);
-                self.draw_fs_header(
-                    out,
-                    if is_tr { "ÇEVRİMİÇİ ODALAR" } else { "ONLINE ROOMS" },
-                    Some((&ping_pill, pack(115, 245, 175, 255))),
-                );
+                self.draw_fs_header(out, if is_tr { "ÇEVRİMİÇİ ODALAR" } else { "ONLINE ROOMS" }, None);
 
-                let reg_lbl = format!("{}: {} ({}ms)", if is_tr { "Bölge" } else { "Region" }, reg.code, reg.est_ping_ms);
-                draw_btn(out, &self.hd_font, SRV_REGION_BTN, &reg_lbl, pack(32, 11, 18, 244), pack(85, 220, 255, 245), 0xFFFFF0F4);
-                draw_btn(out, &self.hd_font, SRV_REFRESH_BTN, if is_tr { "Odaları Yenile" } else { "Refresh Rooms" }, pack(32, 11, 18, 244), pack(215, 54, 72, 245), 0xFFFFF0F4);
-
-                UiPack::draw_crimson_panel(out, (8, 62, 464, 164), pack(185, 42, 58, 240));
+                // Toolbar: region and refresh on the left, the room count on the right.
+                let reg_lbl = format!("{} {}  ·  {} ms", if is_tr { "Bölge" } else { "Region" }, reg.code, reg.est_ping_ms);
+                t::button(out, f, SRV_REGION_BTN, &reg_lbl, t::Btn::Secondary);
+                t::button(out, f, SRV_REFRESH_BTN, if is_tr { "Yenile" } else { "Refresh" }, t::Btn::Secondary);
                 let filtered = self.online.filtered_rooms();
+                let count_lbl = if is_tr { format!("{} oda", filtered.len()) } else { format!("{} rooms", filtered.len()) };
+                f.draw_in_rect(out, &count_lbl, (300, 36, 166, 24), t::T_SMALL, TextAlign::Right, t::TEXT_MUTED);
+
+                t::panel(out, SRV_LIST);
                 if filtered.is_empty() {
-                    out.ui_circle_outline(240, 112, 14, pack(235, 62, 78, 240));
-                    out.ui_fill_circle(240, 112, 4, pack(95, 245, 155, 245));
-                    self.hd_font.draw_in_rect(
+                    let l = SRV_LIST;
+                    if !UiPack::blit_fit_rect(out, &self.ui.ico_mode_online, (l.0 + l.2 / 2 - 32, l.1 + 22, 64, 52)) {
+                        out.ui_circle_outline(l.0 + l.2 / 2, l.1 + 48, 20, t::LINE_STRONG);
+                    }
+                    f.draw_in_rect(out, if is_tr { "Şu an açık oda yok" } else { "No open rooms right now" }, (l.0, l.1 + 84, l.2, 20), t::T_HEAD, TextAlign::Center, t::TEXT);
+                    f.draw_in_rect(
                         out,
-                        if is_tr { "Aktif Çevrimiçi Oda Bulunamadı" } else { "No Active Online Rooms Found" },
-                        (20, 134, 440, 20),
-                        11.0,
+                        if is_tr { "Yenile'ye bas ya da ilk odayı sen kur." } else { "Refresh, or be the first to create one." },
+                        (l.0, l.1 + 106, l.2, 16),
+                        t::T_BODY,
                         TextAlign::Center,
-                        0xFFFFF4F6,
-                    );
-                    self.hd_font.draw_in_rect(
-                        out,
-                        if is_tr { "'+ Oda Kur' butonuna basarak yeni oda oluşturabilirsin!" } else { "Press '+ Create Room' below to host a new room!" },
-                        (20, 158, 440, 16),
-                        8.4,
-                        TextAlign::Center,
-                        pack(185, 232, 255, 255),
+                        t::TEXT_DIM,
                     );
                 } else {
-                    for (idx, (_, rm)) in filtered.iter().take(6).enumerate() {
-                        let row_r: Rect = (14, 66 + idx as i32 * 26, 452, 23);
+                    for (idx, (_, rm)) in filtered.iter().take(SRV_ROWS).enumerate() {
+                        let r = srv_row_rect(idx);
                         let sel = idx == self.online.selected_room;
-                        out.ui_fill_rect(row_r.0, row_r.1, row_r.2, row_r.3, if sel { pack(58, 16, 26, 248) } else { pack(24, 8, 13, 238) });
-                        out.ui_rect_outline(row_r.0, row_r.1, row_r.2, row_r.3, if sel { pack(90, 232, 255, 255) } else { pack(155, 38, 52, 225) });
-                        self.hd_font.draw_in_rect(out, &rm.code, (row_r.0 + 6, row_r.1 + 2, 62, 19), 8.2, TextAlign::Left, pack(135, 235, 255, 255));
-                        let lock_tag = if rm.private { if is_tr { " [Şifreli]" } else { " [Locked]" } } else { "" };
-                        let title = format!("{}{}", rm.name, lock_tag);
-                        self.hd_font.draw_in_rect(out, &title, (row_r.0 + 70, row_r.1 + 1, 210, 12), 8.4, TextAlign::Left, 0xFFFFFFFF);
+                        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, if sel { t::SURFACE_HI } else { t::rgba(14, 11, 15, 220) });
+                        if sel {
+                            out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::PRIMARY_HI);
+                        }
                         let map_nm = self.rooms.get(rm.map_idx % self.rooms.len().max(1)).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
-                        self.hd_font.draw_in_rect(out, &format!("Host: {} | {}", rm.host, map_nm), (row_r.0 + 70, row_r.1 + 12, 270, 10), 6.8, TextAlign::Left, pack(220, 175, 185, 255));
-                        self.hd_font.draw_in_rect(out, &format!("{}/{}", rm.players, rm.max_players), (row_r.0 + 390, row_r.1 + 2, 56, 19), 9.0, TextAlign::Right, pack(115, 250, 155, 255));
+                        f.draw_in_rect(out, &rm.name, (r.0 + 10, r.1 + 2, 250, 15), t::T_BODY, TextAlign::Left, t::TEXT);
+                        f.draw_in_rect(out, &format!("{}  ·  {}", map_nm, rm.host), (r.0 + 10, r.1 + 16, 250, 12), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
+                        if rm.private {
+                            let cr: Rect = (r.0 + r.2 - 150, r.1 + 8, 56, 14);
+                            out.ui_fill_rect_raw(cr.0, cr.1, cr.2, cr.3, t::rgba(255, 255, 255, 18));
+                            f.draw_in_rect(out, if is_tr { "Şifreli" } else { "Locked" }, cr, t::T_SMALL, TextAlign::Center, t::TEXT_DIM);
+                        }
+                        let full = rm.players >= rm.max_players;
+                        f.draw_in_rect(
+                            out,
+                            &format!("{}/{}", rm.players, rm.max_players),
+                            (r.0 + r.2 - 84, r.1, 74, r.3),
+                            t::T_HEAD,
+                            TextAlign::Right,
+                            if full { t::TEXT_MUTED } else { t::TEXT },
+                        );
                     }
                 }
 
-                draw_btn(out, &self.hd_font, SRV_CREATE_BTN, if is_tr { "+ Oda Kur" } else { "+ Create Room" }, pack(22, 106, 62, 248), pack(100, 245, 160, 255), 0xFFFFFFFF);
                 let has_rooms = !filtered.is_empty();
-                draw_btn(
+                t::button(
                     out,
-                    &self.hd_font,
-                    SRV_JOIN_BTN,
-                    if is_tr { "Odaya Katıl" } else { "Join Room" },
-                    if has_rooms { pack(168, 24, 42, 248) } else { pack(44, 14, 20, 225) },
-                    if has_rooms { pack(255, 92, 108, 255) } else { pack(115, 42, 54, 195) },
-                    0xFFFFFFFF,
+                    f,
+                    SRV_CREATE_BTN,
+                    if is_tr { "Oda Kur" } else { "Create Room" },
+                    if has_rooms { t::Btn::Secondary } else { t::Btn::Primary },
                 );
+                t::button(
+                    out,
+                    f,
+                    SRV_JOIN_BTN,
+                    if is_tr { "Katıl" } else { "Join" },
+                    if has_rooms { t::Btn::Primary } else { t::Btn::Disabled },
+                );
+                if let Some(ref e) = self.join_err {
+                    f.draw_in_rect(out, e, (12, 224, 456, 12), t::T_SMALL, TextAlign::Center, t::PRIMARY_HI);
+                }
 
                 if self.kb_target == Some(KbTarget::JoinRoomPassword) {
                     self.draw_modal_keyboard(out, if is_tr { "Oda Şifresini Girin" } else { "Enter Room Password" }, true);
@@ -3508,68 +3721,38 @@ impl Game {
                 {
                     use crate::ui::theme as t;
                     let f = &self.hd_font;
-                    let labels: [&str; 6] = if is_tr {
-                        ["Oda adı", "Harita", "Oyuncu", "Gizlilik", "Şifre", "Botlar"]
-                    } else {
-                        ["Name", "Map", "Players", "Privacy", "Password", "Bots"]
-                    };
-                    for (i, y) in CR_ROW_Y.iter().enumerate() {
-                        t::row(out, f, (CR_ROW_X, *y, CR_ROW_W, 28), labels[i], CR_CTRL_X - CR_ROW_X - 10);
-                    }
+                    // Left: the map, large, with arrows on it.
+                    let n_maps = self.rooms.len().max(1);
+                    let map_idx = self.online.create_map_idx % n_maps;
+                    self.draw_map_art(out, map_idx, CR_MAP_ART, Some(&format!("{}/{}", map_idx + 1, n_maps)));
+                    t::button(out, f, CR_MAP_PREV, "<", t::Btn::Secondary);
+                    t::button(out, f, CR_MAP_NEXT, ">", t::Btn::Secondary);
 
-                    // Name: editable field and a shuffle for a ready-made name.
+                    // Room name, with a shuffle for a ready-made one.
                     t::field(out, f, CR_NAME_BTN, &self.online.create_room_name, false);
                     t::button(out, f, CR_NAME_PRESET_BTN, if is_tr { "Rastgele" } else { "Random" }, t::Btn::Secondary);
 
-                    // Map: arrows around a thumbnail and its name.
-                    let map_idx = self.online.create_map_idx % self.rooms.len().max(1);
-                    t::button(out, f, CR_MAP_PREV, "<", t::Btn::Secondary);
-                    t::button(out, f, CR_MAP_NEXT, ">", t::Btn::Secondary);
-                    self.draw_map_preview(out, map_idx, (110, 74, 40, 24));
-                    let map_nm = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
-                    f.draw_in_rect(out, &map_nm, (154, 75, 106, 22), t::T_BODY, TextAlign::Left, t::TEXT);
-
-                    // Players.
+                    // Room size and privacy side by side.
                     let n = self.online.create_max_players;
-                    t::stepper(out, f, CR_MAXP, &format!("{} {}", n, if is_tr { "oyuncu" } else { "players" }));
-
-                    // Privacy, then the password it needs.
+                    t::stepper(out, f, CR_MAXP, &format!("{} {}", n, if is_tr { "kişi" } else { "max" }));
                     let private = self.online.create_private;
-                    t::segmented(
-                        out,
-                        f,
-                        CR_VIS,
-                        &if is_tr { ["Herkese açık", "Şifreli"] } else { ["Public", "Password"] },
-                        private as usize,
-                    );
-                    let (pw_disp, placeholder) = if self.online.create_password.is_empty() {
-                        (
-                            if private {
-                                if is_tr { "Şifre koymak için dokun" } else { "Tap to set a password" }
-                            } else if is_tr {
-                                "Şifre yok"
-                            } else {
-                                "No password"
-                            }
-                            .to_string(),
-                            true,
-                        )
-                    } else if private {
-                        ("•".repeat(self.online.create_password.chars().count()), false)
+                    t::segmented(out, f, CR_VIS, &if is_tr { ["Açık", "Şifreli"] } else { ["Open", "Locked"] }, private as usize);
+
+                    // Password: only meaningful for a locked room.
+                    let (pw_disp, placeholder) = if !private {
+                        (if is_tr { "Herkes katılabilir" } else { "Anyone can join" }.to_string(), true)
+                    } else if self.online.create_password.is_empty() {
+                        (if is_tr { "Şifre koymak için dokun" } else { "Tap to set a password" }.to_string(), true)
                     } else {
-                        (if is_tr { "Şifre kapalı" } else { "Password off" }.to_string(), true)
+                        (format!("{}  {}", if is_tr { "Şifre:" } else { "Password:" }, "•".repeat(self.online.create_password.chars().count())), false)
                     };
                     t::field(out, f, CR_PASS_BTN, &pw_disp, placeholder);
 
-                    // Bot difficulty.
-                    let diffs: [&str; 4] = if is_tr { ["Kolay", "Orta", "Zor", "Çılgın"] } else { ["Easy", "Medium", "Hard", "Madness"] };
-                    t::segmented(out, f, CR_DIFF_SEG, &diffs, (self.online.create_bot_diff as usize).min(3));
-
-                    // Rules.
-                    t::caption(out, f, (300, 36, 166, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
+                    // Right: rules, then Create.
+                    t::caption(out, f, (250, 36, 200, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
                     let cb_rows = [
                         (CR_RULE_SPEC, if is_tr { "Seyirciler" } else { "Spectators" }, self.online.create_allow_spectator),
-                        (CR_BOTS_BTN, if is_tr { "Botla doldur" } else { "Fill with bots" }, self.online.create_bots_fill),
+                        (CR_BOTS_BTN, if is_tr { "Boş yerleri botla doldur" } else { "Fill empty slots with bots" }, self.online.create_bots_fill),
                         (CR_RULE_SD, if is_tr { "Ani ölüm" } else { "Sudden death" }, self.online.create_sudden_death),
                         (CR_RULE_DM, if is_tr { "Şeytanlaşma" } else { "Demonization" }, self.online.create_demonization),
                         (CR_RULE_RR, if is_tr { "Kırmızı yüzükler" } else { "Red rings" }, self.online.create_red_rings),
@@ -3579,16 +3762,6 @@ impl Game {
                     for (r, lbl, on) in cb_rows {
                         UiPack::draw_checkbox(out, f, r, on, lbl);
                     }
-
-                    // Bottom: summary of the room between Cancel and Create.
-                    t::button(out, f, CR_CANCEL_BTN, if is_tr { "İptal" } else { "Cancel" }, t::Btn::Secondary);
-                    let summary = format!(
-                        "{}  ·  {}  ·  {}",
-                        map_nm,
-                        format!("{} {}", n, if is_tr { "oyuncu" } else { "players" }),
-                        if private { if is_tr { "Şifreli" } else { "Locked" } } else if is_tr { "Açık" } else { "Open" }
-                    );
-                    f.draw_in_rect(out, &summary, (118, 242, 174, 24), t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
                     t::button(out, f, CR_LAUNCH_BTN, if is_tr { "Odayı Kur" } else { "Create Room" }, t::Btn::Primary);
                 }
 
@@ -3742,63 +3915,43 @@ impl Game {
                     None,
                 );
 
-                // Left Panel (`x=8..214, y=34..262`): Map Preview + All Maps + Direct Start
-                UiPack::draw_crimson_panel(out, (8, 34, 206, 228), pack(195, 44, 62, 242));
-                self.hd_font.draw_in_rect(out, if is_tr { "HARİTA SEÇİMİ" } else { "MAP SELECT" }, (14, 37, 194, 13), 8.2, TextAlign::Center, pack(235, 195, 205, 255));
-                let map_idx = self.selected_map_idx % self.rooms.len().max(1);
-                self.draw_map_preview(out, map_idx, (14, 52, 194, 114));
-                let map_name = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
-                out.ui_fill_rect(16, 148, 190, 16, pack(10, 4, 7, 222));
-                self.hd_font.draw_in_rect(out, &map_name, (18, 149, 186, 14), 8.4, TextAlign::Center, 0xFFFFF4F6);
+                {
+                    use crate::ui::theme as t;
+                    let f = &self.hd_font;
+                    let _ = on_off;
+                    // Left: the map, large, with arrows on it; bot difficulty under it.
+                    let n_maps = self.rooms.len().max(1);
+                    let map_idx = self.selected_map_idx % n_maps;
+                    self.draw_map_art(out, map_idx, OFFLINE_MAP_ART, Some(&format!("{}/{}", map_idx + 1, n_maps)));
+                    t::button(out, f, OFFLINE_MAP_PREV, "<", t::Btn::Secondary);
+                    t::button(out, f, OFFLINE_MAP_NEXT, ">", t::Btn::Secondary);
+                    t::caption(out, f, (14, 222, 220, 12), &t::upper(if is_tr { "Bot zorluğu" } else { "Bot difficulty" }, is_tr));
+                    let diffs = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness];
+                    let sel = diffs.iter().position(|d| *d == self.match_cfg.difficulty).unwrap_or(1);
+                    let labels: Vec<&str> = diffs.iter().map(|d| difficulty_title(*d, is_tr)).collect();
+                    t::segmented(out, f, OFFLINE_DIFF_SEG, &labels, sel);
 
-                draw_btn(out, &self.hd_font, OFFLINE_MAP_PREV, "<", pack(96, 18, 30, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
-                let map_counter = format!("{} {}/{}", if is_tr { "Harita" } else { "Map" }, map_idx + 1, self.rooms.len().max(1));
-                self.hd_font.draw_in_rect(out, &map_counter, (52, 172, 118, 22), 8.4, TextAlign::Center, pack(185, 238, 255, 255));
-                draw_btn(out, &self.hd_font, OFFLINE_MAP_NEXT, ">", pack(96, 18, 30, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, OFFLINE_ALL_MAPS_BTN, if is_tr { "Tüm Haritalar (20)" } else { "All Maps (20)" }, pack(38, 12, 19, 244), pack(215, 56, 72, 250), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, OFFLINE_START_BTN, if is_tr { "Karakter Seç" } else { "Pick Character" }, pack(168, 24, 42, 252), pack(255, 92, 110, 255), 0xFFFFFFFF);
-
-                // Right Panel (`x=220..472, y=34..262`): ALL rules on ONE screen (NO 2-page flip, NO gold!)
-                UiPack::draw_crimson_panel(out, (220, 34, 252, 228), pack(195, 44, 62, 242));
-                self.hd_font.draw_in_rect(out, if is_tr { "OYUN KURALLARI & ZORLUK" } else { "MATCH RULES & DIFFICULTY" }, (228, 37, 236, 13), 8.2, TextAlign::Center, pack(235, 195, 205, 255));
-
-                let diffs = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness];
-                for (di, &df) in diffs.iter().enumerate() {
-                    let chip_r: Rect = (228 + di as i32 * 60, 54, 56, 22);
-                    let active = self.match_cfg.difficulty == df;
-                    draw_btn(
-                        out, &self.hd_font, chip_r, difficulty_title(df, is_tr),
-                        if active { pack(22, 74, 96, 248) } else { pack(28, 9, 15, 238) },
-                        if active { pack(95, 228, 255, 255) } else { pack(155, 38, 54, 225) },
-                        if active { df.color() } else { pack(220, 180, 190, 255) },
-                    );
-                }
-
-                let steppers = [
-                    (self.tr(Key::Survivors), format!("{} + 1", self.match_cfg.survivor_count)),
-                    (self.tr(Key::RoundTime), format!("{}s", self.match_cfg.round_seconds)),
-                    (if is_tr { "EXE Hızı" } else { "EXE Speed" }, format!("{}%", self.match_cfg.exe_speed_pct)),
-                ];
-                for (ri, (lbl, val)) in steppers.iter().enumerate() {
-                    let ry = 84 + ri as i32 * 30;
-                    out.ui_fill_rect(228, ry, 236, 26, pack(28, 9, 15, 242));
-                    out.ui_rect_outline(228, ry, 236, 26, pack(165, 40, 56, 230));
-                    self.hd_font.draw_in_rect(out, lbl, (234, ry + 3, 126, 20), 8.4, TextAlign::Left, 0xFFFFF4F6);
-                    UiPack::draw_pixel_stepper(out, &self.hd_font, 366, ry + 4, 94, val);
-                }
-
-                let checkboxes = [
-                    (self.tr(Key::EscapeRing), self.match_cfg.escape_ring_enabled),
-                    (if is_tr { "Harita Tuzakları" } else { "Map Hazards" }, self.match_cfg.hazards_enabled),
-                    (if is_tr { "Yüzük Yenileme" } else { "Rings Respawn" }, self.match_cfg.rings_respawn),
-                ];
-                for (ri, &(lbl, on)) in checkboxes.iter().enumerate() {
-                    let cy = 178 + ri as i32 * 28;
-                    let r: Rect = (228, cy, 236, 24);
-                    out.ui_fill_rect(r.0, r.1, r.2, r.3, pack(28, 9, 15, 242));
-                    out.ui_rect_outline(r.0, r.1, r.2, r.3, if on { pack(105, 245, 155, 240) } else { pack(165, 40, 56, 230) });
-                    self.hd_font.draw_in_rect(out, lbl, (r.0 + 8, r.1 + 3, 150, 18), 8.2, TextAlign::Left, 0xFFFFF4F6);
-                    UiPack::draw_pixel_toggle(out, &self.hd_font, 396, r.1 + 5, on, on_off(on));
+                    // Right: rules, then the next step.
+                    t::caption(out, f, (OFFLINE_ROW_X + 2, 36, 200, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
+                    let steppers = [
+                        (self.tr(Key::Survivors), format!("{} + 1", self.match_cfg.survivor_count)),
+                        (self.tr(Key::RoundTime), format!("{} sn", self.match_cfg.round_seconds)),
+                        (if is_tr { "EXE hızı" } else { "EXE speed" }, format!("%{}", self.match_cfg.exe_speed_pct)),
+                    ];
+                    for (ri, (lbl, val)) in steppers.iter().enumerate() {
+                        let ry = offline_row_y(ri);
+                        t::row(out, f, (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26), lbl, 100);
+                        t::stepper(out, f, (OFFLINE_ROW_X + OFFLINE_ROW_W - 112, ry + 2, 108, 22), val);
+                    }
+                    let switches = [
+                        (self.tr(Key::EscapeRing), self.match_cfg.escape_ring_enabled),
+                        (if is_tr { "Harita tuzakları" } else { "Map hazards" }, self.match_cfg.hazards_enabled),
+                        (if is_tr { "Yüzükler yenilensin" } else { "Rings respawn" }, self.match_cfg.rings_respawn),
+                    ];
+                    for (ri, (lbl, on)) in switches.iter().enumerate() {
+                        UiPack::draw_checkbox(out, f, (OFFLINE_ROW_X, offline_row_y(3 + ri), OFFLINE_ROW_W, 26), *on, lbl);
+                    }
+                    t::button(out, f, OFFLINE_START_BTN, if is_tr { "Karakter Seç" } else { "Pick Character" }, t::Btn::Primary);
                 }
             }
             Scene::Options => {
@@ -5347,7 +5500,7 @@ mod tests {
         assert_eq!(g.scene, Scene::ModeSelect);
         g.tick(&tap((MODE_OFFLINE_CARD.0 + 40) as f32, (MODE_OFFLINE_CARD.1 + 40) as f32));
         assert_eq!(g.scene, Scene::OfflineSetup);
-        g.tick(&tap((OFFLINE_ALL_MAPS_BTN.0 + 20) as f32, (OFFLINE_ALL_MAPS_BTN.1 + 10) as f32));
+        g.tick(&tap((OFFLINE_MAP_ART.0 + 100) as f32, (OFFLINE_MAP_ART.1 + 20) as f32));
         assert_eq!(g.scene, Scene::Maps);
         // Back from Maps -> OfflineSetup -> Continue -> Chars
         g.tick(&tap((TOP_BACK_BTN.0 + 10) as f32, (TOP_BACK_BTN.1 + 10) as f32));
@@ -5357,7 +5510,7 @@ mod tests {
         // Back from character choice returns to the match settings it came from
         g.tick(&tap((TOP_BACK_BTN.0 + 10) as f32, (TOP_BACK_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::OfflineSetup);
-        g.tick(&tap((OFFLINE_ALL_MAPS_BTN.0 + 20) as f32, (OFFLINE_ALL_MAPS_BTN.1 + 10) as f32));
+        g.tick(&tap((OFFLINE_MAP_ART.0 + 100) as f32, (OFFLINE_MAP_ART.1 + 20) as f32));
         assert_eq!(g.scene, Scene::Maps);
         // Tapping map card 1 highlights it without leaving the list
         g.tick(&tap((MAP_CARDS[1].0 + 20) as f32, (MAP_CARDS[1].1 + 20) as f32));

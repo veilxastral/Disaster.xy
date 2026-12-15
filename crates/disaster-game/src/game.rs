@@ -3275,7 +3275,6 @@ impl Game {
             );
         }
     }
-    }
 
     /// Renders a spinning 8-frame HD Red Ring centered at `(cx, cy)` scaled to `size` logical px.
     fn draw_red_ring(&self, out: &mut Frame, cx: i32, cy: i32, size: i32) {

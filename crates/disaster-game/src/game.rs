@@ -408,8 +408,8 @@ const MAP_PREV_BTN: Rect = (16, 224, 86, 28);
 const MAP_NEXT_BTN: Rect = (378, 224, 86, 28);
 
 // Main Lobby buttons (aligned over real GIF PLAY / SHOP orbs; profile card is display-only)
-pub const MENU_PLAY_BTN: Rect = (126, 76, 94, 96);
-pub const MENU_SHOP_BTN: Rect = (262, 76, 94, 96);
+pub const MENU_PLAY_BTN: Rect = (126, 58, 94, 114);
+pub const MENU_SHOP_BTN: Rect = (262, 58, 94, 114);
 pub const MENU_PROFILE_BTN: Rect = (8, 6, 160, 32);
 // Four equal icon buttons along the top right.
 pub const MENU_ACH_BTN: Rect = (322, 6, 34, 32);
@@ -3355,16 +3355,19 @@ impl Game {
                     let ir = MENU_ABOUT_BTN;
                     Self::draw_ui_icon(out, &self.icon_info, ir.0 + ir.2 / 2, ir.1 + ir.3 / 2, 18);
 
-                    // Ribbon labels across the bottom of each orb.
+                    // Labels sit above each orb as plain text with a soft shadow,
+                    // clear of the character's gloves below the orbs.
                     if matches!(self.lobby_anim, LobbyAnimState::Idle) {
-                        let orb_bottom = 136;
-                        let pr: Rect = (161 - 30, orb_bottom - 6, 60, 15);
-                        out.ui_fill_rect_raw(pr.0, pr.1, pr.2, pr.3, t::PRIMARY);
-                        self.hd_font.draw_in_rect(out, if is_tr { "OYNA" } else { "PLAY" }, pr, t::T_BODY, TextAlign::Center, t::TEXT);
-                        let sr: Rect = (318 - 32, orb_bottom - 6, 64, 15);
-                        out.ui_fill_rect_raw(sr.0, sr.1, sr.2, sr.3, t::rgba(20, 16, 21, 240));
-                        out.ui_rect_outline_raw(sr.0, sr.1, sr.2, sr.3, t::rgba(255, 200, 84, 150));
-                        self.hd_font.draw_in_rect(out, if is_tr { "MARKET" } else { "SHOP" }, sr, t::T_BODY, TextAlign::Center, t::ACCENT);
+                        let labels = [
+                            (161, if is_tr { "OYNA" } else { "PLAY" }),
+                            (318, if is_tr { "MARKET" } else { "SHOP" }),
+                        ];
+                        for (cx, label) in labels {
+                            let r: Rect = (cx - 45, 60, 90, 16);
+                            let sh: Rect = (r.0 + 1, r.1 + 1, r.2, r.3);
+                            self.hd_font.draw_in_rect(out, label, sh, t::T_HEAD, TextAlign::Center, t::rgba(0, 0, 0, 200));
+                            self.hd_font.draw_in_rect(out, label, r, t::T_HEAD, TextAlign::Center, t::TEXT);
+                        }
                     }
 
                     // NO DISASTER.XY top title & NO bottom version status strip!

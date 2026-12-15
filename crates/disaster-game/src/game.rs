@@ -476,8 +476,9 @@ pub const LOB_READY_BTN: Rect = (228, 232, 114, 26);
 pub const LOB_START_BTN: Rect = (348, 232, 116, 26);
 
 // Full-screen Mode Select cards
-pub const MODE_ONLINE_CARD: Rect = (12, 36, 224, 224);
-pub const MODE_OFFLINE_CARD: Rect = (244, 36, 224, 224);
+// Offline first: it is the full game. Online is the preview.
+pub const MODE_ONLINE_CARD: Rect = (244, 36, 224, 224);
+pub const MODE_OFFLINE_CARD: Rect = (12, 36, 224, 224);
 
 // Full-screen Single-Page Offline Setup
 pub const OFFLINE_MAP_PREV: Rect = (14, 172, 34, 22);
@@ -658,6 +659,8 @@ pub struct Game {
     pub return_to_pause: bool,
     /// Double-back exit confirmation timer on Menu (item 9).
     pub exit_confirm_timer: u16,
+    /// Ticks left in which a second tap on Reset (options) or Quit (pause) confirms it.
+    pub confirm_timer: u16,
     pub should_exit: bool,
     pub about_tab: u8,
     pub about_subtab: u8,
@@ -994,6 +997,7 @@ impl Game {
             pause_menu: 0,
             return_to_pause: false,
             exit_confirm_timer: 0,
+            confirm_timer: 0,
             should_exit: false,
             about_tab: 1, // Opens directly to `Nasıl Oynanır` animated previews or switchable via 4-tab sidebar!
             about_subtab: 0,
@@ -1397,6 +1401,7 @@ impl Game {
 
     pub fn tick(&mut self, c: &Controls) {
         self.frame_no = self.frame_no.wrapping_add(1);
+        self.confirm_timer = self.confirm_timer.saturating_sub(1);
         if self.scene_fade > 0 {
             self.scene_fade -= 1;
         }
@@ -2092,8 +2097,13 @@ impl Game {
                     } else if hit(OPT_TAB_SYS, t) {
                         self.select_sfx();
                         self.opt_tab = 3;
+                    } else if hit(OPT_RESET_BTN, t) && self.confirm_timer == 0 {
+                        // First tap only asks; a second tap within 3 s resets.
+                        self.select_sfx();
+                        self.confirm_timer = 180;
                     } else if hit(OPT_RESET_BTN, t) {
                         self.select_sfx();
+                        self.confirm_timer = 0;
                         match self.opt_tab {
                             0 => {
                                 self.music_vol = 100;
@@ -2647,7 +2657,11 @@ impl Game {
                     if hit(TOP_BACK_BTN, t) || hit((6, 6, 48, 42), t) {
                         self.click();
                         self.goto(self.setup_scene());
-                    } else if hit(CHAR_ROLE_BTN, t) {
+                    } else if let Some(side) = crate::ui::theme::segment_hit(CHAR_ROLE_BTN, 2, t) {
+                        // Left half: survivors, right half: EXE. Tapping the side already chosen does nothing.
+                        if (side == 1) == (self.chosen_idx >= 6) {
+                            return;
+                        }
                         self.select_sfx();
                         self.chosen_idx = if self.chosen_idx < 6 { 6 } else { 0 };
                         self.char_scroll = 0;
@@ -2730,8 +2744,13 @@ impl Game {
                         } else if hit(PAUSE_SETTINGS_BTN, t) {
                             self.click();
                             self.pause_menu = 2;
+                        } else if hit(PAUSE_EXIT_BTN, t) && self.confirm_timer == 0 {
+                            // Leaving loses the match: ask with a second tap.
+                            self.select_sfx();
+                            self.confirm_timer = 180;
                         } else if hit(PAUSE_EXIT_BTN, t) {
                             self.click();
+                            self.confirm_timer = 0;
                             self.pause_menu = 0;
                             self.emoji_menu_open = false;
                             self.level = None;
@@ -3251,8 +3270,9 @@ impl Game {
                     );
                 }
                 let tc = (alpha << 24) | 0x00F4E8EE;
-                self.hd_font.draw_centered(out, "Eaquel Studios", 240, 188, 14.0, tc);
-                self.hd_font.draw_centered(out, "Presents", 240, 208, 11.0, (alpha << 24) | 0x00B87888);
+                self.hd_font.draw_centered(out, "EAQUEL STUDIOS", 240, 186, crate::ui::theme::T_TITLE, tc);
+                let sub = if self.is_tr() { "sunar" } else { "presents" };
+                self.hd_font.draw_centered(out, sub, 240, 204, crate::ui::theme::T_SMALL, (alpha << 24) | (crate::ui::theme::TEXT_MUTED & 0x00FFFFFF));
             }
             Scene::Menu => {
                 use crate::ui_pack::UiPack;
@@ -3366,29 +3386,42 @@ impl Game {
                     None,
                 );
 
-                // Left Card: Online (Cyan-Blue Full-Screen Panel)
-                let on_r = MODE_ONLINE_CARD;
-                out.ui_fill_rect(on_r.0, on_r.1, on_r.2, on_r.3, pack(12, 22, 42, 242));
-                out.ui_fill_rect(on_r.0 + 1, on_r.1 + 1, on_r.2 - 2, 3, pack(80, 220, 255, 255));
-                out.ui_rect_outline(on_r.0, on_r.1, on_r.2, on_r.3, pack(78, 212, 255, 250));
-                if !UiPack::blit_fit_rect(out, &self.ui.ico_mode_online, (on_r.0 + 42, on_r.1 + 10, 140, 105)) {
-                    out.ui_circle_outline(on_r.0 + on_r.2 / 2, on_r.1 + 64, 34, pack(85, 225, 255, 240));
+                use crate::ui::theme as t;
+                let cards = [
+                    (
+                        MODE_OFFLINE_CARD,
+                        &self.ui.ico_mode_offline,
+                        if is_tr { "ÇEVRİMDIŞI" } else { "OFFLINE" },
+                        if is_tr { "Botlara karşı, istediğin haritada" } else { "Against bots, on any map" },
+                        if is_tr { "Maç Kur" } else { "Set Up Match" },
+                        t::Btn::Primary,
+                        false,
+                    ),
+                    (
+                        MODE_ONLINE_CARD,
+                        &self.ui.ico_mode_online,
+                        if is_tr { "ÇEVRİMİÇİ" } else { "ONLINE" },
+                        if is_tr { "Oda kur ya da bir odaya katıl" } else { "Create or join a room" },
+                        if is_tr { "Odalara Göz At" } else { "Browse Rooms" },
+                        t::Btn::Secondary,
+                        true,
+                    ),
+                ];
+                for (r, icon, title, sub, cta, style, preview) in cards {
+                    out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::SURFACE);
+                    out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::LINE);
+                    if !UiPack::blit_fit_rect(out, icon, (r.0 + 42, r.1 + 12, 140, 100)) {
+                        out.ui_circle_outline(r.0 + r.2 / 2, r.1 + 64, 34, t::LINE_STRONG);
+                    }
+                    if preview {
+                        let br: Rect = (r.0 + r.2 - 58, r.1 + 8, 50, 14);
+                        out.ui_fill_rect_raw(br.0, br.1, br.2, br.3, t::SURFACE_HI);
+                        self.hd_font.draw_in_rect(out, if is_tr { "Deneme" } else { "Preview" }, br, t::T_SMALL, TextAlign::Center, t::ACCENT);
+                    }
+                    self.hd_font.draw_in_rect(out, title, (r.0 + 12, r.1 + 120, r.2 - 24, 20), t::T_TITLE, TextAlign::Center, t::TEXT);
+                    self.hd_font.draw_in_rect(out, sub, (r.0 + 12, r.1 + 142, r.2 - 24, 16), t::T_BODY, TextAlign::Center, t::TEXT_DIM);
+                    t::button(out, &self.hd_font, (r.0 + 22, r.1 + 176, r.2 - 44, 32), cta, style);
                 }
-                self.hd_font.draw_in_rect(out, if is_tr { "ÇEVRİMİÇİ" } else { "ONLINE" }, (on_r.0 + 12, on_r.1 + 122, on_r.2 - 24, 18), 13.0, TextAlign::Center, pack(160, 244, 255, 255));
-                self.hd_font.draw_in_rect(out, if is_tr { "Odalar, Lobi & Arkadaşlar" } else { "Rooms, Lobby & Friends" }, (on_r.0 + 12, on_r.1 + 144, on_r.2 - 24, 15), 8.2, TextAlign::Center, pack(185, 225, 245, 235));
-                draw_btn(out, &self.hd_font, (on_r.0 + 22, on_r.1 + 174, on_r.2 - 44, 36), if is_tr { "ODALARA GİT" } else { "BROWSE ROOMS" }, pack(18, 98, 148, 248), pack(95, 236, 255, 255), 0xFFFFFFFF);
-
-                // Right Card: Offline (Crimson-Ruby Full-Screen Panel — NO gold!)
-                let off_r = MODE_OFFLINE_CARD;
-                out.ui_fill_rect(off_r.0, off_r.1, off_r.2, off_r.3, pack(28, 8, 14, 242));
-                out.ui_fill_rect(off_r.0 + 1, off_r.1 + 1, off_r.2 - 2, 3, pack(235, 54, 74, 255));
-                out.ui_rect_outline(off_r.0, off_r.1, off_r.2, off_r.3, pack(225, 52, 70, 250));
-                if !UiPack::blit_fit_rect(out, &self.ui.ico_mode_offline, (off_r.0 + 42, off_r.1 + 10, 140, 105)) {
-                    out.ui_circle_outline(off_r.0 + off_r.2 / 2, off_r.1 + 64, 34, pack(245, 78, 94, 240));
-                }
-                self.hd_font.draw_in_rect(out, if is_tr { "ÇEVRİMDIŞI" } else { "OFFLINE" }, (off_r.0 + 12, off_r.1 + 122, off_r.2 - 24, 18), 13.0, TextAlign::Center, pack(255, 228, 234, 255));
-                self.hd_font.draw_in_rect(out, if is_tr { "Harita & Akıllı Botlar" } else { "Maps & Bot AI Match" }, (off_r.0 + 12, off_r.1 + 144, off_r.2 - 24, 15), 8.2, TextAlign::Center, pack(235, 185, 196, 235));
-                draw_btn(out, &self.hd_font, (off_r.0 + 22, off_r.1 + 174, off_r.2 - 44, 36), if is_tr { "OYUN KUR" } else { "SETUP MATCH" }, pack(168, 24, 42, 248), pack(255, 92, 110, 255), 0xFFFFFFFF);
             }
             Scene::ServerBrowser => {
                 use crate::ui_pack::UiPack;
@@ -3691,7 +3724,7 @@ impl Game {
                 );
                 draw_btn(
                     out, &self.hd_font, LOB_START_BTN,
-                    if is_tr { "Maça Başlat ->" } else { "Start Match ->" },
+                    if is_tr { "Maça Başla" } else { "Start Match" },
                     pack(168, 24, 42, 252), pack(255, 92, 110, 255), 0xFFFFFFFF,
                 );
             }
@@ -3720,7 +3753,7 @@ impl Game {
                 self.hd_font.draw_in_rect(out, &map_counter, (52, 172, 118, 22), 8.4, TextAlign::Center, pack(185, 238, 255, 255));
                 draw_btn(out, &self.hd_font, OFFLINE_MAP_NEXT, ">", pack(96, 18, 30, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
                 draw_btn(out, &self.hd_font, OFFLINE_ALL_MAPS_BTN, if is_tr { "Tüm Haritalar (20)" } else { "All Maps (20)" }, pack(38, 12, 19, 244), pack(215, 56, 72, 250), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, OFFLINE_START_BTN, if is_tr { "KARAKTER SEÇİMİ ->" } else { "PICK CHARACTER ->" }, pack(168, 24, 42, 252), pack(255, 92, 110, 255), 0xFFFFFFFF);
+                draw_btn(out, &self.hd_font, OFFLINE_START_BTN, if is_tr { "Karakter Seç" } else { "Pick Character" }, pack(168, 24, 42, 252), pack(255, 92, 110, 255), 0xFFFFFFFF);
 
                 // Right Panel (`x=220..472, y=34..262`): ALL rules on ONE screen (NO 2-page flip, NO gold!)
                 UiPack::draw_crimson_panel(out, (220, 34, 252, 228), pack(195, 44, 62, 242));
@@ -3877,7 +3910,7 @@ impl Game {
                             UiPack::draw_led_slider(out, &self.hd_font, 300, 120, 160, sfrac, &format!("{}%", self.sensitivity_pct), true);
 
                             UiPack::draw_row_frame(out, &self.hd_font, OPT_EDIT_CTRL_BTN, &self.ui.ico_edit, if is_tr { "BUTON DÜZENİ" } else { "BUTTON LAYOUT" });
-                            draw_btn(out, &self.hd_font, (300, 149, 160, 20), if is_tr { "BUTONLARI DÜZENLE ->" } else { "EDIT BUTTONS ->" }, pack(162, 24, 42, 248), pack(255, 92, 110, 255), 0xFFFFFFFF);
+                            draw_btn(out, &self.hd_font, (300, 149, 160, 20), if is_tr { "Butonları Düzenle" } else { "Edit Buttons" }, pack(162, 24, 42, 248), pack(255, 92, 110, 255), 0xFFFFFFFF);
                         } else {
                             // REAL 10 INDIVIDUAL BINDABLE KEYS (2x5 grid: tap to rebind via hardware key or picker!)
                             for bi in 0..10usize {
@@ -3907,16 +3940,27 @@ impl Game {
                         self.hd_font.draw_in_rect(out, "v", (dd.0 + dd.2 - 14, dd.1 + 1, 10, dd.3 - 2), 7.2, TextAlign::Center, pack(160, 244, 255, 255));
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_NAME_ROW, &self.ui.ico_chat, if is_tr { "OYUNCU İSMİ" } else { "PLAYER NAME" });
-                        draw_btn(out, &self.hd_font, (300, 90, 160, 18), &format!("{}  >", self.player_name), pack(16, 5, 9, 248), pack(95, 228, 255, 245), pack(185, 244, 255, 255));
+                        draw_btn(out, &self.hd_font, (300, 90, 160, 18), &self.player_name, pack(16, 5, 9, 248), pack(95, 228, 255, 245), pack(185, 244, 255, 255));
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_SYS_RESET_DATA, &self.ui.ico_trash, if is_tr { "VERİLERİ SIFIRLA" } else { "RESET DATA" });
-                        draw_btn(out, &self.hd_font, (348, 122, 112, 18), if is_tr { "TEMİZLE" } else { "CLEAR" }, pack(168, 22, 36, 250), pack(255, 88, 104, 255), 0xFFFFFFFF);
+                        draw_btn(out, &self.hd_font, (348, 122, 112, 18), if is_tr { "Temizle" } else { "Clear" }, pack(168, 22, 36, 250), pack(255, 88, 104, 255), 0xFFFFFFFF);
                     }
                 }
 
                 // Bottom-right clean Reset & Save buttons (ZERO gold!)
-                draw_btn(out, &self.hd_font, OPT_RESET_BTN, if is_tr { "SIFIRLA" } else { "RESET" }, pack(96, 18, 30, 248), pack(225, 58, 76, 255), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, OPT_SAVE_BTN, if is_tr { "KAYDET" } else { "SAVE" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
+                {
+                    use crate::ui::theme as t;
+                    let armed = self.confirm_timer > 0;
+                    let rl = match (armed, is_tr) {
+                        (true, true) => "Emin misin?",
+                        (true, false) => "Sure?",
+                        (false, true) => "Varsayılan",
+                        (false, false) => "Defaults",
+                    };
+                    t::button(out, &self.hd_font, OPT_RESET_BTN, rl, if armed { t::Btn::Primary } else { t::Btn::Danger });
+                    // Settings save as they change; this just closes the screen.
+                    t::button(out, &self.hd_font, OPT_SAVE_BTN, if is_tr { "Tamam" } else { "Done" }, t::Btn::Primary);
+                }
 
                 if let Some(slot) = self.rebind_slot {
                     out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(4, 1, 3, 204));
@@ -3950,7 +3994,7 @@ impl Game {
                 out.ui_rect_outline(60, 50, 360, 34, pack(95, 228, 255, 250));
                 self.hd_font.draw_in_rect(out, &format!("{}_", self.player_name), (68, 54, 344, 26), 13.0, TextAlign::Center, 0xFFFFFFFF);
                 self.draw_keyboard(out, 108);
-                draw_btn(out, &self.hd_font, (180, 224, 120, 28), if is_tr { "KAYDET" } else { "SAVE" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
+                draw_btn(out, &self.hd_font, (180, 224, 120, 28), if is_tr { "Kaydet" } else { "Save" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
             }
             Scene::LanguageSelect => {
                 use crate::ui_pack::UiPack;
@@ -4052,8 +4096,8 @@ impl Game {
                 self.hd_font.draw_in_rect(out, if is_tr { "ŞEFFAFLIK" } else { "OPACITY" }, (228, 6, 96, 12), 7.2, TextAlign::Center, pack(255, 198, 206, 255));
                 UiPack::draw_led_slider(out, &self.hd_font, 228, 22, 96, al_frac, &format!("{}%", self.selected_alpha()), false);
 
-                draw_btn(out, &self.hd_font, EDIT_RESET_BTN, if is_tr { "SIFIRLA" } else { "RESET" }, pack(112, 22, 34, 248), pack(245, 78, 92, 255), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, EDIT_SAVE_BTN, if is_tr { "KAYDET" } else { "SAVE" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
+                draw_btn(out, &self.hd_font, EDIT_RESET_BTN, if is_tr { "Sıfırla" } else { "Reset" }, pack(112, 22, 34, 248), pack(245, 78, 92, 255), 0xFFFFFFFF);
+                draw_btn(out, &self.hd_font, EDIT_SAVE_BTN, if is_tr { "Kaydet" } else { "Save" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
 
                 self.hd_font.draw_in_rect(
                     out,
@@ -4751,7 +4795,7 @@ impl Game {
                 let pages = (self.rooms.len() + 2) / 3;
                 let pg_txt = format!("{}/{}", self.map_page + 1, pages.max(1));
                 self.draw_fs_header(out, self.tr(Key::SelectMap), Some((&pg_txt, pack(160, 244, 255, 255))));
-                let pulse = ((self.frame_no / 10) % 2 == 0) as i32;
+                let pulse = 0i32;
                 for slot in 0..3 {
                     let idx = self.map_page * 3 + slot;
                     if idx >= self.rooms.len() {
@@ -4764,8 +4808,10 @@ impl Game {
                         self.bank.draw_fit_box(out, "spr_mapvote", idx, card.0, card.1, card.2, card.3, 1.0, 0xFFFFFFFF);
                     }
                     let nm = crate::level::map_display_name(&self.rooms[idx]);
-                    out.ui_fill_rect(card.0, card.1 + card.3 - 15, card.2, 15, pack(10, 3, 6, 205));
-                    self.hd_font.draw_in_rect(out, &nm, (card.0 + 3, card.1 + card.3 - 14, card.2 - 6, 13), 7.8, TextAlign::Center, 0xFFFFF4F6);
+                    // The vote art has its own name and a difficulty word baked into
+                    // the bottom; cover that strip fully so the name shows once.
+                    out.ui_fill_rect_raw(card.0, card.1 + card.3 - 22, card.2, 22, crate::ui::theme::rgba(12, 10, 13, 255));
+                    self.hd_font.draw_in_rect(out, &nm, (card.0 + 3, card.1 + card.3 - 21, card.2 - 6, 20), crate::ui::theme::T_BODY, TextAlign::Center, crate::ui::theme::TEXT);
                     if idx == self.selected_map_idx {
                         out.ui_rect_outline(card.0 - 2, card.1 - 2, card.2 + 4, card.3 + 4, pack(95, 228, 255, 255));
                         out.ui_rect_outline(card.0 - 3, card.1 - 3, card.2 + 6, card.3 + 6, pack(245, 58, 72, 240));
@@ -4773,16 +4819,18 @@ impl Game {
                         draw_btn(out, &self.hd_font, sel_btn, select_word(self.lang_idx), pack(22, 104, 58, 246), pack(95, 228, 255, 255), 0xFFFFFFFF);
                     }
                 }
-                draw_btn(out, &self.hd_font, MAP_PREV_BTN, &format!("< {}", self.tr(Key::Prev)), pack(44, 12, 18, 240), pack(220, 56, 72, 255), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, MAP_NEXT_BTN, &format!("{} >", self.tr(Key::Next)), pack(44, 12, 18, 240), pack(220, 56, 72, 255), 0xFFFFFFFF);
-                self.hd_font.draw_in_rect(
-                    out,
-                    &format!("{}s | {}+1", self.match_cfg.round_seconds, self.match_cfg.survivor_count),
-                    (120, 226, 240, 22),
-                    10.5,
-                    TextAlign::Center,
-                    self.match_cfg.difficulty.color(),
-                );
+                {
+                    use crate::ui::theme as t;
+                    t::button(out, &self.hd_font, MAP_PREV_BTN, self.tr(Key::Prev), t::Btn::Secondary);
+                    t::button(out, &self.hd_font, MAP_NEXT_BTN, self.tr(Key::Next), t::Btn::Secondary);
+                    let is_tr = self.is_tr();
+                    let info = if is_tr {
+                        format!("{} sn  ·  {} kurtulan + 1 EXE", self.match_cfg.round_seconds, self.match_cfg.survivor_count)
+                    } else {
+                        format!("{} s  ·  {} survivors + 1 EXE", self.match_cfg.round_seconds, self.match_cfg.survivor_count)
+                    };
+                    self.hd_font.draw_in_rect(out, &info, (120, 226, 240, 22), t::T_BODY, TextAlign::Center, t::TEXT_DIM);
+                }
             }
             Scene::Chars => {
                 use crate::ui_pack::UiPack;
@@ -4814,9 +4862,7 @@ impl Game {
                 } else {
                     "SURVIVOR"
                 };
-                out.ui_fill_rect(34, 74, 88, 13, if is_exe { pack(84, 16, 26, 235) } else { pack(22, 68, 42, 235) });
-                out.ui_rect_outline(34, 74, 88, 13, if is_exe { exe_accent_color(self.chosen) } else { pack(105, 245, 155, 245) });
-                self.hd_font.draw_in_rect(out, role_lbl, (36, 75, 84, 11), 6.8, TextAlign::Center, 0xFFFFFFFF);
+                self.hd_font.draw_in_rect(out, role_lbl, (34, 73, 88, 13), crate::ui::theme::T_SMALL, TextAlign::Center, crate::ui::theme::TEXT_DIM);
 
                 if self.progress.equipped_aura >= 1 {
                     self.draw_aura_preview(out, self.progress.equipped_aura, 78, 164, 94);
@@ -4865,17 +4911,16 @@ impl Game {
                         out, short_nm, (sx + 4, 155, 44, 13), 7.2, TextAlign::Center,
                         if selected { pack(255, 236, 130, 255) } else { 0xFFFFF0F2 },
                     );
-                    let b_lbl = if selected {
-                        if is_tr { "SEÇİLDİ" } else { "ACTIVE" }
-                    } else if is_tr {
-                        "SEÇ"
-                    } else {
-                        "PICK"
-                    };
-                    self.hd_font.draw_in_rect(
-                        out, b_lbl, (sx + 4, 175, 44, 12), 6.8, TextAlign::Center,
-                        if selected { pack(255, 230, 108, 255) } else { 0xFFFFFFFF },
-                    );
+                    // The whole card is the button; this chip only shows which one is chosen.
+                    {
+                        use crate::ui::theme as t;
+                        let chip: Rect = (sx + 4, 173, 45, 16);
+                        if selected {
+                            t::button(out, &self.hd_font, chip, if is_tr { "Seçili ✓" } else { "Chosen ✓" }, t::Btn::Primary);
+                        } else {
+                            out.ui_fill_rect_raw(chip.0, chip.1, chip.2, chip.3, t::SURFACE);
+                        }
+                    }
                 }
 
                 let role_btn_lbl = if is_exe {
@@ -4885,10 +4930,19 @@ impl Game {
                 } else {
                     "SURVIVOR"
                 };
-                self.hd_font.draw_in_rect(out, role_btn_lbl, (268, 231, 78, 24), 8.2, TextAlign::Center, 0xFFFFFFFF);
-
-                let play_lbl = if is_tr { "OYNA" } else { "PLAY" };
-                self.hd_font.draw_in_rect(out, play_lbl, (356, 224, 106, 32), 12.5, TextAlign::Center, 0xFFFFFFFF);
+                let _ = role_btn_lbl;
+                {
+                    use crate::ui::theme as t;
+                    // Role is a real two-way switch, not a label.
+                    t::segmented(
+                        out,
+                        &self.hd_font,
+                        CHAR_ROLE_BTN,
+                        &if is_tr { ["Kurtulan", "EXE"] } else { ["Survivor", "EXE"] },
+                        is_exe as usize,
+                    );
+                    t::button(out, &self.hd_font, CHAR_PLAY_BTN, if is_tr { "OYNA" } else { "PLAY" }, t::Btn::Primary);
+                }
 
                 if let Some(e) = &self.last_error {
                     self.hd_font.draw_in_rect(out, &format!("Err {}", e), (171, 198, 276, 16), 7.5, TextAlign::Left, 0xFF4040FF);
@@ -4900,15 +4954,24 @@ impl Game {
                     self.draw_touch_ui(out);
                     // In-game Pause Menu (1) & Quick Settings (2) overlay at 480x270 (ui_scale = 1)
                     if self.pause_menu == 1 {
-                        out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(10, 4, 7, 185));
-                        out.ui_fill_rect(116, 44, 248, 176, pack(18, 7, 11, 248));
-                        out.ui_fill_rect(117, 45, 246, 2, pack(235, 48, 66, 240));
-                        out.ui_rect_outline(116, 44, 248, 176, pack(215, 48, 64, 255));
-                        self.hd_font.draw_centered(out, if self.is_tr() { "Duraklatıldı" } else { "Paused" }, 240, 56, 11.0, 0xFFFFF4F6);
+                        use crate::ui::theme as th;
                         let is_tr = self.is_tr();
-                        draw_btn(out, &self.hd_font, PAUSE_RESUME_BTN, if is_tr { "Oyuna Devam Et" } else { "Resume Game" }, pack(26, 108, 58, 246), pack(100, 245, 145, 255), 0xFFFFFFFF);
-                        draw_btn(out, &self.hd_font, PAUSE_SETTINGS_BTN, self.tr(Key::Options), pack(48, 14, 22, 246), pack(220, 60, 76, 255), 0xFFFFFFFF);
-                        draw_btn(out, &self.hd_font, PAUSE_EXIT_BTN, if is_tr { "Oyundan Çık" } else { "Exit Match" }, pack(112, 22, 34, 246), pack(255, 92, 108, 255), 0xFFFFFFFF);
+                        out.ui_fill_rect_raw(0, 0, SCREEN_W as i32, SCREEN_H as i32, th::rgba(6, 5, 7, 190));
+                        out.ui_fill_rect_raw(124, 40, 232, 176, th::SURFACE);
+                        out.ui_rect_outline_raw(124, 40, 232, 176, th::LINE);
+                        self.hd_font.draw_in_rect(out, if is_tr { "DURAKLATILDI" } else { "PAUSED" }, (124, 48, 232, 18), th::T_TITLE, TextAlign::Center, th::TEXT);
+                        let map_nm = crate::level::map_display_name(&l.room_name);
+                        self.hd_font.draw_in_rect(out, &map_nm, (124, 66, 232, 12), th::T_SMALL, TextAlign::Center, th::TEXT_MUTED);
+                        th::button(out, &self.hd_font, PAUSE_RESUME_BTN, if is_tr { "Devam Et" } else { "Resume" }, th::Btn::Primary);
+                        th::button(out, &self.hd_font, PAUSE_SETTINGS_BTN, self.tr(Key::Options), th::Btn::Secondary);
+                        let armed = self.confirm_timer > 0;
+                        let ex = match (armed, is_tr) {
+                            (true, true) => "Çıkmak için tekrar dokun",
+                            (true, false) => "Tap again to leave",
+                            (false, true) => "Maçtan Çık",
+                            (false, false) => "Leave Match",
+                        };
+                        th::button(out, &self.hd_font, PAUSE_EXIT_BTN, ex, if armed { th::Btn::Primary } else { th::Btn::Danger });
                     } else if self.pause_menu == 2 {
                         out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(10, 4, 7, 185));
                         out.ui_fill_rect(82, 44, 316, 162, pack(18, 7, 11, 248));

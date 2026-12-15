@@ -50,7 +50,9 @@ pub fn clean_label(s: &str) -> String {
     if t == "<" || t == ">" || t == "<<" || t == ">>" {
         return t.chars().take(1).collect();
     }
-    let t = t.trim_end_matches("->").trim_end_matches(">>").trim_start_matches("<-").trim_start_matches("<<");
+    let t = t.trim_end_matches("->").trim_end_matches(">>").trim_start_matches("<-").trim_start_matches("<<").trim();
+    // "Name  >" / "< Back": a lone arrow next to words.
+    let t = t.strip_suffix(" >").unwrap_or(t).strip_prefix("< ").unwrap_or(t);
     t.trim().to_string()
 }
 

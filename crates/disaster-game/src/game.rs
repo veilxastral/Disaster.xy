@@ -1357,7 +1357,8 @@ impl Game {
     }
 
     fn draw_fs_header(&self, out: &mut Frame, title: &str, right_pill: Option<(&str, u32)>) {
-        crate::ui_pack::UiPack::draw_fullscreen_header(out, &self.hd_font, title, right_pill);
+        let title = crate::ui::theme::upper(title, self.is_tr());
+        crate::ui_pack::UiPack::draw_fullscreen_header(out, &self.hd_font, &title, right_pill);
     }
 
     fn play_lobby_music(&mut self) {
@@ -2950,8 +2951,12 @@ impl Game {
     // --------------------------------------------------------------- render
 
     /// Unified Dark Crimson + Red Chains backdrop used across ALL UI screens (zero ordinary blue!).
+    /// Shared menu background: near-black graphite, the chain art kept faint
+    /// as texture, a soft red glow low on the screen and darkened edges.
     fn draw_crimson_bg(&self, out: &mut Frame, dim_alpha: u8) {
-        out.clear(pack(10, 4, 6, 255));
+        use crate::ui::theme as t;
+        out.clear(t::BG);
+        let _ = dim_alpha;
         if let Some(ref bg) = self.bg_crimson_chains {
             out.blit_bilinear(
                 bg,
@@ -2964,20 +2969,28 @@ impl Game {
                     dy: 0.0,
                     xs: out.w as f32 / bg.w.max(1) as f32,
                     ys: out.h as f32 / bg.h.max(1) as f32,
-                    alpha: 255,
-                    tint: 0xFFFFFFFF,
+                    alpha: 70,
+                    tint: 0xFFB0A8B0,
                 },
             );
         }
-        if dim_alpha > 0 {
-            out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(10, 3, 6, dim_alpha));
+        // Soft red glow rising from the bottom.
+        for i in 0..14i32 {
+            let a = (2 + i * 2) as u8;
+            out.ui_fill_rect_raw(0, 200 + i * 5, SCREEN_W as i32, 5, t::rgba(120, 18, 32, a));
         }
-        // Subtle drifting crimson embers across the chains
-        for k in 0..16i32 {
-            let ex = ((k * 89 + (self.frame_no as i32 / 2) * (if k % 2 == 0 { 1 } else { -1 })).rem_euclid(480)) as i32;
-            let ey = (268 - ((k * 41 + self.frame_no as i32) % 244)) as i32;
-            let col = if k % 3 == 0 { pack(255, 118, 92, 185) } else { pack(225, 36, 54, 145) };
-            out.ui_fill_rect(ex, ey, 2, 2, col);
+        // Darkened edges.
+        for i in 0..10i32 {
+            let a = (70 - i * 7) as u8;
+            out.ui_fill_rect_raw(0, i * 3, SCREEN_W as i32, 3, t::rgba(0, 0, 0, a));
+            out.ui_fill_rect_raw(0, 0, i * 4 + 4, SCREEN_H as i32, t::rgba(0, 0, 0, a / 3));
+            out.ui_fill_rect_raw(SCREEN_W as i32 - i * 4 - 4, 0, i * 4 + 4, SCREEN_H as i32, t::rgba(0, 0, 0, a / 3));
+        }
+        // A few slow embers.
+        for k in 0..8i32 {
+            let ex = ((k * 89 + (self.frame_no as i32 / 3) * (if k % 2 == 0 { 1 } else { -1 })).rem_euclid(480)) as i32;
+            let ey = (268 - ((k * 41 + self.frame_no as i32 / 2) % 244)) as i32;
+            out.ui_fill_rect_raw(ex, ey, 1, 1, t::rgba(255, 110, 100, 120));
         }
     }
 
@@ -3291,7 +3304,7 @@ impl Game {
                 self.draw_fs_header(
                     out,
                     if is_tr { "OYUN MODU SEÇ" } else { "SELECT GAME MODE" },
-                    Some((&self.player_name, pack(235, 202, 210, 255))),
+                    None,
                 );
 
                 // Left Card: Online (Cyan-Blue Full-Screen Panel)
@@ -3394,7 +3407,7 @@ impl Game {
                 self.draw_fs_header(
                     out,
                     if is_tr { "ODA OLUŞTUR" } else { "CREATE ROOM" },
-                    Some((self.online.region().code, pack(135, 248, 178, 255))),
+                    None,
                 );
 
                 // Left Panel (exact 1797261932115.jpg layout: Oda İsmi, Maks. Oyuncu, Gizlilik, Oda Şifresi, Harita + Bot Zorluğu)
@@ -3625,8 +3638,8 @@ impl Game {
                 self.draw_crimson_bg(out, 118);
                 self.draw_fs_header(
                     out,
-                    if is_tr { "ÇEVRİMDIŞI MAÇ KURULUMU" } else { "OFFLINE MATCH SETUP" },
-                    Some((difficulty_title(self.match_cfg.difficulty, is_tr), self.match_cfg.difficulty.color())),
+                    if is_tr { "MAÇ AYARLARI" } else { "MATCH SETTINGS" },
+                    None,
                 );
 
                 // Left Panel (`x=8..214, y=34..262`): Map Preview + All Maps + Direct Start
@@ -3703,7 +3716,7 @@ impl Game {
                 self.draw_fs_header(
                     out,
                     if is_tr { "AYARLAR" } else { "OPTIONS" },
-                    Some((tab_labels[(self.opt_tab as usize).min(3)], pack(160, 244, 255, 255))),
+                    None,
                 );
 
                 // Left Full-Screen 4-Tab Sidebar (`x=6..108, y=34..264`) — Zero gold!
@@ -3882,8 +3895,8 @@ impl Game {
                 let cur_lang = &LANGUAGES[self.lang_idx % LANGUAGES.len()];
                 self.draw_fs_header(
                     out,
-                    if is_tr { "DİL SEÇİMİ" } else { "LANGUAGE SELECT" },
-                    Some((cur_lang.name, pack(160, 244, 255, 255))),
+                    if is_tr { "DİL SEÇİMİ" } else { "LANGUAGE" },
+                    None,
                 );
 
                 // Search Bar + Clear pill (`y=38`)
@@ -4043,8 +4056,8 @@ impl Game {
                 self.draw_crimson_bg(out, 114);
                 self.draw_fs_header(
                     out,
-                    if is_tr { "BİLGİ MERKEZİ" } else { "INFO HUB" },
-                    Some(("v1.0.0", pack(160, 244, 255, 255))),
+                    if is_tr { "HAKKINDA" } else { "ABOUT" },
+                    None,
                 );
 
                 // Left sidebar panel (`x=6..108, y=34..264`)

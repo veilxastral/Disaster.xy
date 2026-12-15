@@ -221,80 +221,71 @@ impl UiPack {
         true
     }
 
-    /// Unified edge-to-edge full-screen crimson header (`y=0..29`), compact ruby back button
-    /// at `(8, 4, 34, 21)`, centered title, and optional top-right status/action pill.
+    /// Screen header: one back button style, a centred title and an optional
+    /// small status chip on the right.
     pub fn draw_fullscreen_header(
         out: &mut Frame,
         font: &HdFont,
         title: &str,
         right_pill: Option<(&str, u32)>,
     ) {
-        out.ui_fill_rect(0, 0, SCREEN_W as i32, 29, pack(14, 4, 8, 245));
-        out.ui_fill_rect(0, 0, SCREEN_W as i32, 1, pack(115, 22, 34, 210));
-        out.ui_fill_rect(0, 28, SCREEN_W as i32, 1, pack(225, 48, 66, 245));
+        use crate::ui::theme as t;
+        out.ui_fill_rect_raw(0, 0, SCREEN_W as i32, 30, t::rgba(12, 10, 13, 236));
+        out.ui_fill_rect_raw(0, 29, SCREEN_W as i32, 1, t::LINE);
 
-        // Compact Ruby Back Button `(8, 4, 34, 21)` with razor-sharp pixel arrow
-        let bk: Rect = (8, 4, 34, 21);
-        out.ui_fill_rect(bk.0, bk.1, bk.2, bk.3, pack(168, 22, 38, 248));
-        out.ui_fill_rect(bk.0 + 1, bk.1 + 1, bk.2 - 2, 2, pack(255, 114, 128, 220));
-        out.ui_rect_outline(bk.0, bk.1, bk.2, bk.3, pack(255, 92, 108, 255));
-        // Left-pointing crisp white arrow (`x=17..33, y=9..20`)
-        let cy = 14;
-        out.ui_fill_rect(22, cy - 1, 10, 3, 0xFFFFFFFF);
-        out.ui_fill_rect(19, cy - 2, 3, 5, 0xFFFFFFFF);
-        out.ui_fill_rect(17, cy - 1, 2, 3, 0xFFFFFFFF);
-        out.ui_fill_rect(21, cy - 4, 2, 9, 0xFFFFFFFF);
-        out.ui_fill_rect(23, cy - 5, 2, 2, 0xFFFFFFFF);
-        out.ui_fill_rect(23, cy + 4, 2, 2, 0xFFFFFFFF);
+        // Back: a rounded square with a chevron, same on every screen.
+        let bk: Rect = (8, 4, 34, 22);
+        t::button(out, font, bk, "<", t::Btn::Secondary);
 
-        let title_r: Rect = if right_pill.is_some() {
-            (54, 4, 308, 21)
-        } else {
-            (54, 4, 372, 21)
-        };
-        font.draw_in_rect(
-            out,
-            title,
-            title_r,
-            12.2,
-            TextAlign::Center,
-            pack(255, 242, 246, 255),
-        );
+        let title_r: Rect = if right_pill.is_some() { (54, 4, 300, 22) } else { (54, 4, 372, 22) };
+        font.draw_in_rect(out, title, title_r, t::T_TITLE, TextAlign::Center, t::TEXT);
 
         if let Some((rtxt, accent)) = right_pill {
-            let pr: Rect = (368, 5, 104, 19);
-            out.ui_fill_rect(pr.0, pr.1, pr.2, pr.3, pack(24, 8, 13, 246));
-            out.ui_rect_outline(pr.0, pr.1, pr.2, pr.3, accent);
-            font.draw_in_rect(out, rtxt, (pr.0 + 4, pr.1 + 2, pr.2 - 8, pr.3 - 4), 8.0, TextAlign::Center, accent);
+            let w = (font.measure_logical(rtxt, t::T_SMALL) as i32 + 18).clamp(40, 112);
+            let pr: Rect = (472 - w, 7, w, 16);
+            out.ui_fill_rect_raw(pr.0, pr.1, pr.2, pr.3, t::SURFACE_HI);
+            font.draw_in_rect(out, rtxt, (pr.0 + 4, pr.1, pr.2 - 8, pr.3), t::T_SMALL, TextAlign::Center, accent);
         }
     }
 
-    /// Clean dark crimson glass card container with bright top edge accent and crisp outline.
+    /// Card container. `accent` only tints a thin bar at the top when it is bright.
     pub fn draw_crimson_panel(out: &mut Frame, r: Rect, accent: u32) {
-        out.ui_fill_rect(r.0, r.1, r.2, r.3, pack(16, 5, 9, 232));
-        out.ui_fill_rect(r.0 + 1, r.1 + 1, (r.2 - 2).max(1), 2, accent);
-        out.ui_rect_outline(r.0, r.1, r.2, r.3, accent);
+        use crate::ui::theme as t;
+        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::SURFACE);
+        out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::LINE);
+        let _ = accent;
     }
 
-    /// Clean checkbox control for full-screen room/match options.
+    /// A rule row: label on the left, an on/off switch on the right.
     pub fn draw_checkbox(out: &mut Frame, font: &HdFont, r: Rect, checked: bool, label: &str) {
-        out.ui_fill_rect(r.0, r.1, r.2, r.3, if checked { pack(24, 44, 32, 238) } else { pack(28, 9, 15, 234) });
-        out.ui_rect_outline(r.0, r.1, r.2, r.3, if checked { pack(95, 240, 155, 245) } else { pack(158, 38, 54, 225) });
-        let bx = r.0 + 6;
-        let by = r.1 + (r.3 - 12) / 2;
-        out.ui_fill_rect(bx, by, 12, 12, pack(12, 4, 7, 248));
-        out.ui_rect_outline(bx, by, 12, 12, if checked { pack(110, 255, 170, 255) } else { pack(195, 58, 72, 235) });
-        if checked {
-            out.ui_fill_rect(bx + 3, by + 3, 6, 6, pack(105, 245, 158, 255));
-        }
+        use crate::ui::theme as t;
+        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::SURFACE);
+        let (sw, sh) = (26, 14);
+        let sx = r.0 + r.2 - sw - 6;
+        let sy = r.1 + (r.3 - sh) / 2;
+        Self::switch(out, sx, sy, sw, sh, checked);
         font.draw_in_rect(
             out,
             label,
-            (bx + 17, r.1 + 2, (r.2 - 26).max(20), r.3 - 4),
-            7.8,
+            (r.0 + 6, r.1, (sx - r.0 - 10).max(20), r.3),
+            t::T_BODY,
             TextAlign::Left,
-            if checked { 0xFFFFFFFF } else { 0xFFFFDCE2 },
+            if checked { t::TEXT } else { t::TEXT_DIM },
         );
+    }
+
+    /// iOS-style switch.
+    pub fn switch(out: &mut Frame, x: i32, y: i32, w: i32, h: i32, on: bool) {
+        use crate::ui::theme as t;
+        let s = out.ui_scale();
+        let track = if on { t::PRIMARY } else { t::rgba(64, 56, 66, 255) };
+        // Fully rounded track: draw it as a pill from circles and a body.
+        let r = h / 2;
+        out.ui_fill_circle(x + r, y + r, r, track);
+        out.ui_fill_circle(x + w - r, y + r, r, track);
+        out.fill_rect((x + r) * s, y * s, (w - 2 * r) * s, h * s, track);
+        let kx = if on { x + w - r } else { x + r };
+        out.ui_fill_circle(kx, y + r, (r - 2).max(2), t::TEXT);
     }
 
     /// Draws the framed row backdrop + optional extracted pixel icon + crisp HD label.
@@ -305,9 +296,7 @@ impl UiPack {
         icon: &Option<Image>,
         label: &str,
     ) {
-        out.ui_fill_rect(r.0, r.1, r.2, r.3, pack(28, 8, 14, 238));
-        out.ui_rect_outline(r.0, r.1, r.2, r.3, pack(170, 42, 58, 230));
-        out.ui_fill_rect(r.0 + 1, r.1 + 1, r.2 - 2, 1, pack(96, 24, 38, 180));
+        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, crate::ui::theme::SURFACE);
         let tx = if let Some(im) = icon {
             let log_h = (im.h as f32 * 0.5).round() as i32;
             let iy = r.1 + (r.3 - log_h) / 2;
@@ -318,10 +307,10 @@ impl UiPack {
         };
         let label_end = if r.2 >= 220 { r.0 + (r.2 - 142).max(120) } else { r.0 + r.2 - 4 };
         let label_w = (label_end - tx).max(40);
-        font.draw_in_rect(out, label, (tx, r.1 + 2, label_w, r.3 - 4), 8.4, TextAlign::Left, 0xFFFFF4F6);
+        font.draw_in_rect(out, label, (tx, r.1, label_w, r.3), crate::ui::theme::T_BODY, TextAlign::Left, crate::ui::theme::TEXT);
     }
 
-    /// Segmented LED slider (`|||||||||| [glow knob] 80%`) using vibrant cyan/crimson tones (no yellow!).
+    /// Slider: thin track, filled part in the accent colour, round knob, value on the right.
     pub fn draw_led_slider(
         out: &mut Frame,
         font: &HdFont,
@@ -332,80 +321,45 @@ impl UiPack {
         pct_text: &str,
         is_cyan: bool,
     ) {
+        use crate::ui::theme as t;
         let f = frac.clamp(0.0, 1.0);
-        out.ui_fill_rect(x, y, w, 13, pack(14, 4, 7, 246));
-        out.ui_rect_outline(x, y, w, 13, pack(185, 48, 66, 240));
         let pct_box_w = 34;
-        let bar_x = x + 3;
-        let bar_w = (w - 40).max(20);
-        let segs = (bar_w / 5).max(4);
-        let active_segs = (f * segs as f32).round() as i32;
-        for i in 0..segs {
-            let sx = bar_x + i * 5;
-            if sx + 3 > bar_x + bar_w {
-                break;
-            }
-            let col = if i < active_segs {
-                let t = i as f32 / segs.max(1) as f32;
-                if is_cyan {
-                    pack(54, (175.0 + 60.0 * t) as u8, 245, 255)
-                } else {
-                    pack(245, (48.0 + 62.0 * t) as u8, (64.0 + 48.0 * t) as u8, 255)
-                }
-            } else {
-                pack(44, 15, 22, 240)
-            };
-            out.ui_fill_rect(sx, y + 3, 3, 7, col);
+        let bar_x = x + 7;
+        let bar_w = (w - 40 - 7).max(20);
+        let cy = y + 6;
+        let acc = if is_cyan { t::INFO } else { t::PRIMARY };
+        out.ui_fill_rect_raw(bar_x, cy - 1, bar_w, 3, t::rgba(70, 62, 72, 255));
+        let fw = (bar_w as f32 * f).round() as i32;
+        if fw > 0 {
+            out.ui_fill_rect_raw(bar_x, cy - 1, fw, 3, acc);
         }
-        let max_kx = bar_x + (bar_w - 8).max(0);
-        let kx = (bar_x + ((bar_w - 8).max(0) as f32 * f).round() as i32).min(max_kx);
-        out.ui_fill_rect(kx - 1, y - 1, 10, 15, if is_cyan { pack(95, 228, 255, 165) } else { pack(255, 118, 136, 175) });
-        out.ui_fill_rect(kx, y, 8, 13, pack(255, 250, 252, 255));
-        out.ui_rect_outline(kx, y, 8, 13, if is_cyan { pack(80, 220, 255, 255) } else { pack(255, 86, 104, 255) });
+        out.ui_fill_circle(bar_x + fw, cy + 0, 6, t::TEXT);
+        out.ui_fill_circle(bar_x + fw, cy + 0, 2, acc);
         font.draw_in_rect(
             out,
             pct_text,
-            (x + w - pct_box_w - 2, y + 1, pct_box_w, 11),
-            6.8,
+            (x + w - pct_box_w - 2, y - 1, pct_box_w, 15),
+            t::T_SMALL,
             TextAlign::Right,
-            if is_cyan { pack(185, 244, 255, 255) } else { pack(255, 214, 222, 255) },
+            t::TEXT,
         );
     }
 
-    /// Beveled `< [VALUE] >` pixel stepper with crisp HD centering.
+    /// `‹ value ›` choice control.
     pub fn draw_pixel_stepper(out: &mut Frame, font: &HdFont, x: i32, y: i32, w: i32, value: &str) {
+        use crate::ui::theme as t;
         let h = 16;
-        out.ui_fill_rect(x, y, 16, h, pack(175, 24, 42, 250));
-        out.ui_fill_rect(x + 1, y + 1, 14, 2, pack(255, 108, 120, 220));
-        out.ui_rect_outline(x, y, 16, h, pack(255, 88, 102, 255));
-        font.draw_in_rect(out, "<", (x, y, 16, h), 8.2, TextAlign::Center, 0xFFFFFFFF);
-        let vx = x + 19;
-        let vw = (w - 38).max(32);
-        out.ui_fill_rect(vx, y, vw, h, pack(16, 5, 9, 248));
-        out.ui_rect_outline(vx, y, vw, h, pack(185, 46, 64, 240));
-        font.draw_in_rect(out, value, (vx + 2, y + 1, vw - 4, h - 2), 7.8, TextAlign::Center, 0xFFFFFFFF);
-        let rx = x + w - 16;
-        out.ui_fill_rect(rx, y, 16, h, pack(175, 24, 42, 250));
-        out.ui_fill_rect(rx + 1, y + 1, 14, 2, pack(255, 108, 120, 220));
-        out.ui_rect_outline(rx, y, 16, h, pack(255, 88, 102, 255));
-        font.draw_in_rect(out, ">", (rx, y, 16, h), 8.2, TextAlign::Center, 0xFFFFFFFF);
+        out.ui_fill_rect_raw(x, y, w, h, t::SURFACE_HI);
+        t::button(out, font, (x, y, 16, h), "<", t::Btn::Secondary);
+        t::button(out, font, (x + w - 16, y, 16, h), ">", t::Btn::Secondary);
+        font.draw_in_rect(out, value, (x + 18, y, (w - 36).max(32), h), t::T_BODY, TextAlign::Center, t::TEXT);
     }
 
-    /// Glowing pill toggle (`AÇIK [■]` / `[■] KAPALI`) with crisp HD text.
+    /// On/off switch with its state word beside it.
     pub fn draw_pixel_toggle(out: &mut Frame, font: &HdFont, x: i32, y: i32, on: bool, text: &str) {
+        use crate::ui::theme as t;
         let (w, h) = (56, 16);
-        let fill = if on { pack(24, 118, 68, 248) } else { pack(52, 14, 22, 245) };
-        let bd = if on { pack(108, 255, 168, 255) } else { pack(185, 48, 64, 240) };
-        out.ui_fill_rect(x, y, w, h, fill);
-        out.ui_rect_outline(x, y, w, h, bd);
-        if on {
-            out.ui_fill_rect(x + w - 14, y + 2, 12, h - 4, pack(220, 255, 238, 255));
-            out.ui_rect_outline(x + w - 14, y + 2, 12, h - 4, pack(110, 255, 170, 255));
-            font.draw_in_rect(out, text, (x + 2, y + 1, w - 18, h - 2), 7.0, TextAlign::Center, 0xFFFFFFFF);
-        } else {
-            out.ui_fill_rect(x + 2, y + 2, 12, h - 4, pack(135, 92, 102, 255));
-            out.ui_rect_outline(x + 2, y + 2, 12, h - 4, pack(185, 125, 138, 240));
-            font.draw_in_rect(out, text, (x + 15, y + 1, w - 17, h - 2), 6.8, TextAlign::Center, pack(255, 155, 165, 255));
-        }
+        Self::switch(out, x + w - 28, y + 1, 28, h - 2, on);
+        font.draw_in_rect(out, text, (x, y, w - 30, h), t::T_SMALL, TextAlign::Right, if on { t::TEXT } else { t::TEXT_MUTED });
     }
 }

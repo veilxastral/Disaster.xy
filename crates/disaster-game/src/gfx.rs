@@ -133,15 +133,18 @@ pub struct Frame {
     pub w: usize,
     pub h: usize,
     pub px: Vec<u32>,
+    /// When true (the default), every `ui_*` rectangle is snapped to the
+    /// shared colour tokens in `ui::theme` and gets softly rounded corners.
+    pub themed: bool,
 }
 
 impl Frame {
     pub fn new() -> Frame {
-        Frame { w: SCREEN_W, h: SCREEN_H, px: vec![0xFF000000; SCREEN_W * SCREEN_H] }
+        Frame { w: SCREEN_W, h: SCREEN_H, px: vec![0xFF000000; SCREEN_W * SCREEN_H], themed: true }
     }
 
     pub fn new_sized(w: usize, h: usize) -> Frame {
-        Frame { w, h, px: vec![0xFF000000; w * h] }
+        Frame { w, h, px: vec![0xFF000000; w * h], themed: true }
     }
 
     pub fn ensure_size(&mut self, w: usize, h: usize) {
@@ -183,19 +186,147 @@ impl Frame {
         self.fill_rect(x + w - 1, y, 1, h, c);
     }
 
-    #[inline]
-    pub fn ui_fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
-        let s = self.ui_scale();
-        self.fill_rect(x * s, y * s, w * s, h * s, c);
+    /// Corner radius (logical px) the theme gives a rectangle, or 0 for square.
+    /// Rectangles that touch the screen edge (backgrounds, bars) stay square.
+    fn ui_radius(&self, x: i32, y: i32, w: i32, h: i32) -> i32 {
+        let lw = (self.w as i32) / self.ui_scale();
+        let lh = (self.h as i32) / self.ui_scale();
+        if x <= 0 || y <= 0 || x + w >= lw || y + h >= lh {
+            return 0;
+        }
+        let m = w.min(h);
+        if m >= 12 {
+            3
+        } else if m >= 8 {
+            2
+        } else {
+            0
+        }
     }
 
-    #[inline]
-    pub fn ui_rect_outline(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
+    /// Fills a rectangle in physical px with corners cut to radius `r` (physical).
+    fn fill_rounded_px(&mut self, x: i32, y: i32, w: i32, h: i32, r: i32, c: u32) {
+        if r <= 0 {
+            self.fill_rect(x, y, w, h, c);
+            return;
+        }
+        let a = (c >> 24) & 0xFF;
+        let x0 = x.max(0);
+        let y0 = y.max(0);
+        let x1 = (x + w).min(self.w as i32);
+        let y1 = (y + h).min(self.h as i32);
+        let rf = r as f32;
+        for yy in y0..y1 {
+            let row = yy as usize * self.w;
+            let dy = if yy < y + r {
+                (y + r) as f32 - (yy as f32 + 0.5)
+            } else if yy >= y + h - r {
+                (yy as f32 + 0.5) - (y + h - r) as f32
+            } else {
+                -1.0
+            };
+            for xx in x0..x1 {
+                let mut aa = a;
+                if dy > 0.0 {
+                    let dx = if xx < x + r {
+                        (x + r) as f32 - (xx as f32 + 0.5)
+                    } else if xx >= x + w - r {
+                        (xx as f32 + 0.5) - (x + w - r) as f32
+                    } else {
+                        -1.0
+                    };
+                    if dx > 0.0 {
+                        let d = (dx * dx + dy * dy).sqrt();
+                        if d >= rf + 0.5 {
+                            continue;
+                        }
+                        if d > rf - 0.5 {
+                            aa = (a as f32 * (rf + 0.5 - d)) as u32;
+                        }
+                    }
+                }
+                let d = &mut self.px[row + xx as usize];
+                *d = if aa >= 255 { c | 0xFF000000 } else if aa == 0 { *d } else { blend(*d, c, aa) };
+            }
+        }
+    }
+
+    /// Outline of thickness `t` (physical) with rounded corners of radius `r`.
+    fn outline_rounded_px(&mut self, x: i32, y: i32, w: i32, h: i32, r: i32, t: i32, c: u32) {
+        if r <= 0 {
+            self.fill_rect(x, y, w, t, c);
+            self.fill_rect(x, y + h - t, w, t, c);
+            self.fill_rect(x, y + t, t, h - 2 * t, c);
+            self.fill_rect(x + w - t, y + t, t, h - 2 * t, c);
+            return;
+        }
+        self.fill_rect(x + r, y, w - 2 * r, t, c);
+        self.fill_rect(x + r, y + h - t, w - 2 * r, t, c);
+        self.fill_rect(x, y + r, t, h - 2 * r, c);
+        self.fill_rect(x + w - t, y + r, t, h - 2 * r, c);
+        let a = (c >> 24) & 0xFF;
+        let rf = r as f32;
+        let inner = (r - t) as f32;
+        let corners = [(x, y, x + r, y + r), (x + w - r, y, x + w - r, y + r), (x, y + h - r, x + r, y + h - r), (x + w - r, y + h - r, x + w - r, y + h - r)];
+        for (bx, by, cx, cy) in corners {
+            for yy in by.max(0)..(by + r).min(self.h as i32) {
+                for xx in bx.max(0)..(bx + r).min(self.w as i32) {
+                    let dx = (xx as f32 + 0.5) - cx as f32;
+                    let dy = (yy as f32 + 0.5) - cy as f32;
+                    let d = (dx * dx + dy * dy).sqrt();
+                    let cov = ((rf + 0.5 - d).min(d - inner + 0.5)).clamp(0.0, 1.0);
+                    if cov <= 0.0 {
+                        continue;
+                    }
+                    let aa = (a as f32 * cov) as u32;
+                    let p = &mut self.px[yy as usize * self.w + xx as usize];
+                    *p = if aa >= 255 { c | 0xFF000000 } else { blend(*p, c, aa) };
+                }
+            }
+        }
+    }
+
+    /// Themed UI rectangle in 480x270 logical units.
+    pub fn ui_fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
+        if !self.themed {
+            return self.ui_fill_rect_raw(x, y, w, h, c);
+        }
+        let a = c >> 24;
+        // Old-style highlight strips along the top of buttons and panels.
+        if h <= 2 && w > 6 && a <= 64 {
+            return;
+        }
+        let c = crate::ui::theme::fill(c);
         let s = self.ui_scale();
-        self.fill_rect(x * s, y * s, w * s, s, c);
-        self.fill_rect(x * s, (y + h) * s - s, w * s, s, c);
-        self.fill_rect(x * s, y * s, s, h * s, c);
-        self.fill_rect((x + w) * s - s, y * s, s, h * s, c);
+        let r = self.ui_radius(x, y, w, h) * s;
+        self.fill_rounded_px(x * s, y * s, w * s, h * s, r, c);
+    }
+
+    /// Themed UI outline in 480x270 logical units.
+    pub fn ui_rect_outline(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
+        if !self.themed {
+            return self.ui_rect_outline_raw(x, y, w, h, c);
+        }
+        let c = crate::ui::theme::line(c);
+        let s = self.ui_scale();
+        let r = self.ui_radius(x, y, w, h) * s;
+        // Quiet hairlines are one physical pixel; strong (selected) lines stay full width.
+        let t = if (c >> 24) >= 200 { s } else { (s / 2).max(1) };
+        self.outline_rounded_px(x * s, y * s, w * s, h * s, r, t, c);
+    }
+
+    /// UI rectangle in the exact colour given (still rounded where the theme rounds).
+    pub fn ui_fill_rect_raw(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
+        let s = self.ui_scale();
+        let r = if self.themed { self.ui_radius(x, y, w, h) * s } else { 0 };
+        self.fill_rounded_px(x * s, y * s, w * s, h * s, r, c);
+    }
+
+    /// UI outline in the exact colour given.
+    pub fn ui_rect_outline_raw(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
+        let s = self.ui_scale();
+        let r = if self.themed { self.ui_radius(x, y, w, h) * s } else { 0 };
+        self.outline_rounded_px(x * s, y * s, w * s, h * s, r, s, c);
     }
 
     #[inline]

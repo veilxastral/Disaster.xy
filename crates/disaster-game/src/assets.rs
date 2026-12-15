@@ -727,6 +727,7 @@ impl HdFont {
 
     fn draw_raw(&self, out: &mut Frame, s: &str, px_x: f32, px_y_origin: f32, sc: f32, tint: u32, clip: (i32, i32, i32, i32)) {
         let mut pen = px_x;
+        let tint = if out.themed { crate::ui::theme::text(tint) } else { tint };
         let alpha = (tint >> 24) & 0xFF;
         let eff_a = if alpha == 0 { 255 } else { alpha };
         let rgb_tint = (tint & 0x00FFFFFF) | 0xFF000000;
@@ -754,8 +755,18 @@ impl HdFont {
         }
     }
 
+    #[inline]
+    fn snap(out: &Frame, h: f32) -> f32 {
+        if out.themed {
+            crate::ui::theme::snap_size(h)
+        } else {
+            h
+        }
+    }
+
     /// Draws text at logical `(x, y)` (top of cap box) scaled by `out.ui_scale()`.
     pub fn draw(&self, out: &mut Frame, s: &str, x: i32, y: i32, cap_h_log: f32, tint: u32) {
+        let cap_h_log = Self::snap(out, cap_h_log);
         let us = out.ui_scale() as f32;
         let sc = (cap_h_log.max(3.5) * us) / self.cap_h;
         let px_x = x as f32 * us;
@@ -765,6 +776,7 @@ impl HdFont {
 
     /// Draws horizontally centered text at logical `(cx, y)` (top of cap box).
     pub fn draw_centered(&self, out: &mut Frame, s: &str, cx: i32, y: i32, cap_h_log: f32, tint: u32) {
+        let cap_h_log = Self::snap(out, cap_h_log);
         let us = out.ui_scale() as f32;
         let sc = (cap_h_log.max(3.5) * us) / self.cap_h;
         let pw = self.measure_raw(s) * sc;
@@ -789,14 +801,39 @@ impl HdFont {
         let us = out.ui_scale() as f32;
         let pad_x = 2.0f32;
         let avail_w = (r.2 as f32 - pad_x * 2.0).max(4.0);
+        let max_cap_h_log = Self::snap(out, max_cap_h_log);
         let mut cap_log = max_cap_h_log.min((r.3 as f32 - 3.0).max(4.5));
-        let raw_w = self.measure_raw(s);
+        let floor = if out.themed { crate::ui::theme::T_MIN.min(cap_log) } else { 2.8 };
+        let mut owned: Option<String> = None;
+        let mut raw_w = self.measure_raw(s);
         if raw_w > 0.0 {
             let needed_log_w = raw_w * (cap_log / self.cap_h);
             if needed_log_w > avail_w {
-                cap_log = (avail_w * self.cap_h / raw_w).max(2.8);
+                cap_log = (avail_w * self.cap_h / raw_w).max(floor);
+                // Still too wide at the smallest readable size: shorten with "…".
+                if raw_w * (cap_log / self.cap_h) > avail_w + 0.5 {
+                    let mut chars: Vec<char> = s.chars().collect();
+                    while chars.len() > 1 {
+                        chars.pop();
+                        while chars.last() == Some(&' ') {
+                            chars.pop();
+                        }
+                        let cand: String = chars.iter().collect::<String>() + "…";
+                        if self.measure_raw(&cand) * (cap_log / self.cap_h) <= avail_w {
+                            owned = Some(cand);
+                            break;
+                        }
+                    }
+                }
             }
         }
+        let s: &str = match &owned {
+            Some(o) => {
+                raw_w = self.measure_raw(o);
+                o.as_str()
+            }
+            None => s,
+        };
         let sc = (cap_log * us) / self.cap_h;
         let pw = raw_w * sc;
         let prx = r.0 as f32 * us;
@@ -836,7 +873,8 @@ impl HdFont {
             return;
         }
         let us = out.ui_scale() as f32;
-        let mut cap = cap_h_log;
+        let mut cap = Self::snap(out, cap_h_log);
+        let min_cap = if out.themed { crate::ui::theme::T_MIN.min(cap) } else { 4.4 };
         let mut lines: Vec<String> = Vec::new();
         for attempt in 0..4 {
             lines.clear();
@@ -886,7 +924,7 @@ impl HdFont {
                 }
                 return;
             }
-            cap = (cap * 0.86).max(4.4);
+            cap = (cap * 0.86).max(min_cap);
         }
     }
 }

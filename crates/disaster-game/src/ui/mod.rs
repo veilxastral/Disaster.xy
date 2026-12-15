@@ -1,6 +1,7 @@
 //! Modular UI toolkit: modern buttons, toggle switches, drag-to-slide sliders, and flag bank.
 
 pub mod flags;
+pub mod theme;
 
 use crate::assets::{HdFont, TextAlign};
 use crate::gfx::{pack, Frame, SCREEN_W};
@@ -26,11 +27,31 @@ pub fn hit(r: Rect, p: (f32, f32)) -> bool {
 }
 
 pub fn draw_btn(out: &mut Frame, font: &HdFont, r: Rect, label: &str, fill: u32, border: u32, txt_col: u32) {
-    out.ui_fill_rect(r.0, r.1, r.2, r.3, fill);
-    out.ui_fill_rect(r.0 + 1, r.1 + 1, (r.2 - 2).max(1), 2, pack(255, 190, 195, 36));
-    out.ui_rect_outline(r.0, r.1, r.2, r.3, border);
-    let max_h = ((r.3 as f32) * 0.48).clamp(6.0, 9.2);
-    font.draw_in_rect(out, label, r, max_h, TextAlign::Center, txt_col);
+    if !out.themed {
+        out.ui_fill_rect(r.0, r.1, r.2, r.3, fill);
+        out.ui_rect_outline(r.0, r.1, r.2, r.3, border);
+        let max_h = ((r.3 as f32) * 0.48).clamp(6.0, 9.2);
+        font.draw_in_rect(out, label, r, max_h, TextAlign::Center, txt_col);
+        return;
+    }
+    // Older call sites pass raw colours; read the intent from them.
+    let (br, bg, bb) = ((border & 0xFF) as i32, ((border >> 8) & 0xFF) as i32, ((border >> 16) & 0xFF) as i32);
+    let bright_border = br >= 235 && bg < 150 && bb < 160;
+    let style = match theme::style_from_fill(fill) {
+        theme::Btn::Secondary if bright_border => theme::Btn::Selected,
+        s => s,
+    };
+    theme::button(out, font, r, &clean_label(label), style);
+}
+
+/// Removes the ASCII arrows ("Odayı Kur ->", "<- Geri") the old labels used.
+pub fn clean_label(s: &str) -> String {
+    let t = s.trim();
+    if t == "<" || t == ">" || t == "<<" || t == ">>" {
+        return t.chars().take(1).collect();
+    }
+    let t = t.trim_end_matches("->").trim_end_matches(">>").trim_start_matches("<-").trim_start_matches("<<");
+    t.trim().to_string()
 }
 
 /// Modern Crimson-Obsidian pill toggle switch row (label on left, glowing toggle switch on right).

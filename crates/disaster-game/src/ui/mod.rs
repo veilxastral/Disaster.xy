@@ -7,8 +7,22 @@ use crate::gfx::{pack, Frame, SCREEN_W};
 
 pub type Rect = (i32, i32, i32, i32);
 
+/// Smallest touch target, in 480x270 UI units (about 7 mm on a 6.5" phone).
+/// Buttons drawn smaller than this still accept touches in a slightly larger
+/// box centred on them, so thumbs don't miss small arrows and chips.
+pub const MIN_TOUCH: i32 = 26;
+
 pub fn hit(r: Rect, p: (f32, f32)) -> bool {
-    p.0 >= r.0 as f32 && p.0 < (r.0 + r.2) as f32 && p.1 >= r.1 as f32 && p.1 < (r.1 + r.3) as f32
+    let (mut x, mut y, mut w, mut h) = r;
+    if w > 0 && w < MIN_TOUCH {
+        x -= (MIN_TOUCH - w) / 2;
+        w = MIN_TOUCH;
+    }
+    if h > 0 && h < MIN_TOUCH {
+        y -= (MIN_TOUCH - h) / 2;
+        h = MIN_TOUCH;
+    }
+    p.0 >= x as f32 && p.0 < (x + w) as f32 && p.1 >= y as f32 && p.1 < (y + h) as f32
 }
 
 pub fn draw_btn(out: &mut Frame, font: &HdFont, r: Rect, label: &str, fill: u32, border: u32, txt_col: u32) {

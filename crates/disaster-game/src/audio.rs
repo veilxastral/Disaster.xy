@@ -488,7 +488,7 @@ impl SoundBank {
     pub fn precache_gameplay_sfx(&mut self) {
         // Pre-warm core combat/jump/ring/rewrite/remake SFX asynchronously on the background decoder thread!
         for id in [
-            "snd_jump", "snd_ring", "snd_hit", "snd_hurt", "snd_dash",
+            "snd_jump", "snd_ring", "snd_hurt", "snd_dash",
             "snd_spring", "snd_spring_reverb", "snd_redring", "snd_achivement", "snd_cash",
             "snd_electroshock", "snd_watersplash", "snd_thunder",
             "snd_exe_stun2", "snd_spin", "snd_chaos_land", "snd_blackring_ball",

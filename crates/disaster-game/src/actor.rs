@@ -1269,16 +1269,11 @@ impl Actor {
         } else if s < 4.8 {
             // Item #2: Calibrated walk animation speed matching actual horizontal movement
             let ratio = (p.xspd.abs() / p.stats.max_hspeed.max(1.0)).clamp(0.0, 1.0);
-            if self.kind == Kind::Rewrite {
-                return ("walk", (0.38 + ratio * 0.52).clamp(0.38, 0.90), false);
-            }
-            let mult = if self.kind == Kind::Knux { 0.75 } else { 0.42 };
-            (if invis { "invis_walk" } else { "walk" }, (0.12 + ratio * mult).clamp(0.12, 0.65), false)
+            // Same walk cadence for every character: all walk sprites play at
+            // 30 fps in the manifest, scaled by how fast the actor moves.
+            (if invis { "invis_walk" } else { "walk" }, (0.12 + ratio * 0.42).clamp(0.12, 0.65), false)
         } else {
             let ratio = (p.xspd.abs() / p.stats.max_hspeed.max(1.0)).clamp(0.0, 1.2);
-            if self.kind == Kind::Rewrite {
-                return ("run", (0.48 + ratio * 0.44).clamp(0.48, 0.95), false);
-            }
             (if invis { "invis_run" } else { "run" }, (0.24 + ratio * 0.28).clamp(0.24, 0.65), false)
         }
     }

@@ -384,9 +384,14 @@ impl GlPresenter {
             if eglQuerySurface(self.dpy, self.surf, EGL_HEIGHT, &mut qh) != 0 && qh > 0 {
                 self.out_h = qh;
             }
+            // Keep the 16:9 frame undistorted: fit it inside the surface and
+            // fill the rest with black bars. This also keeps the picture clear
+            // of notches and camera holes on 19.5:9 / 20:9 phones.
+            let (vx, vy, vw, vh) = fit_rect(self.out_w, self.out_h, frame.w as i32, frame.h as i32);
             glViewport(0, 0, self.out_w, self.out_h);
             glClearColor(0.0, 0.0, 0.0, 1.0);
             glClear(GL_COLOR_BUFFER_BIT);
+            glViewport(vx, vy, vw, vh);
 
             glUseProgram(self.prog);
             glActiveTexture(GL_TEXTURE0);
@@ -423,7 +428,7 @@ impl GlPresenter {
 
             glUniform1i(self.loc_tex, 0);
             glUniform2f(self.loc_tex_size, self.tex_w as f32, self.tex_h as f32);
-            glUniform2f(self.loc_out_size, self.out_w as f32, self.out_h as f32);
+            glUniform2f(self.loc_out_size, vw as f32, vh as f32);
             glUniform1i(self.loc_quality, quality as c_int);
 
             // Fullscreen quad: (x, y, u, v) with top-down V matching Frame layout
@@ -488,7 +493,24 @@ impl AssetIo for ApkIo {
     }
 }
 
+/// Largest rectangle with the frame's aspect ratio that fits inside
+/// `out_w` x `out_h`, centred. Returns (x, y, w, h) in surface pixels.
+fn fit_rect(out_w: i32, out_h: i32, src_w: i32, src_h: i32) -> (i32, i32, i32, i32) {
+    let ow = out_w.max(1) as f32;
+    let oh = out_h.max(1) as f32;
+    let sw = src_w.max(1) as f32;
+    let sh = src_h.max(1) as f32;
+    let s = (ow / sw).min(oh / sh);
+    let w = ((sw * s).round() as i32).clamp(1, out_w.max(1));
+    let h = ((sh * s).round() as i32).clamp(1, out_h.max(1));
+    ((out_w.max(1) - w) / 2, (out_h.max(1) - h) / 2, w, h)
+}
+
 /// Maps raw window pixels to the virtual 480x270 screen.
+///
+/// The picture is letterboxed (see `fit_rect`), so touches are mapped through
+/// the fitted rectangle, not the whole window. Touches on the black bars are
+/// clamped to the nearest edge of the game area.
 #[derive(Clone, Copy, Debug)]
 struct View {
     win_w: f32,
@@ -497,26 +519,42 @@ struct View {
     buf_h: i32,
     off_x: i32,
     off_y: i32,
+    fit_x: f32,
+    fit_y: f32,
+    fit_w: f32,
+    fit_h: f32,
 }
 
 impl View {
     fn new(win_w: i32, win_h: i32) -> View {
         let ww = win_w.max(1);
         let wh = win_h.max(1);
+        let (fx, fy, fw, fh) = fit_rect(ww, wh, SCREEN_W as i32, SCREEN_H as i32);
+        // Software fallback: widen (or heighten) the buffer to the window's
+        // aspect ratio and centre the 480x270 frame in it.
+        let (buf_w, buf_h) = if ww * (SCREEN_H as i32) >= wh * (SCREEN_W as i32) {
+            (((SCREEN_H as i64 * ww as i64) / wh as i64).max(SCREEN_W as i64) as i32, SCREEN_H as i32)
+        } else {
+            (SCREEN_W as i32, ((SCREEN_W as i64 * wh as i64) / ww as i64).max(SCREEN_H as i64) as i32)
+        };
         View {
             win_w: ww as f32,
             win_h: wh as f32,
-            buf_w: SCREEN_W as i32,
-            buf_h: SCREEN_H as i32,
-            off_x: 0,
-            off_y: 0,
+            buf_w,
+            buf_h,
+            off_x: (buf_w - SCREEN_W as i32) / 2,
+            off_y: (buf_h - SCREEN_H as i32) / 2,
+            fit_x: fx as f32,
+            fit_y: fy as f32,
+            fit_w: fw as f32,
+            fit_h: fh as f32,
         }
     }
 
     fn to_virtual(&self, x: f32, y: f32) -> (f32, f32) {
-        let bx = x * self.buf_w as f32 / self.win_w;
-        let by = y * self.buf_h as f32 / self.win_h;
-        (bx, by)
+        let bx = (x - self.fit_x) * SCREEN_W as f32 / self.fit_w;
+        let by = (y - self.fit_y) * SCREEN_H as f32 / self.fit_h;
+        (bx.clamp(0.0, SCREEN_W as f32 - 0.01), by.clamp(0.0, SCREEN_H as f32 - 0.01))
     }
 }
 
@@ -537,6 +575,20 @@ fn present_software(win: &NativeWindow, view: &View, frame: &Frame) {
     let copy_h = SCREEN_H.min(h.saturating_sub(oy));
     if copy_w == 0 || copy_h == 0 {
         return;
+    }
+
+    // Black bars around the centred frame.
+    for y in 0..h {
+        let row = y * stride;
+        if row + w > px.len() {
+            break;
+        }
+        if y < oy || y >= oy + copy_h {
+            px[row..row + w].fill(0xFF00_0000);
+        } else {
+            px[row..row + ox].fill(0xFF00_0000);
+            px[row + ox + copy_w..row + w].fill(0xFF00_0000);
+        }
     }
 
     if frame.w == copy_w && frame.h == copy_h {

@@ -372,12 +372,16 @@ fn showcase_sprite(k: Kind) -> &'static str {
     }
 }
 
-fn difficulty_title(d: Difficulty) -> &'static str {
-    match d {
-        Difficulty::Easy => "Easy",
-        Difficulty::Medium => "Medium",
-        Difficulty::Hard => "Hard",
-        Difficulty::Madness => "Madness",
+fn difficulty_title(d: Difficulty, is_tr: bool) -> &'static str {
+    match (d, is_tr) {
+        (Difficulty::Easy, true) => "Kolay",
+        (Difficulty::Medium, true) => "Orta",
+        (Difficulty::Hard, true) => "Zor",
+        (Difficulty::Madness, true) => "Çılgın",
+        (Difficulty::Easy, false) => "Easy",
+        (Difficulty::Medium, false) => "Medium",
+        (Difficulty::Hard, false) => "Hard",
+        (Difficulty::Madness, false) => "Madness",
     }
 }
 
@@ -397,6 +401,8 @@ fn kind_title(k: Kind) -> &'static str {
     }
 }
 
+/// Length of the fade-from-black on a screen change, in 60 Hz ticks.
+const SCENE_FADE_TICKS: u8 = 12;
 const MAP_CARDS: [Rect; 3] = [(16, 44, 140, 118), (170, 44, 140, 118), (324, 44, 140, 118)];
 const MAP_PREV_BTN: Rect = (16, 224, 86, 28);
 const MAP_NEXT_BTN: Rect = (378, 224, 86, 28);
@@ -411,15 +417,15 @@ pub const MENU_ABOUT_BTN: Rect = (438, 6, 34, 32);
 pub const MENU_EXTRA_BTN: Rect = MENU_ABOUT_BTN;
 
 // Full-screen Achievements (5x4=20 slots + bottom < SAYFA > inside left grid + right detail panel)
-pub const ACH_PREV_BTN: Rect = (86, 236, 36, 22);
-pub const ACH_NEXT_BTN: Rect = (192, 236, 36, 22);
+pub const ACH_PREV_BTN: Rect = (84, 235, 40, 24);
+pub const ACH_NEXT_BTN: Rect = (190, 235, 40, 24);
 
 // Crimson Shopkeeper (dedicated full-art template)
 pub const SHOP_TAB_PET: Rect = (248, 42, 72, 48);
 pub const SHOP_TAB_AURA: Rect = (323, 42, 72, 48);
 pub const SHOP_TAB_ICON: Rect = (398, 42, 72, 48);
-pub const SHOP_PREV_BTN: Rect = (254, 238, 62, 18);
-pub const SHOP_NEXT_BTN: Rect = (404, 238, 62, 18);
+pub const SHOP_PREV_BTN: Rect = (254, 236, 62, 22);
+pub const SHOP_NEXT_BTN: Rect = (404, 236, 62, 22);
 
 // Full-screen Online Server Browser
 pub const SRV_REGION_BTN: Rect = (8, 35, 228, 22);
@@ -471,8 +477,9 @@ pub const OPT_TAB_VIDEO: Rect = (10, 82, 94, 40);
 pub const OPT_TAB_CTRL: Rect = (10, 126, 94, 40);
 pub const OPT_TAB_SYS: Rect = (10, 170, 94, 40);
 // Tab 0 (SES) rows
-pub const OPT_MUSIC_ROW: Rect = (122, 54, 344, 26);
-pub const OPT_AUDIO_ROW: Rect = (122, 86, 344, 26);
+// Master audio first, then the two volume sliders it controls.
+pub const OPT_AUDIO_ROW: Rect = (122, 54, 344, 26);
+pub const OPT_MUSIC_ROW: Rect = (122, 86, 344, 26);
 pub const OPT_SFX_ROW: Rect = (122, 118, 344, 26);
 // Tab 1 (GÖRÜNTÜ) rows
 pub const OPT_HD_CARD: Rect = (122, 54, 344, 26);
@@ -1326,8 +1333,10 @@ impl Game {
     }
 
     fn goto(&mut self, next: Scene) {
+        // Short fade from black on every screen change (see render()).
+        // Coming from the logo the fade is longer so the menu eases in.
+        self.scene_fade = if self.scene == Scene::Logo { SCENE_FADE_TICKS + 8 } else { SCENE_FADE_TICKS };
         self.scene = next;
-        self.scene_fade = 3;
         self.btn_flash = None;
         self.kb_target = None;
         self.rebind_slot = None;
@@ -3250,6 +3259,22 @@ impl Game {
                     }
                     Self::draw_ui_icon(out, &self.icon_info, ir.0 + ir.2 / 2, ir.1 + ir.3 / 2, 20);
 
+                    // Text labels over the two orb buttons, so new players know
+                    // which one starts a match and which one opens the shop.
+                    if matches!(self.lobby_anim, LobbyAnimState::Idle) {
+                        let labels = [
+                            // orb centres in the lobby art (x) and the buttons' top edge (y)
+                            (161, MENU_PLAY_BTN.1, if is_tr { "OYNA" } else { "PLAY" }, pack(255, 226, 232, 255)),
+                            (318, MENU_SHOP_BTN.1, if is_tr { "MARKET" } else { "SHOP" }, pack(255, 232, 128, 255)),
+                        ];
+                        for (cx, top, txt, col) in labels {
+                            let lr: Rect = (cx - 32, top - 16, 64, 14);
+                            out.ui_fill_rect(lr.0, lr.1, lr.2, lr.3, pack(14, 4, 8, 214));
+                            out.ui_rect_outline(lr.0, lr.1, lr.2, lr.3, pack(215, 48, 66, 230));
+                            self.hd_font.draw_in_rect(out, txt, (lr.0 + 2, lr.1 + 1, lr.2 - 4, lr.3 - 2), 8.4, TextAlign::Center, col);
+                        }
+                    }
+
                     // NO DISASTER.XY top title & NO bottom version status strip!
                     if self.exit_confirm_timer > 0 {
                         let msg = if is_tr { "Çıkmak için tekrar Geri basın" } else { "Press Back again to exit" };
@@ -3340,7 +3365,7 @@ impl Game {
                         let lock_tag = if rm.private { if is_tr { " [Şifreli]" } else { " [Locked]" } } else { "" };
                         let title = format!("{}{}", rm.name, lock_tag);
                         self.hd_font.draw_in_rect(out, &title, (row_r.0 + 70, row_r.1 + 1, 210, 12), 8.4, TextAlign::Left, 0xFFFFFFFF);
-                        let map_nm = self.rooms.get(rm.map_idx % self.rooms.len().max(1)).map(|s| s.replace("room_", "")).unwrap_or_default();
+                        let map_nm = self.rooms.get(rm.map_idx % self.rooms.len().max(1)).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
                         self.hd_font.draw_in_rect(out, &format!("Host: {} | {}", rm.host, map_nm), (row_r.0 + 70, row_r.1 + 12, 270, 10), 6.8, TextAlign::Left, pack(220, 175, 185, 255));
                         self.hd_font.draw_in_rect(out, &format!("{}/{}", rm.players, rm.max_players), (row_r.0 + 390, row_r.1 + 2, 56, 19), 9.0, TextAlign::Right, pack(115, 250, 155, 255));
                     }
@@ -3422,7 +3447,7 @@ impl Game {
                 out.ui_fill_rect(44, 178, 118, 40, pack(14, 5, 9, 246));
                 out.ui_rect_outline(44, 178, 118, 40, pack(215, 52, 70, 245));
                 self.draw_map_preview(out, map_idx, (46, 180, 44, 36));
-                let map_nm = self.rooms.get(map_idx).map(|s| s.replace("room_", "").to_uppercase()).unwrap_or_else(|| "GREENHILL".into());
+                let map_nm = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
                 self.hd_font.draw_in_rect(out, &map_nm, (92, 184, 68, 28), 7.4, TextAlign::Center, 0xFFFFF4F6);
                 draw_btn(out, &self.hd_font, CR_MAP_NEXT, ">", pack(96, 18, 30, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
 
@@ -3470,7 +3495,7 @@ impl Game {
                 use crate::ui_pack::UiPack;
                 let is_tr = self.is_tr();
                 self.draw_crimson_bg(out, 122);
-                let cur_map = self.rooms.get(self.selected_map_idx).map(|s| s.replace("room_", "")).unwrap_or_else(|| "greenhill".into());
+                let cur_map = self.rooms.get(self.selected_map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
                 let top_pill = format!("{} | {}/{}", cur_map, self.online.slots.len(), self.online.active_max_players);
                 self.draw_fs_header(
                     out,
@@ -3601,7 +3626,7 @@ impl Game {
                 self.draw_fs_header(
                     out,
                     if is_tr { "ÇEVRİMDIŞI MAÇ KURULUMU" } else { "OFFLINE MATCH SETUP" },
-                    Some((difficulty_title(self.match_cfg.difficulty), self.match_cfg.difficulty.color())),
+                    Some((difficulty_title(self.match_cfg.difficulty, is_tr), self.match_cfg.difficulty.color())),
                 );
 
                 // Left Panel (`x=8..214, y=34..262`): Map Preview + All Maps + Direct Start
@@ -3609,7 +3634,7 @@ impl Game {
                 self.hd_font.draw_in_rect(out, if is_tr { "HARİTA SEÇİMİ" } else { "MAP SELECT" }, (14, 37, 194, 13), 8.2, TextAlign::Center, pack(235, 195, 205, 255));
                 let map_idx = self.selected_map_idx % self.rooms.len().max(1);
                 self.draw_map_preview(out, map_idx, (14, 52, 194, 114));
-                let map_name = self.rooms.get(map_idx).map(|s| s.replace("room_", "").to_uppercase()).unwrap_or_else(|| "GREENHILL".into());
+                let map_name = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
                 out.ui_fill_rect(16, 148, 190, 16, pack(10, 4, 7, 222));
                 self.hd_font.draw_in_rect(out, &map_name, (18, 149, 186, 14), 8.4, TextAlign::Center, 0xFFFFF4F6);
 
@@ -3629,7 +3654,7 @@ impl Game {
                     let chip_r: Rect = (228 + di as i32 * 60, 54, 56, 22);
                     let active = self.match_cfg.difficulty == df;
                     draw_btn(
-                        out, &self.hd_font, chip_r, difficulty_title(df),
+                        out, &self.hd_font, chip_r, difficulty_title(df, is_tr),
                         if active { pack(22, 74, 96, 248) } else { pack(28, 9, 15, 238) },
                         if active { pack(95, 228, 255, 255) } else { pack(155, 38, 54, 225) },
                         if active { df.color() } else { pack(220, 180, 190, 255) },
@@ -3684,6 +3709,13 @@ impl Game {
                 // Left Full-Screen 4-Tab Sidebar (`x=6..108, y=34..264`) — Zero gold!
                 UiPack::draw_crimson_panel(out, (6, 34, 102, 230), pack(185, 42, 58, 240));
                 let tab_rects = [OPT_TAB_AUDIO, OPT_TAB_VIDEO, OPT_TAB_CTRL, OPT_TAB_SYS];
+                // One shared label size: the largest that fits every tab, so no
+                // single label ("CONTROL") renders smaller than its neighbours.
+                let tab_cap = tab_labels.iter().zip(tab_rects.iter()).fold(8.2f32, |acc, (l, r)| {
+                    let avail = (r.2 - 33) as f32 - 4.0;
+                    let w = self.hd_font.measure_logical(l, 8.2);
+                    if w > avail && w > 0.0 { acc.min(8.2 * avail / w) } else { acc }
+                });
                 for i in 0..4usize {
                     let active = self.opt_tab == i as u8;
                     let r = tab_rects[i];
@@ -3695,7 +3727,7 @@ impl Game {
                     let ico = if active { &self.ui.ico_opt_on[i] } else { &self.ui.ico_opt_off[i] };
                     UiPack::blit_fit_rect(out, ico, (r.0 + 5, r.1 + 9, 22, 22));
                     let col = if active { 0xFFFFFFFF } else { 0xFFFFDCE0 };
-                    self.hd_font.draw_in_rect(out, tab_labels[i], (r.0 + 29, r.1 + 8, r.2 - 33, 24), 8.2, TextAlign::Center, col);
+                    self.hd_font.draw_in_rect(out, tab_labels[i], (r.0 + 29, r.1 + 8, r.2 - 33, 24), tab_cap, TextAlign::Center, col);
                 }
 
                 // Right Content Panel (`x=114..474, y=34..264`)
@@ -4654,7 +4686,7 @@ impl Game {
                     if self.bank.has("spr_mapvote") {
                         self.bank.draw_fit_box(out, "spr_mapvote", idx, card.0, card.1, card.2, card.3, 1.0, 0xFFFFFFFF);
                     }
-                    let nm = self.rooms[idx].replace("room_", "").to_uppercase();
+                    let nm = crate::level::map_display_name(&self.rooms[idx]);
                     out.ui_fill_rect(card.0, card.1 + card.3 - 15, card.2, 15, pack(10, 3, 6, 205));
                     self.hd_font.draw_in_rect(out, &nm, (card.0 + 3, card.1 + card.3 - 14, card.2 - 6, 13), 7.8, TextAlign::Center, 0xFFFFF4F6);
                     if idx == self.selected_map_idx {
@@ -4699,7 +4731,7 @@ impl Game {
                 self.hd_font.draw_in_rect(out, cname, (18, 56, 120, 16), 10.5, TextAlign::Center, title_col);
 
                 let role_lbl = if is_exe {
-                    "EXECUTIONER"
+                    if is_tr { "CELLAT" } else { "EXECUTIONER" }
                 } else if is_tr {
                     "KURTULAN"
                 } else {
@@ -4974,7 +5006,9 @@ impl Game {
             out.ui_rect_outline(r.0 - 1, r.1 - 1, r.2 + 2, r.3 + 2, pack(95, 228, 255, a));
         }
         if self.scene_fade > 0 && self.scene != Scene::Play {
-            let fa = ((self.scene_fade as u32) * 14).min(42) as u8;
+            // ease-out: dark at the start of the change, clear after ~0.2 s
+            let t = (self.scene_fade as u32).min(SCENE_FADE_TICKS as u32);
+            let fa = (t * t * 230 / ((SCENE_FADE_TICKS as u32) * (SCENE_FADE_TICKS as u32))) as u8;
             out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(4, 2, 4, fa));
         }
         out.apply_brightness(self.brightness_pct);

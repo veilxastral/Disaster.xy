@@ -92,3 +92,23 @@ jobs:
             out/maps_full
             out/languages
           retention-days: 14
+
+  android-check:
+    # Type-checks the Android-only code (display, touch input) that the
+    # host capture build never compiles.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: android
+      - name: cargo check for Android
+        run: |
+          export CC_aarch64_linux_android="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          export AR_aarch64_linux_android="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+          cargo check --target aarch64-linux-android -p disaster-game --lib 2>&1 | tee android-check.log
+          test "${PIPESTATUS[0]}" -eq 0

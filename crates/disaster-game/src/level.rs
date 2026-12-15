@@ -986,8 +986,11 @@ impl Level {
             a.p.stats.max_hspeed *= exe_spd_mult;
             actors.push(a);
             ais.push(Ai::default());
+            // Hand out survivors from a shuffled deck so nobody repeats until
+            // every survivor is taken (8 survivors > 6 kinds).
+            let deck = shuffled_survivors(&mut rng, None);
             for i in 0..surv_total {
-                let k = SURVIVORS[(i + rng.range(SURVIVORS.len() as u32) as usize) % SURVIVORS.len()];
+                let k = deck[i % deck.len()];
                 let sp = pick(&spawns, &mut rng);
                 actors.push(Actor::new(k, sp.0, sp.1));
                 ais.push(Ai::default());
@@ -997,11 +1000,12 @@ impl Level {
             actors.push(Actor::new(player_kind, sp.0, sp.1));
             ais.push(Ai::default());
             let bot_survs = surv_total.saturating_sub(1);
+            // Bots take the survivors the player didn't pick first, from a
+            // shuffled deck, so the same character never appears twice while
+            // another one is still free.
+            let deck = shuffled_survivors(&mut rng, Some(player_kind));
             for i in 0..bot_survs {
-                let mut k = SURVIVORS[(i + rng.range(SURVIVORS.len() as u32) as usize) % SURVIVORS.len()];
-                if k == player_kind && bot_survs < SURVIVORS.len() {
-                    k = SURVIVORS[(SURVIVORS.iter().position(|x| *x == k).unwrap() + 1) % SURVIVORS.len()];
-                }
+                let k = deck[i % deck.len()];
                 let sp = pick(&spawns, &mut rng);
                 actors.push(Actor::new(k, sp.0, sp.1));
                 ais.push(Ai::default());
@@ -1637,7 +1641,7 @@ impl Level {
                 if !self.sudden_death_triggered {
                     self.sudden_death_triggered = true;
                     self.sudden_death_banner_timer = 180;
-                    evs.push(Ev::Sfx("snd_warning"));
+                    evs.push(Ev::Sfx("snd_destiny")); // sudden-death sting (snd_warning never existed)
                     // Sudden Death locks revival: any currently downed survivor dies permanently!
                     for a in self.actors.iter_mut() {
                         if a.downed && !a.p.is_dead {
@@ -3418,6 +3422,23 @@ impl Level {
         }
         // Moving spikes (`obj_movingspike`) only hurt while visibly extended (frames 2..=4 of 5)
         let moving_spike_active = ((self.tick / 12) % 5) >= 2;
+        // Spike "shing" when the moving spikes shoot out, only if one is near
+        // the local player (so the whole map doesn't click at once).
+        if self.tick % 60 == 24 {
+            if let Some(me) = self.actors.first() {
+                let (mx, my) = (me.p.x, me.p.y);
+                let near = self.world.colliders.iter().any(|c| {
+                    c.object == "obj_movingspike" && {
+                        let cx = (c.world_min_x + c.world_max_x) * 0.5;
+                        let cy = (c.world_min_y + c.world_max_y) * 0.5;
+                        (cx - mx).abs() < 240.0 && (cy - my).abs() < 140.0
+                    }
+                });
+                if near {
+                    evs.push(Ev::Sfx("snd_movingspike"));
+                }
+            }
+        }
         let is_majin = self.room_name == "room_majongforest";
         let is_torture = self.room_name == "room_torturecave";
         let is_haun = self.room_name == "room_haundream";
@@ -4183,19 +4204,27 @@ impl Level {
         }
         // Remake animated Zone Title Card intro overlay (first 2.0 seconds of a match)
         if self.tick < 120 && self.outcome == Outcome::Playing {
-            let dark_zone = matches!(
-                self.room_name.as_str(),
-                "room_act9" | "room_haundream" | "room_dartower" | "room_torturecave" | "room_nastyparadise"
-            );
-            let tc_spr = if dark_zone && bank.has("spr_titlecard2") {
-                "spr_titlecard2"
-            } else {
-                "spr_titlecard1"
-            };
-            if bank.has(tc_spr) {
+            // Both title-card sprites hold one frame per map, in map order:
+            // spr_titlecard1 = zone name + act, spr_titlecard2 = "from ..." banner.
+            // Pick the frame for this room instead of cycling through every map.
+            let card = title_card_index(self.room_name.as_str());
+            if let Some(ci) = card {
                 let tc_a = if self.tick < 95 { 245 } else { ((120 - self.tick) * 245 / 25).min(245) };
-                let tf = bank.anim_frame(tc_spr, self.tick as f32, 1.0);
-                bank.draw(out, tc_spr, tf, 0.0, 0.0, 1.0, 1.0, tc_a, 0xFFFFFFFF);
+                // ease-out slide: banner drops in from above, name slides in from the right
+                let p = (self.tick.min(20) as f32) / 20.0;
+                let ease = 1.0 - (1.0 - p) * (1.0 - p);
+                if bank.has("spr_titlecard2") {
+                    let n = bank.frame_count("spr_titlecard2");
+                    if ci < n {
+                        bank.draw(out, "spr_titlecard2", ci, 0.0, (-180.0 * (1.0 - ease)).floor(), 1.0, 1.0, tc_a, 0xFFFFFFFF);
+                    }
+                }
+                if bank.has("spr_titlecard1") {
+                    let n = bank.frame_count("spr_titlecard1");
+                    if ci < n {
+                        bank.draw(out, "spr_titlecard1", ci, (240.0 * (1.0 - ease)).floor(), 0.0, 1.0, 1.0, tc_a, 0xFFFFFFFF);
+                    }
+                }
             }
         }
         // Remake round-end dramatic overlay (`spr_youkilledeveryone` / `spr_timeover`)
@@ -5452,3 +5481,59 @@ mod tests {
     }
 }
 
+
+/// Frame of `spr_titlecard1` / `spr_titlecard2` (and `spr_mapvote`) that
+/// belongs to a room: the sprites store one frame per map in
+/// `OFFICIAL_LEVELS` order.
+pub fn title_card_index(room: &str) -> Option<usize> {
+    OFFICIAL_LEVELS.iter().position(|r| *r == room)
+}
+
+/// Player-facing map name, matching the name printed on the map's title card
+/// and map-vote art (e.g. `room_greenhill` is shown in game as "HILL").
+pub fn map_display_name(room: &str) -> String {
+    let known = match room {
+        "room_hideandseek2" => "HIDE AND SEEK 2",
+        "room_ravinemist" => "RAVINE MIST",
+        "room_dotdotdot" => "...",
+        "room_deserttown" => "DESERT TOWN",
+        "room_youcantrun" => "YOU CAN'T RUN",
+        "room_limpcity" => "LIMP CITY",
+        "room_notperfect" => "NOT PERFECT",
+        "room_kindandfair" => "KIND AND FAIR",
+        "room_act9" => "ACT 9",
+        "room_nastyparadise" => "NASTY PARADISE",
+        "room_pricelessfreedom" => "PRICELESS FREEDOM",
+        "room_volcanovalley" => "VOLCANO VALLEY",
+        "room_greenhill" => "HILL",
+        "room_majongforest" => "MAJIN FOREST",
+        "room_angelisland" => "HIDE AND SEEK",
+        "room_torturecave" => "TORTURE CAVE",
+        "room_dartower" => "DARK TOWER",
+        "room_haundream" => "HAUNTING DREAM",
+        "room_weedzone" => "MYSTIC WOOD",
+        "room_marijuna" => "ECHIDNA RUINS",
+        _ => "",
+    };
+    if known.is_empty() {
+        room.trim_start_matches("room_").to_uppercase()
+    } else {
+        known.to_string()
+    }
+}
+
+/// Survivors in random order. `exclude` (the player's own pick) is moved to
+/// the very end, so bots only reuse it once every other survivor is taken.
+fn shuffled_survivors(rng: &mut Rng, exclude: Option<Kind>) -> Vec<Kind> {
+    let mut v: Vec<Kind> = SURVIVORS.iter().copied().filter(|k| Some(*k) != exclude).collect();
+    for i in (1..v.len()).rev() {
+        let j = rng.range((i + 1) as u32) as usize;
+        v.swap(i, j);
+    }
+    if let Some(k) = exclude {
+        if SURVIVORS.contains(&k) {
+            v.push(k);
+        }
+    }
+    v
+}

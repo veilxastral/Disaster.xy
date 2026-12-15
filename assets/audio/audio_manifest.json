@@ -933,39 +933,6 @@
       "src": "wav"
     },
     {
-      "id": "snd_dummy",
-      "bank": "sfx_core",
-      "path": "sfx_core/snd_dummy.opus",
-      "stream": false,
-      "volume": 1.0,
-      "channels": 1,
-      "duration": 0.296,
-      "bytes": 4209,
-      "src": "v110"
-    },
-    {
-      "id": "snd_dummy2",
-      "bank": "sfx_core",
-      "path": "sfx_core/snd_dummy2.opus",
-      "stream": false,
-      "volume": 1.0,
-      "channels": 1,
-      "duration": 0.259,
-      "bytes": 3717,
-      "src": "v110"
-    },
-    {
-      "id": "snd_dummy3",
-      "bank": "sfx_core",
-      "path": "sfx_core/snd_dummy3.opus",
-      "stream": false,
-      "volume": 1.0,
-      "channels": 1,
-      "duration": 0.332,
-      "bytes": 4381,
-      "src": "v110"
-    },
-    {
       "id": "snd_echain",
       "bank": "sfx_core",
       "path": "sfx_core/snd_echain.opus",
@@ -1989,28 +1956,6 @@
       "src": "wav"
     },
     {
-      "id": "snd_snowball_break",
-      "bank": "sfx_core",
-      "path": "sfx_core/snd_snowball_break.opus",
-      "stream": false,
-      "volume": 1.0,
-      "channels": 1,
-      "duration": 1.856,
-      "bytes": 19388,
-      "src": "v110"
-    },
-    {
-      "id": "snd_snowball_roll",
-      "bank": "sfx_core",
-      "path": "sfx_core/snd_snowball_roll.opus",
-      "stream": false,
-      "volume": 1.0,
-      "channels": 1,
-      "duration": 0.849,
-      "bytes": 14213,
-      "src": "v110"
-    },
-    {
       "id": "snd_spike",
       "bank": "sfx_core",
       "path": "sfx_core/snd_spike.opus",
@@ -2119,50 +2064,6 @@
       "duration": 1.207,
       "bytes": 8007,
       "src": "wav"
-    },
-    {
-      "id": "snd_tailsball",
-      "bank": "sfx_chars",
-      "path": "sfx_chars/snd_tailsball.opus",
-      "stream": false,
-      "volume": 0.99,
-      "channels": 1,
-      "duration": 1.32,
-      "bytes": 15963,
-      "src": "v110"
-    },
-    {
-      "id": "snd_tailsball_chase",
-      "bank": "ambient",
-      "path": "ambient/snd_tailsball_chase.opus",
-      "stream": true,
-      "volume": 1.0,
-      "channels": 2,
-      "duration": 13.754,
-      "bytes": 162987,
-      "src": "v110"
-    },
-    {
-      "id": "snd_tailsball_jumpscare",
-      "bank": "sfx_chars",
-      "path": "sfx_chars/snd_tailsball_jumpscare.opus",
-      "stream": false,
-      "volume": 0.5,
-      "channels": 1,
-      "duration": 5.877,
-      "bytes": 65658,
-      "src": "v110"
-    },
-    {
-      "id": "snd_tailsball_jumpscare2",
-      "bank": "sfx_chars",
-      "path": "sfx_chars/snd_tailsball_jumpscare2.opus",
-      "stream": false,
-      "volume": 0.6,
-      "channels": 1,
-      "duration": 5.858,
-      "bytes": 66256,
-      "src": "v110"
     },
     {
       "id": "snd_teleport",

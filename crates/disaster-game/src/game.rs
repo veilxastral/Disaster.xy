@@ -436,9 +436,9 @@ pub const SRV_JOIN_BTN: Rect = (244, 232, 228, 28);
 
 // Full-screen Online Create Room (matching 1797261932115.jpg blueprint)
 /// Results screen actions, along the bottom of the right panel.
-const RES_AGAIN_BTN: Rect = (272, 238, 76, 21);
-const RES_CHARS_BTN: Rect = (352, 238, 58, 21);
-const RES_MENU_BTN: Rect = (414, 238, 56, 21);
+const RES_AGAIN_BTN: Rect = (272, 238, 64, 21);
+const RES_CHARS_BTN: Rect = (340, 238, 66, 21);
+const RES_MENU_BTN: Rect = (410, 238, 60, 21);
 
 // Create Room: settings rows on the left (label, then the control), rules
 // as switches on the right, Cancel and Create along the bottom.
@@ -446,8 +446,8 @@ const CR_ROW_X: i32 = 12;
 const CR_ROW_W: i32 = 278;
 const CR_CTRL_X: i32 = 84;
 const CR_ROW_Y: [i32; 6] = [38, 72, 106, 140, 174, 208];
-pub const CR_NAME_BTN: Rect = (84, 41, 150, 22);
-pub const CR_NAME_PRESET_BTN: Rect = (238, 41, 48, 22);
+pub const CR_NAME_BTN: Rect = (84, 41, 134, 22);
+pub const CR_NAME_PRESET_BTN: Rect = (222, 41, 64, 22);
 pub const CR_MAP_PREV: Rect = (84, 75, 22, 22);
 pub const CR_MAP_NEXT: Rect = (264, 75, 22, 22);
 pub const CR_MAXP: Rect = (84, 109, 124, 22);
@@ -545,7 +545,7 @@ pub const ABOUT_NEXT_BTN: Rect = (442, 79, 24, 20);
 // Character Select
 const CHAR_LEFT_BTN: Rect = (148, 120, 20, 32);
 const CHAR_RIGHT_BTN: Rect = (452, 120, 20, 32);
-const CHAR_ROLE_BTN: Rect = (248, 229, 98, 28);
+const CHAR_ROLE_BTN: Rect = (196, 229, 150, 28);
 const CHAR_PLAY_BTN: Rect = (349, 222, 120, 36);
 // Unified compact header back button
 const TOP_BACK_BTN: Rect = (8, 4, 34, 21);
@@ -3566,7 +3566,7 @@ impl Game {
                     t::caption(out, f, (300, 36, 166, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
                     let cb_rows = [
                         (CR_RULE_SPEC, if is_tr { "Seyirciler" } else { "Spectators" }, self.online.create_allow_spectator),
-                        (CR_BOTS_BTN, if is_tr { "Boşlukları botla doldur" } else { "Fill with bots" }, self.online.create_bots_fill),
+                        (CR_BOTS_BTN, if is_tr { "Botla doldur" } else { "Fill with bots" }, self.online.create_bots_fill),
                         (CR_RULE_SD, if is_tr { "Ani ölüm" } else { "Sudden death" }, self.online.create_sudden_death),
                         (CR_RULE_DM, if is_tr { "Şeytanlaşma" } else { "Demonization" }, self.online.create_demonization),
                         (CR_RULE_RR, if is_tr { "Kırmızı yüzükler" } else { "Red rings" }, self.online.create_red_rings),
@@ -4780,12 +4780,10 @@ impl Game {
 
                 if pages > 1 {
                     for (r, txt) in [
-                        (SHOP_PREV_BTN, format!("< {}", self.tr(Key::Prev))),
-                        (SHOP_NEXT_BTN, format!("{} >", self.tr(Key::Next))),
+                        (SHOP_PREV_BTN, self.tr(Key::Prev).to_string()),
+                        (SHOP_NEXT_BTN, self.tr(Key::Next).to_string()),
                     ] {
-                        out.ui_fill_rect(r.0, r.1, r.2, r.3, pack(96, 18, 30, 244));
-                        out.ui_rect_outline(r.0, r.1, r.2, r.3, pack(228, 58, 74, 250));
-                        self.hd_font.draw_in_rect(out, &txt, (r.0 + 3, r.1 + 1, r.2 - 6, r.3 - 2), 7.4, TextAlign::Center, 0xFFFFFFFF);
+                        crate::ui::theme::button(out, &self.hd_font, r, &txt, crate::ui::theme::Btn::Secondary);
                     }
                     self.hd_font.draw_in_rect(out, &format!("{}/{}", page + 1, pages), (320, 238, 80, 18), 8.6, TextAlign::Center, pack(255, 232, 236, 255));
                 }
@@ -4816,7 +4814,7 @@ impl Game {
                         out.ui_rect_outline(card.0 - 2, card.1 - 2, card.2 + 4, card.3 + 4, pack(95, 228, 255, 255));
                         out.ui_rect_outline(card.0 - 3, card.1 - 3, card.2 + 6, card.3 + 6, pack(245, 58, 72, 240));
                         let sel_btn: Rect = (card.0 + 16, card.1 + card.3 + 12 - pulse, card.2 - 32, 26);
-                        draw_btn(out, &self.hd_font, sel_btn, select_word(self.lang_idx), pack(22, 104, 58, 246), pack(95, 228, 255, 255), 0xFFFFFFFF);
+                        crate::ui::theme::button(out, &self.hd_font, sel_btn, select_word(self.lang_idx), crate::ui::theme::Btn::Primary);
                     }
                 }
                 {
@@ -4916,7 +4914,7 @@ impl Game {
                         use crate::ui::theme as t;
                         let chip: Rect = (sx + 4, 173, 45, 16);
                         if selected {
-                            t::button(out, &self.hd_font, chip, if is_tr { "Seçili ✓" } else { "Chosen ✓" }, t::Btn::Primary);
+                            t::button(out, &self.hd_font, chip, if is_tr { "Seçili" } else { "Chosen" }, t::Btn::Primary);
                         } else {
                             out.ui_fill_rect_raw(chip.0, chip.1, chip.2, chip.3, t::SURFACE);
                         }
@@ -5080,13 +5078,13 @@ impl Game {
                         if a.dmg_taken > 0 {
                             parts.push(format!("{} {}", a.dmg_taken, if is_tr { "hasar aldı" } else { "damage taken" }));
                         }
-                        let stat_txt = if parts.is_empty() {
-                            (if is_tr { "Bu turda kayda değer bir şey yok" } else { "Nothing notable this round" }).to_string()
+                        let stat_txt = parts.join("  ·  ");
+                        if stat_txt.is_empty() {
+                            self.hd_font.draw_in_rect(out, &title_txt, (35, ry, 220, 26), 8.2, TextAlign::Left, col);
                         } else {
-                            parts.join("  ·  ")
-                        };
-                        self.hd_font.draw_in_rect(out, &title_txt, (35, ry + 2, 220, 12), 8.2, TextAlign::Left, col);
-                        self.hd_font.draw_in_rect(out, &stat_txt, (35, ry + 14, 220, 11), 7.2, TextAlign::Left, pack(235, 195, 204, 255));
+                            self.hd_font.draw_in_rect(out, &title_txt, (35, ry + 2, 220, 12), 8.2, TextAlign::Left, col);
+                            self.hd_font.draw_in_rect(out, &stat_txt, (35, ry + 14, 220, 11), 7.2, TextAlign::Left, pack(235, 195, 204, 255));
+                        }
                     }
 
                     // Right panel: Card-clipped animated EXE showcase + Red Ring Balance
@@ -5139,10 +5137,10 @@ impl Game {
                 {
                     use crate::ui::theme as t;
                     let online = self.online.in_online_match;
-                    let again = if online { if is_tr { "Lobi" } else { "Lobby" } } else if is_tr { "Tekrar Oyna" } else { "Play Again" };
+                    let again = if online { if is_tr { "Lobi" } else { "Lobby" } } else if is_tr { "Tekrar" } else { "Again" };
                     t::button(out, &self.hd_font, RES_AGAIN_BTN, again, t::Btn::Primary);
                     t::button(out, &self.hd_font, RES_CHARS_BTN, if is_tr { "Karakter" } else { "Character" }, t::Btn::Secondary);
-                    t::button(out, &self.hd_font, RES_MENU_BTN, if is_tr { "Ana Menü" } else { "Menu" }, t::Btn::Secondary);
+                    t::button(out, &self.hd_font, RES_MENU_BTN, if is_tr { "Menü" } else { "Menu" }, t::Btn::Secondary);
                 }
             }
         }
@@ -5353,13 +5351,19 @@ mod tests {
         assert_eq!(g.scene, Scene::OfflineSetup);
         g.tick(&tap((OFFLINE_START_BTN.0 + 20) as f32, (OFFLINE_START_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Chars);
+        // Back from character choice returns to the match settings it came from
         g.tick(&tap((TOP_BACK_BTN.0 + 10) as f32, (TOP_BACK_BTN.1 + 10) as f32));
+        assert_eq!(g.scene, Scene::OfflineSetup);
+        g.tick(&tap((OFFLINE_ALL_MAPS_BTN.0 + 20) as f32, (OFFLINE_ALL_MAPS_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Maps);
-        // Tapping map card 1 highlights it without jumping straight to Chars
+        // Tapping map card 1 highlights it without leaving the list
         g.tick(&tap((MAP_CARDS[1].0 + 20) as f32, (MAP_CARDS[1].1 + 20) as f32));
         assert_eq!(g.scene, Scene::Maps);
-        // Tapping explicit Select button under card 1 enters Chars
+        // Select under card 1 confirms it and goes back to the match settings
         g.tick(&tap((MAP_CARDS[1].0 + 40) as f32, (MAP_CARDS[1].1 + MAP_CARDS[1].3 + 20) as f32));
+        assert_eq!(g.scene, Scene::OfflineSetup);
+        assert_eq!(g.selected_map_idx, g.map_page * 3 + 1);
+        g.tick(&tap((OFFLINE_START_BTN.0 + 20) as f32, (OFFLINE_START_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Chars);
         g.tick(&tap((CHAR_PLAY_BTN.0 + 20) as f32, (CHAR_PLAY_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Play, "{:?}", g.last_error);

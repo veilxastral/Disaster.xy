@@ -1628,7 +1628,7 @@ impl Game {
                     } else if hit(SRV_CREATE_BTN, t) {
                         self.click();
                         self.flash_rect(SRV_CREATE_BTN);
-                        self.online.create_room_name = format!("{} Odası", self.player_name);
+                        self.online.create_room_name = if self.is_tr() { format!("{} Odası", self.player_name) } else { format!("{}'s Room", self.player_name) };
                         self.join_err = None;
                         self.goto(Scene::CreateRoom);
                     } else if hit(SRV_JOIN_BTN, t) {
@@ -3744,13 +3744,13 @@ impl Game {
                     0 => {
                         // Tab 0: SES — Music LED slider, Master Audio toggle, SFX LED slider (CHASE MUSIC TIP REMOVED!)
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_MUSIC_ROW, &self.ui.ico_music, if is_tr { "MÜZİK SEVİYESİ" } else { "MUSIC VOLUME" });
-                        UiPack::draw_led_slider(out, &self.hd_font, 300, 60, 160, self.music_vol as f32 / 100.0, &format!("{}%", self.music_vol), true);
+                        UiPack::draw_led_slider(out, &self.hd_font, 300, OPT_MUSIC_ROW.1 + 6, 160, self.music_vol as f32 / 100.0, &format!("{}%", self.music_vol), true);
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_AUDIO_ROW, &self.ui.ico_sfx, if is_tr { "TÜM SESLER" } else { "MASTER AUDIO" });
-                        UiPack::draw_pixel_toggle(out, &self.hd_font, 396, 92, self.sound.enabled, on_off(self.sound.enabled));
+                        UiPack::draw_pixel_toggle(out, &self.hd_font, 396, OPT_AUDIO_ROW.1 + 6, self.sound.enabled, on_off(self.sound.enabled));
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_SFX_ROW, &self.ui.ico_sfx, if is_tr { "SES EFEKTLERİ" } else { "SFX VOLUME" });
-                        UiPack::draw_led_slider(out, &self.hd_font, 300, 124, 160, self.sfx_vol as f32 / 100.0, &format!("{}%", self.sfx_vol), false);
+                        UiPack::draw_led_slider(out, &self.hd_font, 300, OPT_SFX_ROW.1 + 6, 160, self.sfx_vol as f32 / 100.0, &format!("{}%", self.sfx_vol), false);
                     }
                     1 => {
                         // Tab 1: GÖRÜNTÜ
@@ -4243,7 +4243,7 @@ impl Game {
                         );
                         out.ui_rect_outline(122, 104, 172, 152, pack(175, 40, 56, 235));
                         let role = if k.is_exe() {
-                            "EXECUTIONER"
+                            if is_tr { "CELLAT" } else { "EXECUTIONER" }
                         } else if is_tr {
                             "KURTULAN"
                         } else {
@@ -4802,7 +4802,7 @@ impl Game {
                 }
 
                 let role_btn_lbl = if is_exe {
-                    if is_tr { "MOD: EXE" } else { "ROLE: EXE" }
+                    if is_tr { "ROL: EXE" } else { "ROLE: EXE" }
                 } else if is_tr {
                     "KURTULAN"
                 } else {
@@ -4862,18 +4862,30 @@ impl Game {
                     Outcome::ExeWins => 0,
                     Outcome::SurvivorsWin | Outcome::Playing => 1,
                 };
-                self.bank.draw_clipped(
-                    out,
-                    "spr_results_bar",
-                    frame,
-                    0.0,
-                    0.0,
-                    us,
-                    us,
-                    255,
-                    0xFFFFFFFF,
-                    (0, 0, SCREEN_W as i32 * ui, 27 * ui),
-                );
+                if is_tr {
+                    // The bar art has the English title baked in; draw a
+                    // Turkish title around the same timer slot instead.
+                    let (left, right, col) = match frame {
+                        0 => ("EXE HERKESİ", "ÖLDÜRDÜ", pack(255, 72, 86, 255)),
+                        _ => ("KURTULANLAR", "KAÇTI", pack(110, 250, 155, 255)),
+                    };
+                    out.ui_fill_rect(0, 0, SCREEN_W as i32, 27, pack(14, 5, 8, 245));
+                    self.hd_font.draw_in_rect(out, left, (8, 5, 208, 18), 12.0, TextAlign::Right, col);
+                    self.hd_font.draw_in_rect(out, right, (272, 5, 200, 18), 12.0, TextAlign::Left, col);
+                } else {
+                    self.bank.draw_clipped(
+                        out,
+                        "spr_results_bar",
+                        frame,
+                        0.0,
+                        0.0,
+                        us,
+                        us,
+                        255,
+                        0xFFFFFFFF,
+                        (0, 0, SCREEN_W as i32 * ui, 27 * ui),
+                    );
+                }
                 out.ui_fill_rect(0, 27, SCREEN_W as i32, 1, pack(215, 42, 58, 240));
                 let mins = self.result_time_secs / 60;
                 let secs = self.result_time_secs % 60;

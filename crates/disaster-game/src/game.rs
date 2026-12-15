@@ -410,11 +410,12 @@ const MAP_NEXT_BTN: Rect = (378, 224, 86, 28);
 // Main Lobby buttons (aligned over real GIF PLAY / SHOP orbs; profile card is display-only)
 pub const MENU_PLAY_BTN: Rect = (126, 76, 94, 96);
 pub const MENU_SHOP_BTN: Rect = (262, 76, 94, 96);
-pub const MENU_PROFILE_BTN: Rect = (8, 6, 154, 32);
-pub const MENU_ACH_BTN: Rect = (324, 6, 68, 32);
+pub const MENU_PROFILE_BTN: Rect = (8, 6, 160, 32);
+// Four equal icon buttons along the top right.
+pub const MENU_ACH_BTN: Rect = (322, 6, 34, 32);
+pub const MENU_EXTRA_BTN: Rect = (360, 6, 34, 32);
 pub const MENU_OPTIONS_BTN: Rect = (398, 6, 34, 32);
-pub const MENU_ABOUT_BTN: Rect = (438, 6, 34, 32);
-pub const MENU_EXTRA_BTN: Rect = MENU_ABOUT_BTN;
+pub const MENU_ABOUT_BTN: Rect = (436, 6, 34, 32);
 
 // Full-screen Achievements (5x4=20 slots + bottom < SAYFA > inside left grid + right detail panel)
 pub const ACH_PREV_BTN: Rect = (84, 235, 40, 24);
@@ -434,25 +435,38 @@ pub const SRV_CREATE_BTN: Rect = (8, 232, 228, 28);
 pub const SRV_JOIN_BTN: Rect = (244, 232, 228, 28);
 
 // Full-screen Online Create Room (matching 1797261932115.jpg blueprint)
-pub const CR_NAME_BTN: Rect = (16, 52, 224, 22);
-pub const CR_NAME_PRESET_BTN: Rect = (244, 52, 34, 22);
-pub const CR_MAXP_MINUS: Rect = (16, 94, 24, 22);
-pub const CR_MAXP_PLUS: Rect = (86, 94, 24, 22);
-pub const CR_VIS_PUBLIC: Rect = (122, 94, 76, 22);
-pub const CR_VIS_PRIVATE: Rect = (202, 94, 76, 22);
-pub const CR_PASS_BTN: Rect = (16, 136, 262, 22);
-pub const CR_MAP_PREV: Rect = (16, 178, 26, 40);
-pub const CR_MAP_NEXT: Rect = (164, 178, 26, 40);
-pub const CR_DIFF_BTN: Rect = (196, 178, 82, 40);
-pub const CR_RULE_SPEC: Rect = (298, 48, 168, 21);
-pub const CR_BOTS_BTN: Rect = (298, 72, 168, 21);
-pub const CR_RULE_SD: Rect = (298, 96, 168, 21);
-pub const CR_RULE_DM: Rect = (298, 120, 168, 21);
-pub const CR_RULE_RR: Rect = (298, 144, 168, 21);
-pub const CR_RULE_ER: Rect = (298, 168, 168, 21);
-pub const CR_RULE_HZ: Rect = (298, 192, 168, 21);
-pub const CR_CANCEL_BTN: Rect = (8, 232, 130, 28);
-pub const CR_LAUNCH_BTN: Rect = (146, 232, 326, 28);
+/// Results screen actions, along the bottom of the right panel.
+const RES_AGAIN_BTN: Rect = (272, 238, 76, 21);
+const RES_CHARS_BTN: Rect = (352, 238, 58, 21);
+const RES_MENU_BTN: Rect = (414, 238, 56, 21);
+
+// Create Room: settings rows on the left (label, then the control), rules
+// as switches on the right, Cancel and Create along the bottom.
+const CR_ROW_X: i32 = 12;
+const CR_ROW_W: i32 = 278;
+const CR_CTRL_X: i32 = 84;
+const CR_ROW_Y: [i32; 6] = [38, 72, 106, 140, 174, 208];
+pub const CR_NAME_BTN: Rect = (84, 41, 150, 22);
+pub const CR_NAME_PRESET_BTN: Rect = (238, 41, 48, 22);
+pub const CR_MAP_PREV: Rect = (84, 75, 22, 22);
+pub const CR_MAP_NEXT: Rect = (264, 75, 22, 22);
+pub const CR_MAXP: Rect = (84, 109, 124, 22);
+pub const CR_MAXP_MINUS: Rect = (84, 109, 22, 22);
+pub const CR_MAXP_PLUS: Rect = (186, 109, 22, 22);
+pub const CR_VIS: Rect = (84, 143, 202, 22);
+pub const CR_VIS_PUBLIC: Rect = (84, 143, 101, 22);
+pub const CR_VIS_PRIVATE: Rect = (185, 143, 101, 22);
+pub const CR_PASS_BTN: Rect = (84, 177, 202, 22);
+pub const CR_DIFF_SEG: Rect = (84, 211, 202, 22);
+pub const CR_RULE_SPEC: Rect = (298, 50, 170, 24);
+pub const CR_BOTS_BTN: Rect = (298, 77, 170, 24);
+pub const CR_RULE_SD: Rect = (298, 104, 170, 24);
+pub const CR_RULE_DM: Rect = (298, 131, 170, 24);
+pub const CR_RULE_RR: Rect = (298, 158, 170, 24);
+pub const CR_RULE_ER: Rect = (298, 185, 170, 24);
+pub const CR_RULE_HZ: Rect = (298, 212, 170, 24);
+pub const CR_CANCEL_BTN: Rect = (12, 242, 100, 24);
+pub const CR_LAUNCH_BTN: Rect = (298, 242, 170, 24);
 
 // Full-screen Online Lobby
 pub const LOB_BOT_ADD: Rect = (14, 234, 60, 22);
@@ -1153,7 +1167,8 @@ impl Game {
                 self.level = Some(l);
                 self.scene = Scene::Play;
                 self.btn_flash = None;
-                self.scene_fade = 0;
+                // Fade in from black instead of a hard cut into the match.
+                self.scene_fade = SCENE_FADE_TICKS;
                 self.last_error = None;
                 self.sound.sfx("snd_ready");
             }
@@ -1356,6 +1371,16 @@ impl Game {
         crate::ui_pack::UiPack::blit_full(out, &cache.1)
     }
 
+    /// Where "back" from character or map choice, a quit, or the results
+    /// screen lands: the match settings the player came from.
+    fn setup_scene(&self) -> Scene {
+        if self.online.in_online_match {
+            Scene::OnlineLobby
+        } else {
+            Scene::OfflineSetup
+        }
+    }
+
     fn draw_fs_header(&self, out: &mut Frame, title: &str, right_pill: Option<(&str, u32)>) {
         let title = crate::ui::theme::upper(title, self.is_tr());
         crate::ui_pack::UiPack::draw_fullscreen_header(out, &self.hd_font, &title, right_pill);
@@ -1479,6 +1504,10 @@ impl Game {
                         self.click();
                         self.flash_rect(MENU_OPTIONS_BTN);
                         self.goto(Scene::Options);
+                    } else if hit(MENU_EXTRA_BTN, t) {
+                        self.click();
+                        self.flash_rect(MENU_EXTRA_BTN);
+                        self.goto(Scene::Extra);
                     } else if hit(MENU_ABOUT_BTN, t) {
                         self.click();
                         self.flash_rect(MENU_ABOUT_BTN);
@@ -1755,9 +1784,9 @@ impl Game {
                     } else if hit(CR_MAP_NEXT, t) {
                         self.select_sfx();
                         self.online.create_map_idx = (self.online.create_map_idx + 1) % n_maps;
-                    } else if hit(CR_DIFF_BTN, t) {
+                    } else if let Some(d) = crate::ui::theme::segment_hit(CR_DIFF_SEG, 4, t) {
                         self.select_sfx();
-                        self.online.create_bot_diff = (self.online.create_bot_diff + 1) % 4;
+                        self.online.create_bot_diff = d as u8;
                     } else if hit(CR_RULE_SPEC, t) {
                         self.select_sfx();
                         self.online.create_allow_spectator = !self.online.create_allow_spectator;
@@ -2586,7 +2615,7 @@ impl Game {
                                 if hit(sel_btn, t) {
                                     self.click();
                                     self.flash_rect(sel_btn);
-                                    self.goto(Scene::Chars);
+                                    self.goto(self.setup_scene());
                                     confirmed = true;
                                     break;
                                 }
@@ -2609,7 +2638,7 @@ impl Game {
                 self.sound.music("mus_lobby");
                 if back_edge {
                     self.click();
-                    self.goto(Scene::Maps);
+                    self.goto(self.setup_scene());
                     return;
                 }
                 let (lo, hi) = if self.chosen_idx < 6 { (0usize, 6usize) } else { (6usize, LOBBY_CHARS.len()) };
@@ -2617,7 +2646,7 @@ impl Game {
                 if let Some(t) = tap {
                     if hit(TOP_BACK_BTN, t) || hit((6, 6, 48, 42), t) {
                         self.click();
-                        self.goto(Scene::Maps);
+                        self.goto(self.setup_scene());
                     } else if hit(CHAR_ROLE_BTN, t) {
                         self.select_sfx();
                         self.chosen_idx = if self.chosen_idx < 6 { 6 } else { 0 };
@@ -2676,7 +2705,7 @@ impl Game {
             Scene::Play => {
                 if self.level.is_none() {
                     self.pause_menu = 0;
-                    self.goto(Scene::Maps);
+                    self.goto(self.setup_scene());
                     return;
                 }
                 let pause_edge = back_edge || (c.pause_key && !prev.pause_key);
@@ -2707,7 +2736,7 @@ impl Game {
                             self.emoji_menu_open = false;
                             self.level = None;
                             self.bank.evict_except(&[]);
-                            self.goto(Scene::Maps);
+                            self.goto(self.setup_scene());
                             self.sound.music("mus_lobby");
                         }
                     }
@@ -2754,7 +2783,7 @@ impl Game {
                 }
 
                 let Some(lvl) = self.level.as_mut() else {
-                    self.goto(Scene::Maps);
+                    self.goto(self.setup_scene());
                     return;
                 };
                 // Top-right Character Animation button, PC Emoji Key, & Rewrite X+X transform key
@@ -2937,11 +2966,42 @@ impl Game {
                 }
             }
             Scene::Results => {
-                if tap.is_some() || back_edge {
+                let act = if back_edge {
+                    Some(1)
+                } else if let Some(t) = tap {
+                    if hit(RES_AGAIN_BTN, t) {
+                        Some(0)
+                    } else if hit(RES_CHARS_BTN, t) {
+                        Some(1)
+                    } else if hit(RES_MENU_BTN, t) {
+                        Some(2)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                if let Some(a) = act {
                     self.click();
                     self.level = None;
                     self.bank.evict_except(&[]);
-                    self.goto(Scene::Maps);
+                    let online = self.online.in_online_match;
+                    match a {
+                        0 if !online => {
+                            if let Some(room) = self.rooms.get(self.selected_map_idx).cloned() {
+                                let kind = self.chosen;
+                                self.start_level(&room, kind);
+                                return;
+                            }
+                            self.goto(Scene::OfflineSetup);
+                        }
+                        0 => self.goto(Scene::OnlineLobby),
+                        1 => self.goto(if online { Scene::OnlineLobby } else { Scene::Chars }),
+                        _ => {
+                            self.online.in_online_match = false;
+                            self.goto(Scene::Menu);
+                        }
+                    }
                     self.sound.music("mus_lobby");
                 }
             }
@@ -3232,60 +3292,59 @@ impl Game {
                 }
 
                 if !hide_hud {
-                    // TOP-LEFT: Display-only Crimson Profile Card (inert on tap — NO NameEditor redirect!)
+                    use crate::ui::theme as t;
+                    // Profile: avatar, name, level and wins in plain words.
                     let pr = MENU_PROFILE_BTN;
-                    out.ui_fill_rect(pr.0, pr.1, pr.2, pr.3, pack(16, 5, 9, 236));
-                    out.ui_fill_rect(pr.0 + 1, pr.1 + 1, pr.2 - 2, 2, pack(235, 48, 66, 235));
-                    out.ui_rect_outline(pr.0, pr.1, pr.2, pr.3, pack(215, 48, 66, 245));
-                    out.ui_fill_rect(pr.0 + 4, pr.1 + 4, 24, 24, pack(10, 4, 7, 248));
-                    out.ui_rect_outline(pr.0 + 4, pr.1 + 4, 24, 24, pack(220, 56, 74, 245));
+                    out.ui_fill_rect_raw(pr.0, pr.1, pr.2, pr.3, t::rgba(14, 11, 15, 214));
                     self.draw_profile_icon(out, self.progress.equipped_icon, (pr.0 + 4, pr.1 + 4, 24, 24));
-                    self.hd_font.draw_in_rect(out, &self.player_name, (pr.0 + 34, pr.1 + 3, pr.2 - 38, 13), 9.8, TextAlign::Left, 0xFFFFF4F6);
+                    self.hd_font.draw_in_rect(out, &self.player_name, (pr.0 + 33, pr.1 + 3, pr.2 - 37, 14), t::T_BODY, TextAlign::Left, t::TEXT);
                     let lv = 1 + (self.progress.total_wins / 3);
                     let sub_p = if is_tr {
-                        format!("Sv.{}  Zafer:{}", lv, self.progress.total_wins)
+                        format!("Seviye {}  ·  {} zafer", lv, self.progress.total_wins)
                     } else {
-                        format!("Lv.{}  Wins:{}", lv, self.progress.total_wins)
+                        format!("Level {}  ·  {} wins", lv, self.progress.total_wins)
                     };
-                    self.hd_font.draw_in_rect(out, &sub_p, (pr.0 + 34, pr.1 + 17, pr.2 - 38, 12), 8.0, TextAlign::Left, pack(235, 182, 194, 255));
+                    self.hd_font.draw_in_rect(out, &sub_p, (pr.0 + 33, pr.1 + 17, pr.2 - 37, 12), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
 
-                    // TOP-RIGHT: 3 Clean Crimson Icon Buttons (Achievements, Options, Info) — NO gold buttons!
+                    // Top right: four identical icon buttons.
+                    for r in [MENU_ACH_BTN, MENU_EXTRA_BTN, MENU_OPTIONS_BTN, MENU_ABOUT_BTN] {
+                        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(14, 11, 15, 214));
+                    }
                     let ar = MENU_ACH_BTN;
-                    out.ui_fill_rect(ar.0, ar.1, ar.2, ar.3, pack(22, 6, 11, 238));
-                    out.ui_fill_rect(ar.0 + 1, ar.1 + 1, ar.2 - 2, 2, pack(235, 52, 70, 235));
-                    out.ui_rect_outline(ar.0, ar.1, ar.2, ar.3, pack(220, 52, 70, 245));
-                    Self::draw_ui_icon(out, &self.icon_trophy, ar.0 + 15, ar.1 + 16, 20);
-                    let ach_txt = format!("{}/{}", self.progress.unlocked_achievements.len(), crate::progress::ACHIEVEMENTS.len());
-                    self.hd_font.draw_in_rect(out, &ach_txt, (ar.0 + 27, ar.1 + 6, 38, 20), 8.8, TextAlign::Center, 0xFFFFF0F4);
-
+                    Self::draw_ui_icon(out, &self.icon_trophy, ar.0 + ar.2 / 2, ar.1 + ar.3 / 2, 18);
+                    let got = self.progress.unlocked_achievements.len();
+                    if got > 0 {
+                        // Small count badge on the trophy.
+                        let txt = got.to_string();
+                        let bw = (self.hd_font.measure_logical(&txt, 6.4) as i32 + 8).max(13);
+                        let br: Rect = (ar.0 + ar.2 - bw + 3, ar.1 - 3, bw, 12);
+                        out.ui_fill_rect_raw(br.0, br.1, br.2, br.3, t::PRIMARY);
+                        self.hd_font.draw_in_rect(out, &txt, br, 6.4, TextAlign::Center, t::TEXT);
+                    }
+                    // Gallery: a simple framed picture (mountain and sun).
+                    let gr = MENU_EXTRA_BTN;
+                    let (gx, gy) = (gr.0 + 8, gr.1 + 8);
+                    out.ui_rect_outline_raw(gx, gy, 18, 16, t::TEXT);
+                    out.ui_fill_rect_raw(gx + 3, gy + 10, 4, 3, t::TEXT);
+                    out.ui_fill_rect_raw(gx + 5, gy + 8, 3, 2, t::TEXT);
+                    out.ui_fill_rect_raw(gx + 7, gy + 9, 4, 4, t::TEXT);
+                    out.ui_fill_rect_raw(gx + 11, gy + 11, 4, 2, t::TEXT);
+                    out.ui_fill_circle(gx + 12, gy + 5, 2, t::ACCENT);
                     let or = MENU_OPTIONS_BTN;
-                    if !UiPack::blit_fit_rect(out, &self.ui.lobby_icon_frame, or) {
-                        out.ui_fill_rect(or.0, or.1, or.2, or.3, pack(22, 6, 11, 238));
-                        out.ui_rect_outline(or.0, or.1, or.2, or.3, pack(220, 52, 70, 245));
-                    }
-                    Self::draw_ui_icon(out, &self.icon_gear, or.0 + or.2 / 2, or.1 + or.3 / 2, 20);
-
+                    Self::draw_ui_icon(out, &self.icon_gear, or.0 + or.2 / 2, or.1 + or.3 / 2, 18);
                     let ir = MENU_ABOUT_BTN;
-                    if !UiPack::blit_fit_rect(out, &self.ui.lobby_icon_frame, ir) {
-                        out.ui_fill_rect(ir.0, ir.1, ir.2, ir.3, pack(22, 6, 11, 238));
-                        out.ui_rect_outline(ir.0, ir.1, ir.2, ir.3, pack(220, 52, 70, 245));
-                    }
-                    Self::draw_ui_icon(out, &self.icon_info, ir.0 + ir.2 / 2, ir.1 + ir.3 / 2, 20);
+                    Self::draw_ui_icon(out, &self.icon_info, ir.0 + ir.2 / 2, ir.1 + ir.3 / 2, 18);
 
-                    // Text labels over the two orb buttons, so new players know
-                    // which one starts a match and which one opens the shop.
+                    // Ribbon labels across the bottom of each orb.
                     if matches!(self.lobby_anim, LobbyAnimState::Idle) {
-                        let labels = [
-                            // orb centres in the lobby art (x) and the buttons' top edge (y)
-                            (161, MENU_PLAY_BTN.1, if is_tr { "OYNA" } else { "PLAY" }, pack(255, 226, 232, 255)),
-                            (318, MENU_SHOP_BTN.1, if is_tr { "MARKET" } else { "SHOP" }, pack(255, 232, 128, 255)),
-                        ];
-                        for (cx, top, txt, col) in labels {
-                            let lr: Rect = (cx - 32, top - 16, 64, 14);
-                            out.ui_fill_rect(lr.0, lr.1, lr.2, lr.3, pack(14, 4, 8, 214));
-                            out.ui_rect_outline(lr.0, lr.1, lr.2, lr.3, pack(215, 48, 66, 230));
-                            self.hd_font.draw_in_rect(out, txt, (lr.0 + 2, lr.1 + 1, lr.2 - 4, lr.3 - 2), 8.4, TextAlign::Center, col);
-                        }
+                        let orb_bottom = 136;
+                        let pr: Rect = (161 - 30, orb_bottom - 6, 60, 15);
+                        out.ui_fill_rect_raw(pr.0, pr.1, pr.2, pr.3, t::PRIMARY);
+                        self.hd_font.draw_in_rect(out, if is_tr { "OYNA" } else { "PLAY" }, pr, t::T_BODY, TextAlign::Center, t::TEXT);
+                        let sr: Rect = (318 - 32, orb_bottom - 6, 64, 15);
+                        out.ui_fill_rect_raw(sr.0, sr.1, sr.2, sr.3, t::rgba(20, 16, 21, 240));
+                        out.ui_rect_outline_raw(sr.0, sr.1, sr.2, sr.3, t::rgba(255, 200, 84, 150));
+                        self.hd_font.draw_in_rect(out, if is_tr { "MARKET" } else { "SHOP" }, sr, t::T_BODY, TextAlign::Center, t::ACCENT);
                     }
 
                     // NO DISASTER.XY top title & NO bottom version status strip!
@@ -3410,87 +3469,92 @@ impl Game {
                     None,
                 );
 
-                // Left Panel (exact 1797261932115.jpg layout: Oda İsmi, Maks. Oyuncu, Gizlilik, Oda Şifresi, Harita + Bot Zorluğu)
-                UiPack::draw_crimson_panel(out, (8, 34, 278, 192), pack(195, 44, 62, 242));
-                self.hd_font.draw_in_rect(out, if is_tr { "Oda İsmi" } else { "Room Name" }, (16, 38, 224, 12), 7.6, TextAlign::Left, pack(235, 192, 202, 255));
-                draw_btn(out, &self.hd_font, CR_NAME_BTN, &self.online.create_room_name, pack(14, 5, 9, 246), pack(205, 52, 70, 245), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, CR_NAME_PRESET_BTN, if is_tr { "Ad" } else { "Rnd" }, pack(44, 14, 22, 245), pack(220, 56, 74, 245), 0xFFFFDCE2);
+                {
+                    use crate::ui::theme as t;
+                    let f = &self.hd_font;
+                    let labels: [&str; 6] = if is_tr {
+                        ["Oda adı", "Harita", "Oyuncu", "Gizlilik", "Şifre", "Botlar"]
+                    } else {
+                        ["Name", "Map", "Players", "Privacy", "Password", "Bots"]
+                    };
+                    for (i, y) in CR_ROW_Y.iter().enumerate() {
+                        t::row(out, f, (CR_ROW_X, *y, CR_ROW_W, 28), labels[i], CR_CTRL_X - CR_ROW_X - 10);
+                    }
 
-                self.hd_font.draw_in_rect(out, if is_tr { "Maks. Oyuncu" } else { "Max Players" }, (16, 80, 96, 12), 7.4, TextAlign::Left, pack(235, 192, 202, 255));
-                draw_btn(out, &self.hd_font, CR_MAXP_MINUS, "-", pack(74, 16, 26, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
-                out.ui_fill_rect(42, 94, 42, 22, pack(14, 5, 9, 244));
-                out.ui_rect_outline(42, 94, 42, 22, pack(175, 42, 58, 230));
-                self.hd_font.draw_in_rect(out, &format!("{}P", self.online.create_max_players), (42, 94, 42, 22), 9.2, TextAlign::Center, pack(160, 244, 255, 255));
-                draw_btn(out, &self.hd_font, CR_MAXP_PLUS, "+", pack(24, 96, 56, 244), pack(105, 245, 150, 255), 0xFFFFFFFF);
+                    // Name: editable field and a shuffle for a ready-made name.
+                    t::field(out, f, CR_NAME_BTN, &self.online.create_room_name, false);
+                    t::button(out, f, CR_NAME_PRESET_BTN, if is_tr { "Rastgele" } else { "Random" }, t::Btn::Secondary);
 
-                self.hd_font.draw_in_rect(out, if is_tr { "Gizlilik" } else { "Privacy" }, (122, 80, 156, 12), 7.4, TextAlign::Left, pack(235, 192, 202, 255));
-                let pub_on = !self.online.create_private;
-                draw_btn(
-                    out, &self.hd_font, CR_VIS_PUBLIC, if is_tr { "Açık" } else { "Public" },
-                    if pub_on { pack(24, 108, 62, 248) } else { pack(32, 10, 16, 238) },
-                    if pub_on { pack(105, 248, 160, 255) } else { pack(155, 38, 54, 220) },
-                    0xFFFFFFFF,
-                );
-                draw_btn(
-                    out, &self.hd_font, CR_VIS_PRIVATE, if is_tr { "Şifreli" } else { "Locked" },
-                    if !pub_on { pack(158, 24, 42, 248) } else { pack(32, 10, 16, 238) },
-                    if !pub_on { pack(255, 92, 110, 255) } else { pack(155, 38, 54, 220) },
-                    0xFFFFFFFF,
-                );
+                    // Map: arrows around a thumbnail and its name.
+                    let map_idx = self.online.create_map_idx % self.rooms.len().max(1);
+                    t::button(out, f, CR_MAP_PREV, "<", t::Btn::Secondary);
+                    t::button(out, f, CR_MAP_NEXT, ">", t::Btn::Secondary);
+                    self.draw_map_preview(out, map_idx, (110, 74, 40, 24));
+                    let map_nm = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
+                    f.draw_in_rect(out, &map_nm, (154, 75, 106, 22), t::T_BODY, TextAlign::Left, t::TEXT);
 
-                self.hd_font.draw_in_rect(out, if is_tr { "Oda Şifresi" } else { "Room Password" }, (16, 122, 262, 12), 7.4, TextAlign::Left, pack(235, 192, 202, 255));
-                let pw_disp = if !self.online.create_private {
-                    if is_tr { "- (Şifresiz Oda)" } else { "- (Open Room)" }.to_string()
-                } else if self.online.create_password.is_empty() {
-                    if is_tr { "Şifre belirlemek için dokun..." } else { "Tap to set password..." }.to_string()
-                } else {
-                    "*".repeat(self.online.create_password.len())
-                };
-                draw_btn(
-                    out, &self.hd_font, CR_PASS_BTN, &pw_disp,
-                    if self.online.create_private { pack(16, 5, 10, 248) } else { pack(24, 9, 13, 210) },
-                    if self.online.create_private { pack(95, 228, 255, 245) } else { pack(115, 34, 46, 200) },
-                    if self.online.create_private { 0xFFFFFFFF } else { pack(165, 120, 130, 220) },
-                );
+                    // Players.
+                    let n = self.online.create_max_players;
+                    t::stepper(out, f, CR_MAXP, &format!("{} {}", n, if is_tr { "oyuncu" } else { "players" }));
 
-                self.hd_font.draw_in_rect(out, if is_tr { "Harita Seçimi" } else { "Map Selection" }, (16, 164, 174, 12), 7.4, TextAlign::Left, pack(235, 192, 202, 255));
-                self.hd_font.draw_in_rect(out, if is_tr { "Bot Zorluğu" } else { "Bot Difficulty" }, (196, 164, 82, 12), 7.4, TextAlign::Left, pack(235, 192, 202, 255));
-                draw_btn(out, &self.hd_font, CR_MAP_PREV, "<", pack(96, 18, 30, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
-                let map_idx = self.online.create_map_idx % self.rooms.len().max(1);
-                out.ui_fill_rect(44, 178, 118, 40, pack(14, 5, 9, 246));
-                out.ui_rect_outline(44, 178, 118, 40, pack(215, 52, 70, 245));
-                self.draw_map_preview(out, map_idx, (46, 180, 44, 36));
-                let map_nm = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_else(|| "HILL".into());
-                self.hd_font.draw_in_rect(out, &map_nm, (92, 184, 68, 28), 7.4, TextAlign::Center, 0xFFFFF4F6);
-                draw_btn(out, &self.hd_font, CR_MAP_NEXT, ">", pack(96, 18, 30, 244), pack(235, 68, 82, 255), 0xFFFFFFFF);
+                    // Privacy, then the password it needs.
+                    let private = self.online.create_private;
+                    t::segmented(
+                        out,
+                        f,
+                        CR_VIS,
+                        &if is_tr { ["Herkese açık", "Şifreli"] } else { ["Public", "Password"] },
+                        private as usize,
+                    );
+                    let (pw_disp, placeholder) = if self.online.create_password.is_empty() {
+                        (
+                            if private {
+                                if is_tr { "Şifre koymak için dokun" } else { "Tap to set a password" }
+                            } else if is_tr {
+                                "Şifre yok"
+                            } else {
+                                "No password"
+                            }
+                            .to_string(),
+                            true,
+                        )
+                    } else if private {
+                        ("•".repeat(self.online.create_password.chars().count()), false)
+                    } else {
+                        (if is_tr { "Şifre kapalı" } else { "Password off" }.to_string(), true)
+                    };
+                    t::field(out, f, CR_PASS_BTN, &pw_disp, placeholder);
 
-                let diff_lbl = match self.online.create_bot_diff {
-                    0 => if is_tr { "Kolay" } else { "Easy" },
-                    1 => if is_tr { "Orta" } else { "Medium" },
-                    2 => if is_tr { "Zor" } else { "Hard" },
-                    _ => if is_tr { "Çılgın" } else { "Madness" },
-                };
-                draw_btn(out, &self.hd_font, CR_DIFF_BTN, diff_lbl, pack(38, 12, 19, 244), pack(95, 228, 255, 245), 0xFFFFFFFF);
+                    // Bot difficulty.
+                    let diffs: [&str; 4] = if is_tr { ["Kolay", "Orta", "Zor", "Çılgın"] } else { ["Easy", "Medium", "Hard", "Madness"] };
+                    t::segmented(out, f, CR_DIFF_SEG, &diffs, (self.online.create_bot_diff as usize).min(3));
 
-                // Right Panel: 7 Checkboxes matching screenshot
-                UiPack::draw_crimson_panel(out, (292, 34, 180, 192), pack(195, 44, 62, 242));
-                self.hd_font.draw_in_rect(out, if is_tr { "Oda Kuralları" } else { "Room Rules" }, (298, 36, 168, 12), 7.6, TextAlign::Left, pack(235, 192, 202, 255));
-                let cb_rows = [
-                    (CR_RULE_SPEC, if is_tr { "Seyirci Moduna İzin Ver" } else { "Allow Spectators" }, self.online.create_allow_spectator),
-                    (CR_BOTS_BTN, if is_tr { "Botlarla Doldur" } else { "Fill with Bots" }, self.online.create_bots_fill),
-                    (CR_RULE_SD, if is_tr { "Ani Ölüm" } else { "Sudden Death" }, self.online.create_sudden_death),
-                    (CR_RULE_DM, if is_tr { "Şeytanlaşma" } else { "Demonization" }, self.online.create_demonization),
-                    (CR_RULE_RR, if is_tr { "Kırmızı Yüzükler" } else { "Red Rings" }, self.online.create_red_rings),
-                    (CR_RULE_ER, if is_tr { "Kaçış Halkası" } else { "Escape Ring" }, self.online.create_escape_ring),
-                    (CR_RULE_HZ, if is_tr { "Harita Tuzakları" } else { "Map Hazards" }, self.online.create_hazards),
-                ];
-                for (r, lbl, on) in cb_rows {
-                    UiPack::draw_checkbox(out, &self.hd_font, r, on, lbl);
+                    // Rules.
+                    t::caption(out, f, (300, 36, 166, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
+                    let cb_rows = [
+                        (CR_RULE_SPEC, if is_tr { "Seyirciler" } else { "Spectators" }, self.online.create_allow_spectator),
+                        (CR_BOTS_BTN, if is_tr { "Boşlukları botla doldur" } else { "Fill with bots" }, self.online.create_bots_fill),
+                        (CR_RULE_SD, if is_tr { "Ani ölüm" } else { "Sudden death" }, self.online.create_sudden_death),
+                        (CR_RULE_DM, if is_tr { "Şeytanlaşma" } else { "Demonization" }, self.online.create_demonization),
+                        (CR_RULE_RR, if is_tr { "Kırmızı yüzükler" } else { "Red rings" }, self.online.create_red_rings),
+                        (CR_RULE_ER, if is_tr { "Kaçış halkası" } else { "Escape ring" }, self.online.create_escape_ring),
+                        (CR_RULE_HZ, if is_tr { "Harita tuzakları" } else { "Map hazards" }, self.online.create_hazards),
+                    ];
+                    for (r, lbl, on) in cb_rows {
+                        UiPack::draw_checkbox(out, f, r, on, lbl);
+                    }
+
+                    // Bottom: summary of the room between Cancel and Create.
+                    t::button(out, f, CR_CANCEL_BTN, if is_tr { "İptal" } else { "Cancel" }, t::Btn::Secondary);
+                    let summary = format!(
+                        "{}  ·  {}  ·  {}",
+                        map_nm,
+                        format!("{} {}", n, if is_tr { "oyuncu" } else { "players" }),
+                        if private { if is_tr { "Şifreli" } else { "Locked" } } else if is_tr { "Açık" } else { "Open" }
+                    );
+                    f.draw_in_rect(out, &summary, (118, 242, 174, 24), t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
+                    t::button(out, f, CR_LAUNCH_BTN, if is_tr { "Odayı Kur" } else { "Create Room" }, t::Btn::Primary);
                 }
-
-                // Bottom wide action bar
-                draw_btn(out, &self.hd_font, CR_CANCEL_BTN, if is_tr { "İptal" } else { "Cancel" }, pack(56, 14, 22, 246), pack(220, 56, 72, 250), 0xFFFFFFFF);
-                draw_btn(out, &self.hd_font, CR_LAUNCH_BTN, if is_tr { "Odayı Kur ->" } else { "Create Room ->" }, pack(172, 24, 42, 252), pack(255, 92, 110, 255), 0xFFFFFFFF);
 
                 if let Some(target) = self.kb_target {
                     let masked = target == KbTarget::CreateRoomPassword;
@@ -4914,10 +4978,16 @@ impl Game {
                         if a.kind.is_exe() || row >= 8 {
                             continue;
                         }
-                        let ry = 31 + row * 29;
+                        let ry = 33 + row * 28;
                         row += 1;
-                        out.ui_fill_rect(6, ry, 254, 27, pack(18, 7, 11, 236));
-                        out.ui_rect_outline(6, ry, 254, 27, pack(165, 38, 54, 225));
+                        {
+                            use crate::ui::theme as t;
+                            out.ui_fill_rect_raw(6, ry, 254, 26, t::SURFACE);
+                            if actor_idx == 0 {
+                                // The player's own row stands out.
+                                out.ui_rect_outline_raw(6, ry, 254, 26, t::PRIMARY_HI);
+                            }
+                        }
                         let ci = match a.kind {
                             Kind::Tails => 0, Kind::Knux => 1, Kind::Egg => 2, Kind::Amy => 3, Kind::Cream => 4, Kind::Sally => 5, _ => 0,
                         };
@@ -4936,10 +5006,21 @@ impl Game {
                         };
                         let label = if actor_idx == 0 { self.player_name.as_str() } else { kind_title(a.kind) };
                         let title_txt = format!("{} ({})", label, st);
-                        let stat_txt = if is_tr {
-                            format!("Yüzük:{}  Sersem:{}  Hasar:{}", a.rings, a.stuns_dealt, a.dmg_taken)
+                        // Only the numbers that happened; a row of zeros says nothing.
+                        let mut parts: Vec<String> = Vec::new();
+                        if a.rings > 0 {
+                            parts.push(format!("{} {}", a.rings, if is_tr { "yüzük" } else { "rings" }));
+                        }
+                        if a.stuns_dealt > 0 {
+                            parts.push(format!("{} {}", a.stuns_dealt, if is_tr { "sersemletme" } else { "stuns" }));
+                        }
+                        if a.dmg_taken > 0 {
+                            parts.push(format!("{} {}", a.dmg_taken, if is_tr { "hasar aldı" } else { "damage taken" }));
+                        }
+                        let stat_txt = if parts.is_empty() {
+                            (if is_tr { "Bu turda kayda değer bir şey yok" } else { "Nothing notable this round" }).to_string()
                         } else {
-                            format!("Rings:{}  Stun:{}  Dmg:{}", a.rings, a.stuns_dealt, a.dmg_taken)
+                            parts.join("  ·  ")
                         };
                         self.hd_font.draw_in_rect(out, &title_txt, (35, ry + 2, 220, 12), 8.2, TextAlign::Left, col);
                         self.hd_font.draw_in_rect(out, &stat_txt, (35, ry + 14, 220, 11), 7.2, TextAlign::Left, pack(235, 195, 204, 255));
@@ -4992,7 +5073,14 @@ impl Game {
                         self.hd_font.draw_in_rect(out, &rr_lbl, (324, 137, 142, 16), 8.5, TextAlign::Left, pack(255, 224, 108, 255));
                     }
                 }
-                self.hd_font.draw_in_rect(out, self.tr(Key::TapContinue), (274, 240, 194, 16), 8.6, TextAlign::Center, pack(255, 226, 230, 255));
+                {
+                    use crate::ui::theme as t;
+                    let online = self.online.in_online_match;
+                    let again = if online { if is_tr { "Lobi" } else { "Lobby" } } else if is_tr { "Tekrar Oyna" } else { "Play Again" };
+                    t::button(out, &self.hd_font, RES_AGAIN_BTN, again, t::Btn::Primary);
+                    t::button(out, &self.hd_font, RES_CHARS_BTN, if is_tr { "Karakter" } else { "Character" }, t::Btn::Secondary);
+                    t::button(out, &self.hd_font, RES_MENU_BTN, if is_tr { "Ana Menü" } else { "Menu" }, t::Btn::Secondary);
+                }
             }
         }
         // Global Crimson-Cyan Sliding Achievement Unlocked Toast
@@ -5030,7 +5118,7 @@ impl Game {
             let a = (rem as u32 * 28).min(240) as u8;
             out.ui_rect_outline(r.0 - 1, r.1 - 1, r.2 + 2, r.3 + 2, pack(95, 228, 255, a));
         }
-        if self.scene_fade > 0 && self.scene != Scene::Play {
+        if self.scene_fade > 0 {
             // ease-out: dark at the start of the change, clear after ~0.2 s
             let t = (self.scene_fade as u32).min(SCENE_FADE_TICKS as u32);
             let fa = (t * t * 230 / ((SCENE_FADE_TICKS as u32) * (SCENE_FADE_TICKS as u32))) as u8;

@@ -506,7 +506,7 @@ fn lob_slot_rect(i: usize) -> Rect {
 fn lob_char_rect(i: usize) -> Rect {
     let col = (i % 6) as i32;
     let row = (i / 6) as i32;
-    (248 + col * 37, 50 + row * 40, 34, 37)
+    (248 + col * 37, 50 + row * 38, 34, 34)
 }
 
 // Full-screen Mode Select cards
@@ -1537,6 +1537,25 @@ impl Game {
     /// The map's own picture, cropped from its vote card and scaled to fill
     /// `r`, with the name (and an optional counter) on a dark strip at the
     /// bottom.
+    /// A character's round head icon, centered in `r` (logical px).
+    fn draw_char_icon(&self, out: &mut Frame, k: Kind, ci: usize, r: Rect) {
+        if k.is_exe() {
+            // The EXE icons sit in a 58 px canvas with a glow; the head is the
+            // 28 px circle around (29, 31) and the sprite origin is (29, 30).
+            let spr = exe_icon_sprite(k);
+            let nf = self.bank.frame_count(spr).max(1);
+            let us = out.ui_scale().max(1) as f32;
+            let d = r.2.min(r.3) as f32 * us;
+            let sc = d / 30.0;
+            let cx = (r.0 as f32 + r.2 as f32 * 0.5) * us;
+            let cy = (r.1 as f32 + r.3 as f32 * 0.5) * us;
+            let clip = ((r.0 as f32 * us) as i32, (r.1 as f32 * us) as i32, ((r.0 + r.2) as f32 * us) as i32, ((r.1 + r.3) as f32 * us) as i32);
+            self.bank.draw_clipped(out, spr, 2 % nf, cx, cy - sc, sc, sc, 255, 0xFFFFFFFF, clip);
+        } else {
+            self.bank.draw_fit_box(out, "spr_playerhealth", ci * 7, r.0, r.1, r.2, r.3, 3.0, 0xFFFFFFFF);
+        }
+    }
+
     fn draw_map_art(&self, out: &mut Frame, room_idx: usize, r: Rect, counter: Option<&str>) {
         use crate::ui::theme as t;
         out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(8, 6, 9, 255));
@@ -3799,10 +3818,11 @@ impl Game {
 
                 // Left: the map as a banner, then the players.
                 let code = self.online.active_code.trim_start_matches('#').to_string();
-                self.draw_map_art(out, map_idx, LOB_MAP_ART, Some(&format!("#{}", code)));
+                self.draw_map_art(out, map_idx, LOB_MAP_ART, None);
                 let n_players = self.online.slots.iter().filter(|s| !s.is_spectator).count();
                 let max_p = self.online.active_max_players.clamp(1, 8);
-                t::caption(out, f, (12, 100, 160, 12), &format!("{}  {}/{}", if is_tr { "OYUNCULAR" } else { "PLAYERS" }, n_players, max_p));
+                t::caption(out, f, (12, 100, 150, 12), &format!("{}  {}/{}", if is_tr { "OYUNCULAR" } else { "PLAYERS" }, n_players, max_p));
+                f.draw_in_rect(out, &format!("{} #{}", if is_tr { "Oda kodu" } else { "Room code" }, code), (120, 100, 116, 12), t::T_SMALL, TextAlign::Right, t::TEXT_MUTED);
                 for si in 0..max_p {
                     let r = lob_slot_rect(si);
                     match self.online.slots.get(si) {
@@ -3859,20 +3879,11 @@ impl Game {
                     let sel = ci == self.chosen_idx % LOBBY_CHARS.len();
                     out.ui_fill_rect_raw(cr.0, cr.1, cr.2, cr.3, if sel { t::PRIMARY_DEEP } else { t::SURFACE });
                     out.ui_rect_outline_raw(cr.0, cr.1, cr.2, cr.3, if sel { t::PRIMARY_HI } else { t::LINE });
-                    if k.is_exe() {
-                        self.bank.draw_fit_box(out, exe_icon_sprite(k), 0, cr.0 + 3, cr.1 + 3, 28, 22, 1.0, 0xFFFFFFFF);
-                    } else {
-                        self.bank.draw_fit_box(out, "spr_playerhealth", ci * 7, cr.0 + 3, cr.1 + 3, 28, 22, 1.0, 0xFFFFFFFF);
-                    }
-                    let nm = match k {
-                        Kind::Knux => "Knux",
-                        Kind::Exe => "EXE",
-                        _ => kind_title(k),
-                    };
-                    f.draw_in_rect(out, nm, (cr.0 + 1, cr.1 + 25, cr.2 - 2, 11), t::T_MIN, TextAlign::Center, if sel { t::TEXT } else { t::TEXT_DIM });
+                    self.draw_char_icon(out, k, ci, (cr.0 + 3, cr.1 + 3, cr.2 - 6, cr.3 - 6));
                 }
                 let team = if self.chosen.is_exe() { "EXE" } else if is_tr { "Kurtulan" } else { "Survivor" };
-                f.draw_in_rect(out, &format!("{} · {}", kind_title(self.chosen), team), (248, 132, 220, 14), t::T_BODY, TextAlign::Left, t::TEXT);
+                f.draw_in_rect(out, kind_title(self.chosen), (248, 128, 150, 16), t::T_HEAD, TextAlign::Left, t::TEXT);
+                f.draw_in_rect(out, team, (398, 129, 70, 14), t::T_SMALL, TextAlign::Right, if self.chosen.is_exe() { t::PRIMARY_HI } else { t::TEXT_DIM });
 
                 t::panel(out, LOB_CHAT);
                 let start_c = self.online.chat.len().saturating_sub(4);

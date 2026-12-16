@@ -4790,7 +4790,7 @@ impl Level {
 
         // 7. Ability HUD icons cleanly positioned below top-left Menu button (+26px offset, A-9)
         let p = &self.actors[0];
-        if !p.p.is_dead {
+        if !p.p.is_dead && !self.watching() {
             let draw_ab = |out: &mut Frame, spr: &str, frame: usize, prog: f32, x_mult: f32, y: f32, ready_ok: bool| {
                 let pr = prog.clamp(0.0, 1.0);
                 let tint = if pr >= 0.999 && ready_ok { 0xFFFFFFFF } else { 0xFF3030FF };

@@ -5334,7 +5334,12 @@ impl Game {
                     }
 
                     let nm = if is_tr { it.name_tr } else { it.name_en };
-                    self.hd_font.draw_in_rect(out, nm, (card.0 + 39, card.1 + 4, 62, 16), 7.4, TextAlign::Left, 0xFFFFF4F6);
+                    if self.hd_font.measure_logical(nm, 7.4) > 58.0 {
+                        // Long names go on two lines instead of being cut off.
+                        self.hd_font.draw_wrapped(out, nm, (card.0 + 39, card.1 + 1, 62, 22), 6.0, 1.0, TextAlign::Left, 0xFFFFF4F6);
+                    } else {
+                        self.hd_font.draw_in_rect(out, nm, (card.0 + 39, card.1 + 4, 62, 16), 7.4, TextAlign::Left, 0xFFFFF4F6);
+                    }
 
                     if equipped {
                         self.hd_font.draw_in_rect(out, if is_tr { "Takılı" } else { "Equipped" }, (card.0 + 39, card.1 + 22, 62, 15), 7.6, TextAlign::Left, pack(115, 255, 165, 255));

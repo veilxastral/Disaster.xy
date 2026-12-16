@@ -21,7 +21,7 @@ pub const REGIONS: &[RegionInfo] = &[RegionInfo { code: "DE", name_en: "Germany"
 
 pub const ROOM_PRESET_NAMES: &[&str] = &["Eaquel Arena", "Gece Kaçışı", "Rewrite Kabusu", "Disaster Klasik", "Hızlı Maç"];
 
-pub const QUICK_CHAT_TR: &[&str] = &["Selam!", "Hazırım!", "Başlayalım!", "İyi şanslar!"];
+pub const QUICK_CHAT_TR: &[&str] = &["Selam!", "Hazırım!", "Hadi!", "Bol şans!"];
 pub const QUICK_CHAT_EN: &[&str] = &["Hi!", "Ready!", "Let's go!", "Good luck!"];
 
 /// One EXE and up to six survivors, each a different character.
@@ -482,9 +482,9 @@ impl OnlineState {
             format!("Welcome to {}.", self.active_name)
         });
         self.chat.push(if is_tr {
-            "Herkes hazır olunca karakter seçimi başlar.".into()
+            "Herkes hazır olunca seçim başlar.".into()
         } else {
-            "Character select starts once everyone is ready.".into()
+            "Picks start once everyone is ready.".into()
         });
     }
 

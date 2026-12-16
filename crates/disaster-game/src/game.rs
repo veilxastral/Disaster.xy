@@ -4079,10 +4079,15 @@ impl Game {
 
                 // Left: map banner and what the room plays.
                 self.draw_map_art(out, map_idx, LOB_MAP_ART, None);
-                let map_nm = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
                 let mins = (self.online.active_round_secs + 30) / 60;
-                let info = if is_tr { format!("{}  ·  {} dk", map_nm, mins) } else { format!("{}  ·  {} min", map_nm, mins) };
-                f.draw_in_rect(out, &info, (12, 106, 200, 14), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                let access = match (self.online.active_private, is_tr) {
+                    (true, true) => "Şifreli",
+                    (true, false) => "Locked",
+                    (false, true) => "Herkese açık",
+                    (false, false) => "Open to all",
+                };
+                let info = if is_tr { format!("Tur {} dk  ·  {}", mins, access) } else { format!("{} min rounds  ·  {}", mins, access) };
+                f.draw_in_rect(out, &info, (12, 106, 210, 14), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
                 if self.online.active_private {
                     Self::draw_ui_icon(out, &self.icon_lock, 230, 113, 10);
                 }
@@ -4172,9 +4177,11 @@ impl Game {
                                 Self::draw_ui_icon(out, &self.icon_bot, nx + 5, r.1 + r.3 / 2, 10);
                                 nx += 13;
                             }
-                            f.draw_in_rect(out, &sl.name, (nx, r.1, 112, r.3), t::T_BODY, TextAlign::Left, t::TEXT);
+                            f.draw_in_rect(out, &sl.name, (nx, r.1, 104, r.3), t::T_BODY, TextAlign::Left, t::TEXT);
                             if sl.is_host {
-                                UiPack::blit_fit_rect(out, &self.ui.ico_crown, (r.0 + 152, r.1 + 6, 11, 10));
+                                // The crown sits right after the host's name.
+                                let nw = (f.measure_logical(&sl.name, t::T_BODY) as i32).min(104);
+                                UiPack::blit_fit_rect(out, &self.ui.ico_crown, (nx + nw + 4, r.1 + 6, 11, 10));
                             }
                             let (st, col) = if sl.is_spectator {
                                 (if is_tr { "İzliyor" } else { "Watching" }, t::INFO)
@@ -4184,9 +4191,9 @@ impl Game {
                                 (if is_tr { "Bekliyor" } else { "Waiting" }, t::TEXT_MUTED)
                             };
                             if sl.is_spectator {
-                                Self::draw_ui_icon(out, &self.icon_eye, r.0 + r.2 - 54, r.1 + r.3 / 2, 10);
+                                Self::draw_ui_icon(out, &self.icon_eye, r.0 + r.2 - 62, r.1 + r.3 / 2, 10);
                             }
-                            f.draw_in_rect(out, st, (r.0 + r.2 - 48, r.1, 42, r.3), t::T_SMALL, TextAlign::Right, col);
+                            f.draw_in_rect(out, st, (r.0 + r.2 - 58, r.1, 52, r.3), t::T_SMALL, TextAlign::Right, col);
                         }
                         None => {
                             out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::rgba(255, 255, 255, 16));

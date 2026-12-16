@@ -180,7 +180,15 @@ fn main() {
         c.shot(&mut g, &mut f, &format!("{}/06c_create_room_locked", d));
         g.online.create_private = false;
         g.online.create_password.clear();
-        if joined {
+        {
+            // A room of our own with a few bots for the room and the picks.
+            g.online.create_max_players = 6;
+            g.online.enter_created_room(&name, 3, 0, 0, 77, lang == 1);
+            for _ in 0..4 {
+                g.online.add_bot();
+            }
+            g.scene = Scene::OnlineLobby;
+            c.shot(&mut g, &mut f, &format!("{}/07a_online_lobby_host", d));
             for s in g.online.slots.iter_mut() {
                 s.ready = true;
             }

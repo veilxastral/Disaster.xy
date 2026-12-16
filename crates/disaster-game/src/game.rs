@@ -530,8 +530,9 @@ fn lock_card_rect(i: usize) -> Rect {
 }
 
 // Watching a match: previous and next player on the bottom bar.
-pub const SPEC_PREV_BTN: Rect = (120, 240, 28, 24);
-pub const SPEC_NEXT_BTN: Rect = (332, 240, 28, 24);
+// It sits above the survivors' health row.
+pub const SPEC_PREV_BTN: Rect = (120, 214, 28, 24);
+pub const SPEC_NEXT_BTN: Rect = (332, 214, 28, 24);
 
 // Full-screen Mode Select cards
 // Offline first: it is the full game. Online is the preview.
@@ -2367,7 +2368,7 @@ impl Game {
                         self.match_cfg.difficulty = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness][d];
                         return;
                     }
-                    // Three steppers, then the ring switch, down the right side.
+                    // Three steppers, then three switches, down the right side.
                     for row_idx in 0..3usize {
                         let ry = offline_row_y(row_idx);
                         let st: Rect = (OFFLINE_ROW_X + OFFLINE_ROW_W - 102, ry + 2, 98, 22);
@@ -2394,6 +2395,16 @@ impl Game {
                     if hit((OFFLINE_ROW_X, offline_row_y(3), OFFLINE_ROW_W, 26), t) {
                         self.select_sfx();
                         self.match_cfg.rings_respawn = !self.match_cfg.rings_respawn;
+                        return;
+                    }
+                    if hit((OFFLINE_ROW_X, offline_row_y(4), OFFLINE_ROW_W, 26), t) {
+                        self.select_sfx();
+                        self.match_cfg.demonization_enabled = !self.match_cfg.demonization_enabled;
+                        return;
+                    }
+                    if hit((OFFLINE_ROW_X, offline_row_y(5), OFFLINE_ROW_W, 26), t) {
+                        self.select_sfx();
+                        self.match_cfg.red_rings_enabled = !self.match_cfg.red_rings_enabled;
                         return;
                     }
                 }
@@ -4381,6 +4392,20 @@ impl Game {
                         self.match_cfg.rings_respawn,
                         if is_tr { "Yüzükler yenilensin" } else { "Rings respawn" },
                     );
+                    UiPack::draw_checkbox(
+                        out,
+                        f,
+                        (OFFLINE_ROW_X, offline_row_y(4), OFFLINE_ROW_W, 26),
+                        self.match_cfg.demonization_enabled,
+                        if is_tr { "Şeytanlaşma" } else { "Demonization" },
+                    );
+                    UiPack::draw_checkbox(
+                        out,
+                        f,
+                        (OFFLINE_ROW_X, offline_row_y(5), OFFLINE_ROW_W, 26),
+                        self.match_cfg.red_rings_enabled,
+                        if is_tr { "Kırmızı yüzükler" } else { "Red rings" },
+                    );
                     t::button(out, f, OFFLINE_START_BTN, if is_tr { "Karakter Seç" } else { "Pick Character" }, t::Btn::Primary);
                 }
             }
@@ -5486,8 +5511,11 @@ impl Game {
                         Kind::Knux => "Knuckles",
                         _ => kind_title(k),
                     };
+                    // Shrink a long name to fit rather than cut it.
+                    let nw = self.hd_font.measure_logical(short_nm, 7.2);
+                    let nsize = if nw > 44.0 { (7.2 * 44.0 / nw).max(5.6) } else { 7.2 };
                     self.hd_font.draw_in_rect(
-                        out, short_nm, (sx + 4, 155, 44, 13), 7.2, TextAlign::Center,
+                        out, short_nm, (sx + 2, 155, 48, 13), nsize, TextAlign::Center,
                         if selected { pack(255, 236, 130, 255) } else { 0xFFFFF0F2 },
                     );
                     // The whole card is the button; this chip only shows which one is chosen.

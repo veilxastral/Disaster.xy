@@ -53,6 +53,12 @@ pub const BTN_B_POS: (f32, f32) = (416.0, 171.0);
 pub const BTN_C_POS: (f32, f32) = (452.0, 221.0);
 pub const BTN_MENU_RECT: Rect = (6, 6, 26, 22);
 pub const BTN_EMOJI_RECT: Rect = (448, 6, 26, 22);
+/// The emote menu that drops below the emote button: three thumb-sized
+/// buttons, each showing the character's own emote pose.
+pub const EMOTE_PANEL: Rect = (338, 31, 138, 46);
+pub fn emote_btn_rect(i: usize) -> Rect {
+    (EMOTE_PANEL.0 + 4 + i as i32 * 45, EMOTE_PANEL.1 + 4, 41, 38)
+}
 pub const BTN_R: f32 = 26.0;
 
 fn default_btn_alpha() -> u8 {
@@ -371,7 +377,6 @@ pub enum Scene {
     NameEditor,
     LanguageSelect,
     ControlsEditor,
-    Extra,
     About,
     Achievements,
     Shop,
@@ -441,9 +446,8 @@ const MAP_NEXT_BTN: Rect = (378, 224, 86, 28);
 pub const MENU_PLAY_BTN: Rect = (126, 58, 94, 114);
 pub const MENU_SHOP_BTN: Rect = (262, 58, 94, 114);
 pub const MENU_PROFILE_BTN: Rect = (8, 6, 160, 32);
-// Four equal icon buttons along the top right.
-pub const MENU_ACH_BTN: Rect = (322, 6, 34, 32);
-pub const MENU_EXTRA_BTN: Rect = (360, 6, 34, 32);
+// Three equal icon buttons along the top right.
+pub const MENU_ACH_BTN: Rect = (360, 6, 34, 32);
 pub const MENU_OPTIONS_BTN: Rect = (398, 6, 34, 32);
 pub const MENU_ABOUT_BTN: Rect = (436, 6, 34, 32);
 
@@ -751,7 +755,6 @@ pub struct Game {
     pub lobby_anim: LobbyAnimState,
     lobby_frame_cache: RefCell<(String, Option<Image>)>,
     bg_frame_cache: RefCell<(usize, Option<Image>)>,
-    icon_gallery: Option<Image>,
     icon_refresh: Option<Image>,
     icon_search: Option<Image>,
     icon_eye: Option<Image>,
@@ -1015,7 +1018,6 @@ impl Game {
         let icon_trophy = load_ui("ui/icon_trophy.png");
         let icon_gear = load_ui("ui/icon_gear.png");
         let icon_info = load_ui("ui/icon_info.png");
-        let icon_gallery = load_ui("ui/icon_gallery.png");
         let icon_refresh = load_ui("ui/icon_refresh.png");
         let icon_search = load_ui("ui/icon_search.png");
         let icon_eye = load_ui("ui/icon_eye.png");
@@ -1109,7 +1111,6 @@ impl Game {
             lobby_anim: LobbyAnimState::Idle,
             lobby_frame_cache: RefCell::new((String::new(), None)),
             bg_frame_cache: RefCell::new((usize::MAX, None)),
-            icon_gallery,
             icon_refresh,
             icon_search,
             icon_eye,
@@ -1835,10 +1836,6 @@ impl Game {
                         self.click();
                         self.flash_rect(MENU_OPTIONS_BTN);
                         self.goto(Scene::Options);
-                    } else if hit(MENU_EXTRA_BTN, t) {
-                        self.click();
-                        self.flash_rect(MENU_EXTRA_BTN);
-                        self.goto(Scene::Extra);
                     } else if hit(MENU_ABOUT_BTN, t) {
                         self.click();
                         self.flash_rect(MENU_ABOUT_BTN);
@@ -2893,30 +2890,6 @@ impl Game {
                     }
                 }
             }
-            Scene::Extra => {
-                self.sound.music("mus_menu");
-                if back_edge {
-                    self.click();
-                    self.bank.evict_except(&["menus"]);
-                    self.goto(Scene::Menu);
-                    return;
-                }
-                if let Some(t) = tap {
-                    if hit(TOP_BACK_BTN, t) {
-                        self.click();
-                        self.bank.evict_except(&["menus"]);
-                        self.goto(Scene::Menu);
-                    } else if t.0 < 240.0 {
-                        self.select_sfx();
-                        self.extra_idx = (self.extra_idx + LOBBY_CHARS.len() - 1) % LOBBY_CHARS.len();
-                        self.bank.evict_except(&["menus"]);
-                    } else {
-                        self.select_sfx();
-                        self.extra_idx = (self.extra_idx + 1) % LOBBY_CHARS.len();
-                        self.bank.evict_except(&["menus"]);
-                    }
-                }
-            }
             Scene::Achievements => {
                 self.sound.music("mus_menu");
                 // 5x4 = 20 badge slots per page (3 pages total for 55 achievements!)
@@ -3278,7 +3251,7 @@ impl Game {
                     } else if self.emoji_menu_open {
                         let mut picked = false;
                         for i in 0..3usize {
-                            let r: Rect = (380 + i as i32 * 32, 34, 28, 24);
+                            let r: Rect = emote_btn_rect(i);
                             if hit(r, t) {
                                 lvl.actors[0].active_emote = Some((i as u8 + 1, 180));
                                 lvl.actors[0].anim_phase = 0.0;
@@ -3779,8 +3752,8 @@ impl Game {
                     };
                     self.hd_font.draw_in_rect(out, &sub_p, (pr.0 + 33, pr.1 + 17, pr.2 - 37, 12), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
 
-                    // Top right: four identical icon buttons.
-                    for r in [MENU_ACH_BTN, MENU_EXTRA_BTN, MENU_OPTIONS_BTN, MENU_ABOUT_BTN] {
+                    // Top right: three identical icon buttons.
+                    for r in [MENU_ACH_BTN, MENU_OPTIONS_BTN, MENU_ABOUT_BTN] {
                         out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(14, 11, 15, 214));
                     }
                     let ar = MENU_ACH_BTN;
@@ -3793,10 +3766,6 @@ impl Game {
                         let br: Rect = (ar.0 + ar.2 - bw + 3, ar.1 - 3, bw, 12);
                         out.ui_fill_rect_raw(br.0, br.1, br.2, br.3, t::PRIMARY);
                         self.hd_font.draw_in_rect(out, &txt, br, 6.4, TextAlign::Center, t::TEXT);
-                    }
-                    let gr = MENU_EXTRA_BTN;
-                    if !Self::draw_ui_icon(out, &self.icon_gallery, gr.0 + gr.2 / 2, gr.1 + gr.3 / 2, 18) {
-                        out.ui_rect_outline_raw(gr.0 + 8, gr.1 + 8, 18, 16, t::TEXT);
                     }
                     let or = MENU_OPTIONS_BTN;
                     Self::draw_ui_icon(out, &self.icon_gear, or.0 + or.2 / 2, or.1 + or.3 / 2, 18);
@@ -4523,7 +4492,7 @@ impl Game {
                                 self.hd_font.draw_in_rect(out, lbl, (r.0 + 3, r.1 + 2, r.2 - 6, r.3 - 4), 7.8, TextAlign::Center, 0xFFFFFFFF);
                             }
 
-                            UiPack::draw_row_frame(out, &self.hd_font, OPT_SENS_ROW, &self.ui.ico_sens, if is_tr { "DOKUNMATİK HASSASİYET" } else { "SENSITIVITY" });
+                            UiPack::draw_row_frame(out, &self.hd_font, OPT_SENS_ROW, &self.ui.ico_sens, if is_tr { "HASSASİYET" } else { "SENSITIVITY" });
                             let sfrac = (self.sensitivity_pct.saturating_sub(30) as f32 / 70.0).clamp(0.0, 1.0);
                             UiPack::draw_led_slider(out, &self.hd_font, 300, 120, 160, sfrac, &format!("{}%", self.sensitivity_pct), true);
 
@@ -5095,21 +5064,6 @@ impl Game {
                     }
                 }
             }
-            Scene::Extra => {
-                self.draw_crimson_bg(out, 118);
-                let k = LOBBY_CHARS[self.extra_idx % LOBBY_CHARS.len()];
-                let art = showcase_sprite(k);
-                let af = self.bank.anim_frame(art, self.frame_no as f32, 1.0);
-                self.bank.draw_fit_box(out, art, af, 24, 46, 196, 200, 1.0, 0xFFFFFFFF);
-                self.draw_fs_header(out, self.tr(Key::ExtraGallery), None);
-                self.hd_font.draw_in_rect(out, kind_title(k), (230, 62, 240, 22), 14.0, TextAlign::Center, if k.is_exe() { pack(255, 86, 98, 255) } else { pack(110, 250, 155, 255) });
-                let (l1, l2) = char_ability_summary(self.lang_idx, k);
-                out.ui_fill_rect(226, 102, 238, 66, pack(18, 7, 11, 238));
-                out.ui_rect_outline(226, 102, 238, 66, pack(195, 44, 58, 240));
-                self.hd_font.draw_in_rect(out, l1, (232, 110, 226, 20), 10.5, TextAlign::Center, 0xFFFFFFFF);
-                self.hd_font.draw_in_rect(out, l2, (232, 134, 226, 22), 9.5, TextAlign::Center, pack(160, 244, 255, 255));
-                self.hd_font.draw_in_rect(out, self.tr(Key::TapLeftRight), (230, 192, 240, 18), 9.5, TextAlign::Center, pack(220, 175, 185, 255));
-            }
             Scene::Achievements => {
                 use crate::ui_pack::UiPack;
                 let is_tr = self.is_tr();
@@ -5420,14 +5374,8 @@ impl Game {
                     let card = MAP_CARDS[slot];
                     out.ui_fill_rect(card.0 - 2, card.1 - 2, card.2 + 4, card.3 + 4, pack(18, 6, 10, 235));
                     out.ui_rect_outline(card.0 - 2, card.1 - 2, card.2 + 4, card.3 + 4, pack(165, 36, 52, 230));
-                    if self.bank.has("spr_mapvote") {
-                        self.bank.draw_fit_box(out, "spr_mapvote", idx, card.0, card.1, card.2, card.3, 1.0, 0xFFFFFFFF);
-                    }
-                    let nm = crate::level::map_display_name(&self.rooms[idx]);
-                    // The vote art has its own name and a difficulty word baked into
-                    // the bottom; cover that strip fully so the name shows once.
-                    out.ui_fill_rect_raw(card.0, card.1 + card.3 - 22, card.2, 22, crate::ui::theme::rgba(12, 10, 13, 255));
-                    self.hd_font.draw_in_rect(out, &nm, (card.0 + 3, card.1 + card.3 - 21, card.2 - 6, 20), crate::ui::theme::T_BODY, TextAlign::Center, crate::ui::theme::TEXT);
+                    // Same cropped art as the other map pickers: one name, no baked-in labels.
+                    self.draw_map_art(out, idx, card, None);
                     if idx == self.selected_map_idx {
                         out.ui_rect_outline(card.0 - 2, card.1 - 2, card.2 + 4, card.3 + 4, pack(95, 228, 255, 255));
                         out.ui_rect_outline(card.0 - 3, card.1 - 3, card.2 + 6, card.3 + 6, pack(245, 58, 72, 240));
@@ -5441,9 +5389,9 @@ impl Game {
                     t::button(out, &self.hd_font, MAP_NEXT_BTN, self.tr(Key::Next), t::Btn::Secondary);
                     let is_tr = self.is_tr();
                     let info = if is_tr {
-                        format!("{} sn  ·  {} kurtulan + 1 EXE", self.match_cfg.round_seconds, self.match_cfg.survivor_count)
+                        format!("Tur {}:{:02}  ·  {} kurtulan + 1 EXE", self.match_cfg.round_seconds / 60, self.match_cfg.round_seconds % 60, self.match_cfg.survivor_count)
                     } else {
-                        format!("{} s  ·  {} survivors + 1 EXE", self.match_cfg.round_seconds, self.match_cfg.survivor_count)
+                        format!("Round {}:{:02}  ·  {} survivors + 1 EXE", self.match_cfg.round_seconds / 60, self.match_cfg.round_seconds % 60, self.match_cfg.survivor_count)
                     };
                     self.hd_font.draw_in_rect(out, &info, (120, 226, 240, 22), t::T_BODY, TextAlign::Center, t::TEXT_DIM);
                 }
@@ -5595,8 +5543,9 @@ impl Game {
                         let on_off = |b: bool| if b { self.tr(Key::On) } else { self.tr(Key::Off) };
                         draw_toggle_row(out, &self.hd_font, PSET_AUDIO_ROW, self.tr(Key::Audio), self.sound.enabled, on_off(self.sound.enabled));
                         draw_drag_slider_row(out, &self.hd_font, PSET_MUSIC_ROW, self.tr(Key::MusicVol), &format!("{}%", self.music_vol), self.music_vol as f32 / 100.0);
-                        draw_btn(out, &self.hd_font, PSET_CTRL_BTN, self.tr(Key::CustomizeControls), pack(72, 16, 26, 246), pack(245, 78, 92, 255), 0xFFFFFFFF);
-                        draw_btn(out, &self.hd_font, PSET_BACK_BTN, self.tr(Key::Back), pack(44, 12, 18, 246), pack(215, 56, 72, 255), 0xFFFFFFFF);
+                        let ctrl_lbl = if self.is_tr() { "Kontroller" } else { self.tr(Key::CustomizeControls) };
+                        crate::ui::theme::button(out, &self.hd_font, PSET_CTRL_BTN, ctrl_lbl, crate::ui::theme::Btn::Secondary);
+                        crate::ui::theme::button(out, &self.hd_font, PSET_BACK_BTN, self.tr(Key::Back), crate::ui::theme::Btn::Primary);
                     }
                 }
             }
@@ -5884,11 +5833,30 @@ impl Game {
                 self.draw_char_icon(out, pk, 0, (er.0 + 1, er.1 + 1, er.2 - 2, er.3 - 2));
             }
             if self.emoji_menu_open {
-                out.ui_fill_rect(376, 31, 100, 30, pack(18, 7, 11, 244));
-                out.ui_rect_outline(376, 31, 100, 30, pack(220, 52, 68, 245));
+                use crate::ui::theme as t;
+                let p = EMOTE_PANEL;
+                out.ui_fill_rect_raw(p.0, p.1, p.2, p.3, t::rgba(14, 10, 14, 240));
+                out.ui_rect_outline_raw(p.0, p.1, p.2, p.3, t::LINE_STRONG);
+                let pk = self.level.as_ref().map(|l| l.actors[0].kind);
                 for i in 0..3usize {
-                    let r: Rect = (380 + i as i32 * 32, 34, 28, 24);
-                    draw_btn(out, &self.hd_font, r, &format!("{}", i + 1), pack(52, 14, 22, 240), pack(225, 60, 76, 255), 0xFFFFFFFF);
+                    let r: Rect = emote_btn_rect(i);
+                    out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::SURFACE);
+                    out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::LINE);
+                    let mut drawn = false;
+                    if let Some(k) = pk {
+                        let anim = ["emotion1", "emotion2", "emotion3"][i];
+                        let name = k.sprite(anim, &|n| self.bank.has(n));
+                        if self.bank.has(&name) {
+                            let nf = self.bank.frame_count(&name).max(1);
+                            self.bank.draw_fit_box(out, &name, nf / 2, r.0 + 2, r.1 + 2, r.2 - 4, r.3 - 4, 2.0, 0xFFFFFFFF);
+                            drawn = true;
+                        }
+                    }
+                    if !drawn {
+                        self.hd_font.draw_in_rect(out, &format!("{}", i + 1), r, t::T_HEAD, TextAlign::Center, t::TEXT);
+                    }
+                    // Keyboard hint (1/2/3) in the corner.
+                    self.hd_font.draw_in_rect(out, &format!("{}", i + 1), (r.0 + 3, r.1 + r.3 - 12, 10, 10), t::T_MIN, TextAlign::Left, t::TEXT_MUTED);
                 }
             }
             // Exeller Clone 1 & Clone 2 / Rewrite X+X Monochrome quick-tap buttons on mobile
@@ -6024,7 +5992,7 @@ mod tests {
         for scene in [
             Scene::Logo, Scene::Menu, Scene::ModeSelect, Scene::OfflineSetup,
             Scene::Options, Scene::NameEditor, Scene::LanguageSelect, Scene::ControlsEditor,
-            Scene::Extra, Scene::About, Scene::Maps, Scene::Chars, Scene::Results,
+            Scene::About, Scene::Maps, Scene::Chars, Scene::Results,
         ] {
             g.scene = scene;
             g.render(&mut f);
@@ -6101,12 +6069,7 @@ mod tests {
         g.render(&mut f);
         let _ = std::fs::write(format!("{out_dir}/rw_01_lobby.png"), f.to_png());
 
-        // Snapshot 2: Extra gallery showing Rewrite + Turkish abilities
-        g.scene = Scene::Extra;
         g.extra_idx = LOBBY_CHARS.iter().position(|&k| k == Kind::Rewrite).unwrap();
-        g.frame_no = 24;
-        g.render(&mut f);
-        let _ = std::fs::write(format!("{out_dir}/rw_02_extra.png"), f.to_png());
 
         // Snapshot 3: Character Select showing Rewrite + animated icon
         g.scene = Scene::Chars;

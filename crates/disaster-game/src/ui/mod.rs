@@ -66,14 +66,8 @@ pub fn draw_toggle_row(out: &mut Frame, font: &HdFont, r: Rect, label: &str, on:
     let th = (r.3 - 6).clamp(12, 18);
     let tx = r.0 + r.2 - tw - 8;
     let ty = r.1 + (r.3 - th) / 2;
-    let track_col = if on { pack(38, 152, 78, 255) } else { pack(52, 22, 30, 255) };
-    let border_col = if on { pack(105, 245, 145, 255) } else { pack(145, 52, 66, 240) };
-    out.ui_fill_rect(tx, ty, tw, th, track_col);
-    out.ui_rect_outline(tx, ty, tw, th, border_col);
-    let kx = if on { tx + tw - 9 } else { tx + 9 };
-    let ky = ty + th / 2;
-    out.ui_fill_circle(kx, ky, (th / 2 - 2).max(4), pack(252, 242, 244, 255));
-
+    // Same pill switch as the Settings screen, so on/off reads the same everywhere.
+    crate::ui_pack::UiPack::switch(out, tx + tw - 32, ty + (th - 14) / 2, 32, 14, on);
     let state_w = 42;
     font.draw_in_rect(
         out,
@@ -81,7 +75,7 @@ pub fn draw_toggle_row(out: &mut Frame, font: &HdFont, r: Rect, label: &str, on:
         (tx - state_w - 4, r.1, state_w, r.3),
         7.4,
         TextAlign::Right,
-        if on { pack(125, 252, 160, 255) } else { pack(195, 140, 148, 255) },
+        if on { crate::ui::theme::TEXT } else { crate::ui::theme::TEXT_MUTED },
     );
     let label_w = (tx - state_w - 8 - (r.0 + 6)).max(36);
     font.draw_in_rect(out, label, (r.0 + 6, r.1, label_w, r.3), 7.8, TextAlign::Left, 0xFFFCEEEF);

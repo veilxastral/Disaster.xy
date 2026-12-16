@@ -234,13 +234,6 @@ fn main() {
         c.shot(&mut g, &mut f, &format!("{}/11_languages_search_keyboard", d));
         g.lang_kb_open = false;
         g.lang_idx = lang;
-        // extra
-        g.scene = Scene::Extra;
-        for i in 0..LOBBY_CHARS.len() {
-            g.extra_idx = i;
-            c.shot(&mut g, &mut f, &format!("{}/12_extra_{:02}", d, i));
-        }
-        g.extra_idx = 0;
         // about: 4 tabs, how-to sub-tabs, character info for every char
         g.scene = Scene::About;
         for tab in 0..4u8 {

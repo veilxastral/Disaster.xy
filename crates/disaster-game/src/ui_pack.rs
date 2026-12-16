@@ -356,6 +356,7 @@ impl UiPack {
         use crate::ui::theme as t;
         let (w, h) = (56, 16);
         Self::switch(out, x + w - 28, y + 1, 28, h - 2, on);
-        font.draw_in_rect(out, text, (x, y, w - 30, h), t::T_SMALL, TextAlign::Right, if on { t::TEXT } else { t::TEXT_MUTED });
+        // State label sits left of the switch; give it room for "Kapalı" / "Off".
+        font.draw_in_rect(out, text, (x - 24, y, w + 24 - 32, h), t::T_SMALL, TextAlign::Right, if on { t::TEXT } else { t::TEXT_MUTED });
     }
 }

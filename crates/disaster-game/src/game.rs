@@ -438,9 +438,11 @@ fn kind_title(k: Kind) -> &'static str {
 
 /// Length of the fade-from-black on a screen change, in 60 Hz ticks.
 const SCENE_FADE_TICKS: u8 = 12;
-const MAP_CARDS: [Rect; 3] = [(16, 44, 140, 118), (170, 44, 140, 118), (324, 44, 140, 118)];
-const MAP_PREV_BTN: Rect = (16, 224, 86, 28);
-const MAP_NEXT_BTN: Rect = (378, 224, 86, 28);
+const MAP_CARDS: [Rect; 3] = [(16, 42, 144, 150), (168, 42, 144, 150), (320, 42, 144, 150)];
+/// Map grid confirm: the one main action, bottom right under the thumb.
+const MAP_SELECT_BTN: Rect = (300, 224, 164, 30);
+const MAP_PREV_BTN: Rect = (16, 224, 92, 30);
+const MAP_NEXT_BTN: Rect = (114, 224, 92, 30);
 
 // Main Lobby buttons (aligned over real GIF PLAY / SHOP orbs; profile card is display-only)
 pub const MENU_PLAY_BTN: Rect = (126, 58, 94, 114);
@@ -3013,29 +3015,24 @@ impl Game {
                         self.select_sfx();
                         self.map_page = (self.map_page + 1) % pages;
                     } else {
-                        let mut confirmed = false;
+                        if hit(MAP_SELECT_BTN, t) {
+                            self.click();
+                            self.flash_rect(MAP_SELECT_BTN);
+                            self.goto(self.setup_scene());
+                            return;
+                        }
                         for slot in 0..3 {
                             let idx = self.map_page * 3 + slot;
-                            if idx == self.selected_map_idx && idx < self.rooms.len() {
-                                let card = MAP_CARDS[slot];
-                                let sel_btn: Rect = (card.0 + 16, card.1 + card.3 + 12, card.2 - 32, 26);
-                                if hit(sel_btn, t) {
+                            if idx < self.rooms.len() && hit(MAP_CARDS[slot], t) {
+                                if idx == self.selected_map_idx {
+                                    // A second tap on the chosen map confirms it.
                                     self.click();
-                                    self.flash_rect(sel_btn);
                                     self.goto(self.setup_scene());
-                                    confirmed = true;
-                                    break;
+                                    return;
                                 }
-                            }
-                        }
-                        if !confirmed {
-                            for slot in 0..3 {
-                                let idx = self.map_page * 3 + slot;
-                                if idx < self.rooms.len() && hit(MAP_CARDS[slot], t) {
-                                    self.select_sfx();
-                                    self.selected_map_idx = idx;
-                                    break;
-                                }
+                                self.select_sfx();
+                                self.selected_map_idx = idx;
+                                break;
                             }
                         }
                     }
@@ -5365,7 +5362,6 @@ impl Game {
                 let pages = (self.rooms.len() + 2) / 3;
                 let pg_txt = format!("{}/{}", self.map_page + 1, pages.max(1));
                 self.draw_fs_header(out, self.tr(Key::SelectMap), Some((&pg_txt, pack(160, 244, 255, 255))));
-                let pulse = 0i32;
                 for slot in 0..3 {
                     let idx = self.map_page * 3 + slot;
                     if idx >= self.rooms.len() {
@@ -5379,21 +5375,22 @@ impl Game {
                     if idx == self.selected_map_idx {
                         out.ui_rect_outline(card.0 - 2, card.1 - 2, card.2 + 4, card.3 + 4, pack(95, 228, 255, 255));
                         out.ui_rect_outline(card.0 - 3, card.1 - 3, card.2 + 6, card.3 + 6, pack(245, 58, 72, 240));
-                        let sel_btn: Rect = (card.0 + 16, card.1 + card.3 + 12 - pulse, card.2 - 32, 26);
-                        crate::ui::theme::button(out, &self.hd_font, sel_btn, select_word(self.lang_idx), crate::ui::theme::Btn::Primary);
                     }
                 }
                 {
                     use crate::ui::theme as t;
                     t::button(out, &self.hd_font, MAP_PREV_BTN, self.tr(Key::Prev), t::Btn::Secondary);
                     t::button(out, &self.hd_font, MAP_NEXT_BTN, self.tr(Key::Next), t::Btn::Secondary);
+                    let chosen = self.rooms.get(self.selected_map_idx).map(|r| crate::level::map_display_name(r)).unwrap_or_default();
+                    let sel_lbl = format!("{} · {}", chosen, select_word(self.lang_idx));
+                    t::button(out, &self.hd_font, MAP_SELECT_BTN, &sel_lbl, t::Btn::Primary);
                     let is_tr = self.is_tr();
                     let info = if is_tr {
                         format!("Tur {}:{:02}  ·  {} kurtulan + 1 EXE", self.match_cfg.round_seconds / 60, self.match_cfg.round_seconds % 60, self.match_cfg.survivor_count)
                     } else {
                         format!("Round {}:{:02}  ·  {} survivors + 1 EXE", self.match_cfg.round_seconds / 60, self.match_cfg.round_seconds % 60, self.match_cfg.survivor_count)
                     };
-                    self.hd_font.draw_in_rect(out, &info, (120, 226, 240, 22), t::T_BODY, TextAlign::Center, t::TEXT_DIM);
+                    self.hd_font.draw_in_rect(out, &info, (16, 198, 448, 18), t::T_SMALL, TextAlign::Center, t::TEXT_DIM);
                 }
             }
             Scene::Chars => {
@@ -5974,8 +5971,8 @@ mod tests {
         // Tapping map card 1 highlights it without leaving the list
         g.tick(&tap((MAP_CARDS[1].0 + 20) as f32, (MAP_CARDS[1].1 + 20) as f32));
         assert_eq!(g.scene, Scene::Maps);
-        // Select under card 1 confirms it and goes back to the match settings
-        g.tick(&tap((MAP_CARDS[1].0 + 40) as f32, (MAP_CARDS[1].1 + MAP_CARDS[1].3 + 20) as f32));
+        // The Select button (bottom right) confirms it and goes back to the match settings
+        g.tick(&tap((MAP_SELECT_BTN.0 + 40) as f32, (MAP_SELECT_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::OfflineSetup);
         assert_eq!(g.selected_map_idx, g.map_page * 3 + 1);
         g.tick(&tap((OFFLINE_START_BTN.0 + 20) as f32, (OFFLINE_START_BTN.1 + 10) as f32));

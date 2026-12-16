@@ -5270,6 +5270,82 @@ mod tests {
         assert_eq!(lvl.time_left, 240 * 60);
     }
 
+    /// A full bot match on every map: nobody may leave the world or end up
+    /// with a broken position, and the bots have to actually get around.
+    /// Writes a per-map summary to $MAP_REPORT when set (CI publishes it).
+    #[test]
+    fn full_bot_match_on_every_map() {
+        let io = Rc::new(FsIo(root()));
+        let rooms = playable_rooms(&*io);
+        let mut report = String::from("map | outcome | seconds | survivors alive/total | exe moved px | survivors that barely moved | lowest y / map height\n");
+        let mut problems = Vec::new();
+        for (ri, room) in rooms.iter().enumerate() {
+            let cfg = MatchConfig {
+                difficulty: Difficulty::Medium,
+                survivor_count: 4,
+                exe_kind: Some(Kind::Exe),
+                round_seconds: 60,
+                ..Default::default()
+            };
+            let mut lvl = Level::new_configured(&*io, room, Kind::Tails, cfg, 1000 + ri as u64).unwrap();
+            lvl.autopilot = true;
+            let starts: Vec<(f32, f32)> = lvl.actors.iter().map(|a| (a.p.x, a.p.y)).collect();
+            let mut far = vec![0.0f32; lvl.actors.len()];
+            let mut max_y = 0.0f32;
+            let mut ticks = 0u32;
+            while ticks < 60 * 75 && lvl.outcome == Outcome::Playing {
+                lvl.update(&InputState::default(), Pressed::default());
+                ticks += 1;
+                for (i, a) in lvl.actors.iter().enumerate() {
+                    if i >= far.len() {
+                        continue;
+                    }
+                    assert!(a.p.x.is_finite() && a.p.y.is_finite(), "{}: actor {} {:?} has a broken position", room, i, a.kind);
+                    if a.alive() {
+                        let d = (a.p.x - starts[i].0).hypot(a.p.y - starts[i].1);
+                        far[i] = far[i].max(d);
+                        max_y = max_y.max(a.p.y);
+                        if a.p.x < -32.0 || a.p.x > lvl.width + 32.0 || a.p.y > lvl.height + 96.0 {
+                            problems.push(format!("{}: {:?} left the world at ({:.0}, {:.0}) tick {}", room, a.kind, a.p.x, a.p.y, ticks));
+                        }
+                    }
+                }
+            }
+            let surv_total = lvl.actors.iter().filter(|a| !a.kind.is_exe()).count();
+            let surv_alive = lvl.actors.iter().filter(|a| !a.kind.is_exe() && a.alive()).count();
+            let exe_far = lvl.actors.iter().enumerate().filter(|(_, a)| a.kind.is_exe()).map(|(i, _)| far.get(i).copied().unwrap_or(0.0)).fold(0.0f32, f32::max);
+            let stuck: Vec<String> = lvl
+                .actors
+                .iter()
+                .enumerate()
+                .filter(|(i, a)| !a.kind.is_exe() && *i < far.len() && far[*i] < 96.0)
+                .map(|(_, a)| format!("{:?}", a.kind))
+                .collect();
+            report.push_str(&format!(
+                "{} | {:?} | {} | {}/{} | {:.0} | {} | {:.0}/{:.0}\n",
+                room, lvl.outcome, ticks / 60, surv_alive, surv_total, exe_far,
+                if stuck.is_empty() { "-".to_string() } else { stuck.join(" ") }, max_y, lvl.height
+            ));
+            if exe_far < 160.0 {
+                problems.push(format!("{}: the EXE bot barely moved ({:.0} px)", room, exe_far));
+            }
+            if stuck.len() == surv_total {
+                problems.push(format!("{}: no survivor bot got anywhere", room));
+            }
+        }
+        if !problems.is_empty() {
+            report.push_str("\nPROBLEMS\n");
+            for p in &problems {
+                report.push_str(p);
+                report.push('\n');
+            }
+        }
+        if let Ok(path) = std::env::var("MAP_REPORT") {
+            let _ = std::fs::write(path, &report);
+        }
+        assert!(problems.is_empty(), "{}", report);
+    }
+
     #[test]
     fn every_character_plays_and_uses_all_abilities_on_every_map() {
         let io = Rc::new(FsIo(root()));

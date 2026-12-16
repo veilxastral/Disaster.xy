@@ -45,11 +45,12 @@ jobs:
         run: |
           python3 -m pip install --quiet pillow
           python3 tools/review/build_sheets.py assets out 2>&1 | tee out/sheets.log
+          python3 tools/review/anim_check.py assets out/anim_report.log > /dev/null
 
       - name: Run tests
         if: always()
         continue-on-error: true
-        run: cargo test --workspace --release 2>&1 | tee out/test.log
+        run: MAP_REPORT=$GITHUB_WORKSPACE/out/map_report.log cargo test --workspace --release 2>&1 | tee out/test.log
 
       - name: Publish review images to the ui-review branch
         if: always()

@@ -5843,10 +5843,10 @@ impl Game {
         if l.show_hud && l.sudden_death_enabled && l.time_left > 0 && l.time_left <= 120 * 60 && l.sudden_death_banner_timer == 0 && l.escape_banner_timer == 0 {
             let pulse = 0.65 + 0.35 * ((l.tick as f32) * 0.08).sin().abs();
             let label = if is_tr { "ANİ ÖLÜM" } else { "SUDDEN DEATH" };
-            let pw = 84;
-            out.ui_fill_rect_raw((w - pw) / 2, 26, pw, 14, th::PRIMARY_DEEP);
-            out.ui_rect_outline_raw((w - pw) / 2, 26, pw, 14, with_a(th::PRIMARY_HI, pulse));
-            self.hd_font.draw_in_rect(out, label, ((w - pw) / 2, 27, pw, 12), th::T_MIN, TextAlign::Center, th::TEXT);
+            let pw = 96;
+            out.ui_fill_rect_raw((w - pw) / 2, 26, pw, 17, th::PRIMARY_DEEP);
+            out.ui_rect_outline_raw((w - pw) / 2, 26, pw, 17, with_a(th::PRIMARY_HI, pulse));
+            self.hd_font.draw_in_rect(out, label, ((w - pw) / 2, 27, pw, 15), th::T_SMALL, TextAlign::Center, th::TEXT);
         }
     }
 

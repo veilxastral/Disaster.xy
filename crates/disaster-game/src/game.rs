@@ -1432,7 +1432,7 @@ impl Game {
             let ky = y0 + ri as i32 * 30;
             for (ci, ch) in row.chars().enumerate() {
                 let r: Rect = (x0 + ci as i32 * (kw + 3), ky, kw, 26);
-                let lbl = if ch == '<' { "Del".to_string() } else { ch.to_string() };
+                let lbl = if ch == '<' { if self.is_tr() { "Sil" } else { "Del" }.to_string() } else { ch.to_string() };
                 let fill = if ch == '<' { pack(115, 22, 32, 244) } else { pack(38, 13, 20, 242) };
                 draw_btn(out, &self.hd_font, r, &lbl, fill, pack(195, 52, 68, 255), 0xFFFFEEF0);
             }
@@ -4620,7 +4620,7 @@ impl Game {
                 let auto_lbl = if is_tr { format!("OTOMATİK ({})", sys_lang.name) } else { format!("AUTO ({})", sys_lang.name) };
                 self.hd_font.draw_in_rect(out, &auto_lbl, (LANG_AUTO_BTN.0 + 30, LANG_AUTO_BTN.1 + 2, LANG_AUTO_BTN.2 - 64, LANG_AUTO_BTN.3 - 4), 8.2, TextAlign::Left, 0xFFFFFFFF);
                 if self.lang_auto {
-                    self.hd_font.draw_in_rect(out, "OK", (LANG_AUTO_BTN.0 + LANG_AUTO_BTN.2 - 28, LANG_AUTO_BTN.1 + 2, 22, LANG_AUTO_BTN.3 - 4), 7.8, TextAlign::Center, pack(145, 255, 175, 255));
+                    self.hd_font.draw_in_rect(out, if is_tr { "AÇIK" } else { "ON" }, (LANG_AUTO_BTN.0 + LANG_AUTO_BTN.2 - 28, LANG_AUTO_BTN.1 + 2, 22, LANG_AUTO_BTN.3 - 4), 7.8, TextAlign::Center, pack(145, 255, 175, 255));
                 }
 
                 let list = self.filtered_langs();
@@ -5340,6 +5340,8 @@ impl Game {
                         self.hd_font.draw_in_rect(out, if is_tr { "Takılı" } else { "Equipped" }, (card.0 + 39, card.1 + 22, 62, 15), 7.6, TextAlign::Left, pack(115, 255, 165, 255));
                     } else if owned {
                         self.hd_font.draw_in_rect(out, if is_tr { "Tak" } else { "Equip" }, (card.0 + 39, card.1 + 22, 62, 15), 7.6, TextAlign::Left, pack(160, 244, 255, 255));
+                    } else if it.price == 0 {
+                        self.hd_font.draw_in_rect(out, if is_tr { "Ücretsiz" } else { "Free" }, (card.0 + 39, card.1 + 22, 62, 15), 7.6, TextAlign::Left, pack(120, 250, 175, 255));
                     } else {
                         self.draw_red_ring(out, card.0 + 45, card.1 + 29, 11);
                         let pcol = if can_buy { pack(120, 250, 175, 255) } else { pack(165, 118, 126, 255) };

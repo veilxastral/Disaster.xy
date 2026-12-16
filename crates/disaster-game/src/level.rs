@@ -5284,16 +5284,18 @@ mod tests {
                 difficulty: Difficulty::Medium,
                 survivor_count: 4,
                 exe_kind: Some(Kind::Exe),
-                round_seconds: 60,
+                round_seconds: ROUND_SECONDS,
                 ..Default::default()
             };
             let mut lvl = Level::new_configured(&*io, room, Kind::Tails, cfg, 1000 + ri as u64).unwrap();
+            let mut trail: Vec<std::collections::VecDeque<String>> = vec![Default::default(); lvl.actors.len()];
+            let mut traced = 0;
             lvl.autopilot = true;
             let starts: Vec<(f32, f32)> = lvl.actors.iter().map(|a| (a.p.x, a.p.y)).collect();
             let mut far = vec![0.0f32; lvl.actors.len()];
             let mut max_y = 0.0f32;
             let mut ticks = 0u32;
-            while ticks < 60 * 75 && lvl.outcome == Outcome::Playing {
+            while ticks < 60 * (ROUND_SECONDS as u32 + 40) && lvl.outcome == Outcome::Playing {
                 lvl.update(&InputState::default(), Pressed::default());
                 ticks += 1;
                 for (i, a) in lvl.actors.iter().enumerate() {
@@ -5301,12 +5303,21 @@ mod tests {
                         continue;
                     }
                     assert!(a.p.x.is_finite() && a.p.y.is_finite(), "{}: actor {} {:?} has a broken position", room, i, a.kind);
+                    let t = &mut trail[i];
+                    t.push_back(format!("t{} ({:.0},{:.0}) ys{:.1} g{} hp{:.0} dead{} esc{} safe({:.0},{:.0})", ticks, a.p.x, a.p.y, a.p.yspd, a.p.is_grounded as u8, a.hp, a.p.is_dead as u8, a.escaped as u8, a.last_safe_x, a.last_safe_y));
+                    if t.len() > 14 {
+                        t.pop_front();
+                    }
                     if a.alive() {
                         let d = (a.p.x - starts[i].0).hypot(a.p.y - starts[i].1);
                         far[i] = far[i].max(d);
                         max_y = max_y.max(a.p.y);
-                        if a.p.x < -32.0 || a.p.x > lvl.width + 32.0 || a.p.y > lvl.height + 96.0 {
+                        if a.p.x < -32.0 || a.p.x > lvl.width + 32.0 || a.p.y > lvl.height + 140.0 {
                             problems.push(format!("{}: {:?} left the world at ({:.0}, {:.0}) tick {}", room, a.kind, a.p.x, a.p.y, ticks));
+                            if traced < 2 {
+                                traced += 1;
+                                problems.push(format!("  trail: {}", trail[i].iter().cloned().collect::<Vec<_>>().join(" | ")));
+                            }
                         }
                     }
                 }

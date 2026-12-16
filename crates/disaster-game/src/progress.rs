@@ -180,7 +180,7 @@ pub const SHOP_ITEMS: &[ShopItem] = &[
     ShopItem { id: "aura_shadow", cat: ShopCategory::Aura, name_en: "Shadow Mist", name_tr: "Gölge Dumanı", price: 150, value: 5 },
     // --- ALL 30 Companion Pets ---
     ShopItem { id: "pet_none", cat: ShopCategory::Pet, name_en: "No Pet", name_tr: "Pet Yok", price: 0, value: 0 },
-    ShopItem { id: "pet_flicky", cat: ShopCategory::Pet, name_en: "Flicky (Free)", name_tr: "Flicky (Ücretsiz)", price: 0, value: 2 },
+    ShopItem { id: "pet_flicky", cat: ShopCategory::Pet, name_en: "Flicky", name_tr: "Flicky", price: 0, value: 2 },
     ShopItem { id: "pet_chao", cat: ShopCategory::Pet, name_en: "Chao", name_tr: "Chao", price: 60, value: 3 },
     ShopItem { id: "pet_metal", cat: ShopCategory::Pet, name_en: "Metal Sonic", name_tr: "Metal Sonic", price: 100, value: 4 },
     ShopItem { id: "pet_daldol", cat: ShopCategory::Pet, name_en: "Tails Doll", name_tr: "Tails Doll", price: 120, value: 5 },

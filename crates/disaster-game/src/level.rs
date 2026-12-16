@@ -4244,68 +4244,11 @@ impl Level {
         if self.show_hud {
             self.draw_hud(bank, font, out);
         }
-        // Official animated `spr_sudden_death` banner for 3s when Sudden Death triggers at 2:00!
-        if self.sudden_death_banner_timer > 0 && bank.has("spr_sudden_death") {
-            let sd_a = if self.sudden_death_banner_timer < 40 {
-                (self.sudden_death_banner_timer as u32 * 230) / 40
-            } else {
-                230
-            };
-            let sf = bank.anim_frame("spr_sudden_death", self.tick as f32, 0.35);
-            bank.draw(out, "spr_sudden_death", sf, 240.0, 96.0, 1.0, 1.0, sd_a, 0xFFFFFFFF);
-        }
-        // Sudden Death persistent HUD badge when timer <= 2:00 (Revival Locked!)
-        if self.show_hud && self.sudden_death_enabled && self.time_left > 0 && self.time_left <= 120 * 60 && self.escape_banner_timer == 0 {
-            let pulse = if (self.tick / 18) % 2 == 0 {
-                crate::gfx::pack(255, 70, 85, 255)
-            } else {
-                crate::gfx::pack(255, 195, 110, 255)
-            };
-            out.fill_rect(180, 22, 120, 13, 0xCC180810);
-            out.rect_outline(180, 22, 120, 13, pulse);
-            font.draw_centered_scaled(out, "SUDDEN DEATH", 240, 24, 0.64, pulse);
-        }
         // Haunting Dream atmospheric fear message
         if let Some((msg, _)) = self.fear_msg {
             out.fill_rect(60, 238, 360, 18, 0xBA0C0814);
             out.rect_outline(60, 238, 360, 18, crate::gfx::pack(190, 50, 80, 220));
             font.draw_centered_scaled(out, msg, 240, 242, 0.68, crate::gfx::pack(235, 185, 200, 255));
-        }
-        // Animated "ESCAPE RING OPEN!" banner for 3 seconds when the Escape Ring activates!
-        if self.escape_banner_timer > 0 {
-            let bw = 204;
-            let bx = (SCREEN_W as i32 - bw) / 2;
-            let by = 28;
-            let flash = if (self.tick / 6) % 2 == 0 { 0xFF40E8FF } else { 0xFFFFFFFF };
-            out.fill_rect(bx, by, bw, 20, 0xCC0E101E);
-            out.fill_rect(bx, by, bw, 2, flash);
-            out.fill_rect(bx, by + 18, bw, 2, flash);
-            font.draw_centered_scaled(out, "ESCAPE RING OPEN!", SCREEN_W as i32 / 2, by + 4, 0.85, flash);
-        }
-        // Remake animated Zone Title Card intro overlay (first 2.0 seconds of a match)
-        if self.tick < 120 && self.outcome == Outcome::Playing {
-            // Both title-card sprites hold one frame per map, in map order:
-            // spr_titlecard1 = zone name + act, spr_titlecard2 = "from ..." banner.
-            // Pick the frame for this room instead of cycling through every map.
-            let card = title_card_index(self.room_name.as_str());
-            if let Some(ci) = card {
-                let tc_a = if self.tick < 95 { 245 } else { ((120 - self.tick) * 245 / 25).min(245) };
-                // ease-out slide: banner drops in from above, name slides in from the right
-                let p = (self.tick.min(20) as f32) / 20.0;
-                let ease = 1.0 - (1.0 - p) * (1.0 - p);
-                if bank.has("spr_titlecard2") {
-                    let n = bank.frame_count("spr_titlecard2");
-                    if ci < n {
-                        bank.draw(out, "spr_titlecard2", ci, 0.0, (-180.0 * (1.0 - ease)).floor(), 1.0, 1.0, tc_a, 0xFFFFFFFF);
-                    }
-                }
-                if bank.has("spr_titlecard1") {
-                    let n = bank.frame_count("spr_titlecard1");
-                    if ci < n {
-                        bank.draw(out, "spr_titlecard1", ci, (240.0 * (1.0 - ease)).floor(), 0.0, 1.0, 1.0, tc_a, 0xFFFFFFFF);
-                    }
-                }
-            }
         }
         // Remake round-end dramatic overlay (`spr_youkilledeveryone` / `spr_timeover`)
         if self.outcome != Outcome::Playing {
@@ -5648,13 +5591,6 @@ mod tests {
     }
 }
 
-
-/// Frame of `spr_titlecard1` / `spr_titlecard2` (and `spr_mapvote`) that
-/// belongs to a room: the sprites store one frame per map in
-/// `OFFICIAL_LEVELS` order.
-pub fn title_card_index(room: &str) -> Option<usize> {
-    OFFICIAL_LEVELS.iter().position(|r| *r == room)
-}
 
 /// Player-facing map name, matching the name printed on the map's title card
 /// and map-vote art (e.g. `room_greenhill` is shown in game as "HILL").

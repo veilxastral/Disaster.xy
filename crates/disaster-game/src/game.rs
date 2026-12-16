@@ -5517,6 +5517,7 @@ impl Game {
             Scene::Play => {
                 if let Some(l) = &self.level {
                     l.render(&self.bank, &self.font, out);
+                    self.draw_match_banners(out, l);
                     self.draw_touch_ui(out);
                     // In-game Pause Menu (1) & Quick Settings (2) overlay at 480x270 (ui_scale = 1)
                     if self.pause_menu == 1 {
@@ -5785,6 +5786,68 @@ impl Game {
         Self::draw_ui_icon(out, &self.icon_eye, mid_x + 10, bar.1 + 9, 9);
         f.draw_in_rect(out, &t::upper(if is_tr { "İzliyorsun" } else { "Watching" }, is_tr), (mid_x + 18, bar.1 + 2, mid_w - 18, 13), t::T_MIN, TextAlign::Left, t::TEXT_MUTED);
         f.draw_in_rect(out, &line, (mid_x, bar.1 + 13, mid_w, 16), t::T_BODY, TextAlign::Center, t::TEXT);
+    }
+
+    /// Match intro card, Sudden Death and Escape Ring banners, drawn in code
+    /// with the app's own font and colours (no title-card images).
+    fn draw_match_banners(&self, out: &mut Frame, l: &crate::level::Level) {
+        use crate::ui::theme as th;
+        let is_tr = self.is_tr();
+        let w = SCREEN_W as i32;
+        let ease = |t: f32| {
+            let t = t.clamp(0.0, 1.0);
+            1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
+        };
+        let with_a = |c: u32, a: f32| (c & 0x00FF_FFFF) | ((((c >> 24) as f32) * a.clamp(0.0, 1.0)) as u32) << 24;
+        // One full-width band: dark fill, a coloured line that grows from the
+        // centre, a big title and a quiet line under it.
+        let band = |out: &mut Frame, y: i32, h: i32, grow: f32, fade: f32, accent: u32, title: &str, sub: &str, slide: f32| {
+            out.ui_fill_rect_raw(0, y, w, h, with_a(th::rgba(8, 6, 10, 210), fade));
+            let lw = (w as f32 * grow) as i32;
+            out.ui_fill_rect_raw((w - lw) / 2, y, lw, 2, with_a(accent, fade));
+            out.ui_fill_rect_raw((w - lw) / 2, y + h - 2, lw, 2, with_a(accent, fade * 0.6));
+            let dx = (slide * 36.0) as i32;
+            self.hd_font.draw_in_rect(out, title, (dx, y + 6, w, h - 22), 17.0, TextAlign::Center, with_a(th::TEXT, fade));
+            if !sub.is_empty() {
+                self.hd_font.draw_in_rect(out, sub, (-dx, y + h - 18, w, 13), th::T_SMALL, TextAlign::Center, with_a(th::TEXT_DIM, fade));
+            }
+        };
+
+        if l.outcome == crate::level::Outcome::Playing && l.tick < 130 {
+            let t = l.tick as f32;
+            let fade = if t < 100.0 { ease(t / 14.0) } else { 1.0 - (t - 100.0) / 30.0 };
+            let name = crate::level::map_display_name(&l.room_name);
+            let survivors = l.actors.iter().filter(|a| !a.kind.is_exe()).count();
+            let sub = match (is_tr, l.player_is_exe) {
+                (true, false) => format!("{} kurtulan · 1 EXE · Hayatta kal ve kaç", survivors),
+                (true, true) => format!("{} kurtulan · 1 EXE · Hepsini yakala", survivors),
+                (false, false) => format!("{} survivors · 1 EXE · Stay alive and escape", survivors),
+                (false, true) => format!("{} survivors · 1 EXE · Catch them all", survivors),
+            };
+            band(out, 96, 64, ease(t / 22.0), fade, th::PRIMARY, &name, &sub, 1.0 - ease(t / 18.0));
+        }
+
+        if l.sudden_death_banner_timer > 0 {
+            let t = (180 - l.sudden_death_banner_timer as i32) as f32;
+            let fade = if l.sudden_death_banner_timer < 30 { l.sudden_death_banner_timer as f32 / 30.0 } else { ease(t / 12.0) };
+            let (title, sub) = if is_tr { ("ANİ ÖLÜM", "Artık kimse diriltilemez") } else { ("SUDDEN DEATH", "Nobody can be revived now") };
+            band(out, 100, 58, ease(t / 18.0), fade, th::PRIMARY_HI, title, sub, 1.0 - ease(t / 14.0));
+        } else if l.escape_banner_timer > 0 {
+            let t = (180 - l.escape_banner_timer as i32) as f32;
+            let fade = if l.escape_banner_timer < 30 { l.escape_banner_timer as f32 / 30.0 } else { ease(t / 12.0) };
+            let (title, sub) = if is_tr { ("KAÇIŞ HALKASI AÇILDI", "Halkaya ulaşan kurtulur") } else { ("ESCAPE RING OPEN", "Reach the ring to escape") };
+            band(out, 100, 58, ease(t / 18.0), fade, th::ACCENT, title, sub, 1.0 - ease(t / 14.0));
+        }
+
+        // Small pill under the timer while Sudden Death lasts.
+        if l.show_hud && l.sudden_death_enabled && l.time_left > 0 && l.time_left <= 120 * 60 && l.sudden_death_banner_timer == 0 && l.escape_banner_timer == 0 {
+            let pulse = 0.65 + 0.35 * ((l.tick as f32) * 0.08).sin().abs();
+            let label = if is_tr { "ANİ ÖLÜM" } else { "SUDDEN DEATH" };
+            let pw = 84;
+            out.ui_fill_rect_raw((w - pw) / 2, 26, pw, 14, th::PRIMARY_DEEP);
+            out.ui_rect_outline_raw((w - pw) / 2, 26, pw, 14, with_a(th::PRIMARY_HI, pulse));
+            self.hd_font.draw_in_rect(out, label, ((w - pw) / 2, 27, pw, 12), th::T_MIN, TextAlign::Center, th::TEXT);
+        }
     }
 
     fn draw_touch_ui(&self, out: &mut Frame) {

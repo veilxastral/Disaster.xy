@@ -304,6 +304,26 @@ fn main() {
             g.emoji_menu_open = false;
         }
     }
+    // match intro card, Sudden Death and Escape Ring banners
+    g.start_level(&room0, Kind::Tails);
+    for t in 0..30 {
+        let _ = catch_unwind(AssertUnwindSafe(|| g.tick(&Controls { right: t % 2 == 0, ..Default::default() })));
+    }
+    c.shot(&mut g, &mut f, "ingame/intro_card");
+    if let Some(l) = g.level.as_mut() {
+        l.tick = 400;
+        l.time_left = 119 * 60;
+        l.sudden_death_banner_timer = 140;
+    }
+    c.shot(&mut g, &mut f, "ingame/sudden_death_banner");
+    if let Some(l) = g.level.as_mut() {
+        l.sudden_death_banner_timer = 0;
+    }
+    c.shot(&mut g, &mut f, "ingame/sudden_death_badge");
+    if let Some(l) = g.level.as_mut() {
+        l.escape_banner_timer = 140;
+    }
+    c.shot(&mut g, &mut f, "ingame/escape_banner");
     // watching a match: the bottom bar names who is on screen
     g.match_cfg.spectator = true;
     g.start_level(&room0, Kind::Tails);

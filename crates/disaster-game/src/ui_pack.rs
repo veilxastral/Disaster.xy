@@ -16,7 +16,6 @@ pub struct UiPack {
     pub shop_tab_on: Option<Image>,
     pub char_slot_sel: Option<Image>,
     pub eaquel_logo: Option<Image>,
-    pub lobby_icon_frame: Option<Image>,
     pub ico_mode_online: Option<Image>,
     pub ico_mode_offline: Option<Image>,
     // Options tab icons (off / on)
@@ -37,7 +36,6 @@ pub struct UiPack {
     pub ico_sens: Option<Image>,
     pub ico_edit: Option<Image>,
     pub ico_globe: Option<Image>,
-    pub ico_fps_badge: Option<Image>,
     pub ico_save: Option<Image>,
     pub ico_trash: Option<Image>,
     pub ico_crown: Option<Image>,
@@ -61,7 +59,6 @@ impl UiPack {
             shop_tab_on: load_opt(io, "ui/ui_shop_tab_on.png"),
             char_slot_sel: load_opt(io, "ui/ui_char_slot_sel.png"),
             eaquel_logo: load_opt(io, "ui/ui_eaquel_logo.png"),
-            lobby_icon_frame: load_opt(io, "ui/lobby_icon_frame.png"),
             ico_mode_online: load_opt(io, "ui/ico_mode_online.png"),
             ico_mode_offline: load_opt(io, "ui/ico_mode_offline.png"),
             ico_opt_off: [
@@ -99,7 +96,6 @@ impl UiPack {
             ico_sens: load_opt(io, "ui/ico_row_sens.png"),
             ico_edit: load_opt(io, "ui/ico_row_edit.png"),
             ico_globe: load_opt(io, "ui/ico_row_globe.png"),
-            ico_fps_badge: load_opt(io, "ui/ico_row_fps_badge.png"),
             ico_save: load_opt(io, "ui/ico_row_save.png"),
             ico_trash: load_opt(io, "ui/ico_row_trash.png"),
             ico_crown: load_opt(io, "ui/ico_row_crown.png"),

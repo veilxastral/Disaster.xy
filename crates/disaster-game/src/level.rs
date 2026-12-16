@@ -220,6 +220,11 @@ pub struct MatchConfig {
     pub red_rings_enabled: bool,
     pub demonization_enabled: bool,
     pub difficulty_timers: bool,
+    /// Survivors other than the player, in actor order, when each one was
+    /// picked on the character lock screen (`None` = deal from the deck).
+    pub fixed_survivors: [Option<Kind>; 8],
+    /// Nobody plays actor 0: the AI drives it and the camera only watches.
+    pub spectator: bool,
 }
 
 impl Default for MatchConfig {
@@ -238,6 +243,8 @@ impl Default for MatchConfig {
             red_rings_enabled: true,
             demonization_enabled: true,
             difficulty_timers: false,
+            fixed_survivors: [None; 8],
+            spectator: false,
         }
     }
 }
@@ -442,6 +449,10 @@ pub struct Level {
     pub limp_eyes_a: Vec<LimpEyeA>,
     pub limp_eyes_b: Vec<LimpEyeB>,
     pub eye_cam_target: Option<(f32, f32)>,
+    /// The AI drives actor 0 (a spectator watches the match).
+    pub autopilot: bool,
+    /// The actor the camera follows while watching; `None` follows actor 0.
+    pub spectate: Option<usize>,
     pub deathtps: Vec<(f32, f32, f32, f32)>,
     pub blackring_spawners: Vec<(f32, f32)>,
     pub bring_spawn_timer: i32,
@@ -990,7 +1001,7 @@ impl Level {
             // every survivor is taken (8 survivors > 6 kinds).
             let deck = shuffled_survivors(&mut rng, None);
             for i in 0..surv_total {
-                let k = deck[i % deck.len()];
+                let k = cfg.fixed_survivors.get(i).copied().flatten().unwrap_or(deck[i % deck.len()]);
                 let sp = pick(&spawns, &mut rng);
                 actors.push(Actor::new(k, sp.0, sp.1));
                 ais.push(Ai::default());
@@ -1005,7 +1016,7 @@ impl Level {
             // another one is still free.
             let deck = shuffled_survivors(&mut rng, Some(player_kind));
             for i in 0..bot_survs {
-                let k = deck[i % deck.len()];
+                let k = cfg.fixed_survivors.get(i).copied().flatten().unwrap_or(deck[i % deck.len()]);
                 let sp = pick(&spawns, &mut rng);
                 actors.push(Actor::new(k, sp.0, sp.1));
                 ais.push(Ai::default());
@@ -1146,6 +1157,8 @@ impl Level {
             limp_eyes_a,
             limp_eyes_b,
             eye_cam_target: None,
+            autopilot: cfg.spectator,
+            spectate: None,
             deathtps,
             blackring_spawners,
             bring_spawn_timer: 180,
@@ -1281,6 +1294,60 @@ impl Level {
         &self.actors[0]
     }
 
+    /// True while the camera only watches: a spectator, or a survivor who
+    /// died and now follows the rest of the match.
+    pub fn watching(&self) -> bool {
+        self.autopilot || (self.outcome == Outcome::Playing && !self.actors[0].alive() && !self.actors[0].escaped)
+    }
+
+    /// The actor the camera follows.
+    pub fn view_actor(&self) -> usize {
+        match self.spectate {
+            Some(i) if i < self.actors.len() => i,
+            _ => 0,
+        }
+    }
+
+    /// Actors worth watching: everyone still in the map, the player's own
+    /// actor only when it is still alive.
+    pub fn watchable(&self) -> Vec<usize> {
+        (0..self.actors.len()).filter(|&i| self.actors[i].alive()).collect()
+    }
+
+    /// Moves the camera to the next (`dir` > 0) or previous watchable actor.
+    pub fn cycle_spectate(&mut self, dir: i32) {
+        let list = self.watchable();
+        if list.is_empty() {
+            return;
+        }
+        let cur = self.view_actor();
+        let pos = list.iter().position(|&i| i == cur);
+        let n = list.len() as i32;
+        let next = match pos {
+            Some(p) => list[((p as i32 + dir).rem_euclid(n)) as usize],
+            None => list[0],
+        };
+        self.spectate = Some(next);
+    }
+
+    /// Keeps the camera on someone alive while watching.
+    fn keep_spectate_valid(&mut self) {
+        if !self.watching() {
+            self.spectate = None;
+            return;
+        }
+        let cur = self.view_actor();
+        if !self.actors[cur].alive() {
+            // Prefer a survivor still in the map, then anyone left.
+            let next = (0..self.actors.len())
+                .find(|&i| self.actors[i].alive() && !self.actors[i].is_hunter())
+                .or_else(|| (0..self.actors.len()).find(|&i| self.actors[i].alive()));
+            if let Some(n) = next {
+                self.spectate = Some(n);
+            }
+        }
+    }
+
     fn snap_camera(&mut self) {
         let (tx, ty) = self.cam_target();
         self.cam_x = tx;
@@ -1292,7 +1359,7 @@ impl Level {
         let (fx, fy) = if let Some((ex, ey)) = self.eye_cam_target {
             (ex, ey)
         } else {
-            let p = &self.actors[0].p;
+            let p = &self.actors[self.view_actor()].p;
             (p.x, p.y - 16.0)
         };
         let mut tx = fx - SCREEN_W as f32 / 2.0;
@@ -1427,7 +1494,7 @@ impl Level {
                 }
             }
 
-            let (inp, pressed) = if i == 0 {
+            let (inp, pressed) = if i == 0 && !self.autopilot {
                 if outcome_playing {
                     (*held, pr)
                 } else {
@@ -1678,6 +1745,7 @@ impl Level {
             }
             self.update_revival_and_demonization(&mut evs);
             self.check_outcome();
+            self.keep_spectate_valid();
         } else {
             self.end_timer += 1;
         }
@@ -3576,7 +3644,7 @@ impl Level {
         let prev_outcome = self.outcome;
         let escaped_any = self.actors.iter().any(|a| !a.is_hunter() && a.escaped);
         let survivors_in_map = self.actors.iter().filter(|a| !a.is_hunter() && a.alive()).count();
-        if !self.player_is_exe && self.actors[0].escaped {
+        if !self.player_is_exe && !self.autopilot && self.actors[0].escaped {
             self.outcome = Outcome::SurvivorsWin;
         } else if survivors_in_map == 0 {
             self.outcome = if escaped_any { Outcome::SurvivorsWin } else { Outcome::ExeWins };
@@ -3591,7 +3659,9 @@ impl Level {
                 self.outcome = Outcome::SurvivorsWin;
             }
         }
-        if self.outcome == Outcome::Playing && self.actors[0].p.is_dead && !self.player_is_exe {
+        // A dead survivor watches the rest of the match unless every other
+        // survivor is gone too; only with nobody left does it end.
+        if self.outcome == Outcome::Playing && self.actors[0].p.is_dead && !self.player_is_exe && !self.autopilot && survivors_in_map == 0 {
             self.end_timer += 1;
             if self.end_timer > 120 {
                 self.outcome = Outcome::ExeWins;

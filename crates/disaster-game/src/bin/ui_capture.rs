@@ -173,6 +173,33 @@ fn main() {
         let joined = catch_unwind(AssertUnwindSafe(|| g.online.join_filtered_room(0, &name, 0, 0, 0, lang == 1))).unwrap_or(false);
         g.scene = Scene::OnlineLobby;
         c.shot(&mut g, &mut f, &format!("{}/07_online_lobby{}", d, if joined { "" } else { "_empty" }));
+        // a locked room, the room counting down, then character select
+        g.online.create_private = true;
+        g.online.create_password = "1234".into();
+        g.scene = Scene::CreateRoom;
+        c.shot(&mut g, &mut f, &format!("{}/06c_create_room_locked", d));
+        g.online.create_private = false;
+        g.online.create_password.clear();
+        if joined {
+            for s in g.online.slots.iter_mut() {
+                s.ready = true;
+            }
+            g.online.countdown = Some(120);
+            g.scene = Scene::OnlineLobby;
+            c.shot(&mut g, &mut f, &format!("{}/07b_online_lobby_countdown", d));
+            g.online.countdown = None;
+            g.online.lock = disaster_game::online::CharLock::start(&g.online.slots, 7);
+            for _ in 0..400 {
+                g.online.lock.tick(&g.online.slots);
+            }
+            if let Some(lp) = g.online.lock.local_part() {
+                let team = g.online.lock.team(lp);
+                g.online.lock.hover = team.iter().copied().find(|k| g.online.lock.taken_by(*k).is_none());
+            }
+            g.scene = Scene::CharLock;
+            c.shot(&mut g, &mut f, &format!("{}/07c_char_lock", d));
+            g.scene = Scene::OnlineLobby;
+        }
         // options: 4 tabs, control sub-tabs
         g.scene = Scene::Options;
         for tab in 0..4u8 {
@@ -276,6 +303,14 @@ fn main() {
             g.emoji_menu_open = false;
         }
     }
+    // watching a match: the bottom bar names who is on screen
+    g.match_cfg.spectator = true;
+    g.start_level(&room0, Kind::Tails);
+    for _ in 0..120 {
+        let _ = catch_unwind(AssertUnwindSafe(|| g.tick(&Controls::default())));
+    }
+    c.shot(&mut g, &mut f, "ingame/spectate");
+    g.match_cfg.spectator = false;
     g.match_cfg.survivor_count = 8;
     g.start_level(&room0, Kind::Tails);
     g.match_cfg.survivor_count = 4;

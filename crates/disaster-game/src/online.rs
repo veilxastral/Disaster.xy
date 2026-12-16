@@ -1,6 +1,11 @@
-//! Online Server Browser, Room Creation (full-screen 1:1 blueprint), and Multiplayer Lobby
-//! Architecture (ready for live backend networking, playable immediately with AI Bots).
+//! Online rooms: the room list with search and filters, room setup, the room
+//! lobby and the character lock screen.
+//!
+//! There is no live server yet. Rooms live on this device and bots stand in
+//! for other players, so the whole flow (create, ready up, lock characters,
+//! play or watch) can be played end to end and is ready for real networking.
 
+use crate::characters::{Kind, EXES, SURVIVORS};
 use crate::level::MatchConfig;
 
 #[derive(Clone, Copy, Debug)]
@@ -9,26 +14,29 @@ pub struct RegionInfo {
     pub name_en: &'static str,
     pub name_tr: &'static str,
     pub endpoint: &'static str,
-    pub est_ping_ms: u16,
 }
 
-pub const REGIONS: &[RegionInfo] = &[
-    RegionInfo { code: "TR", name_en: "EU-East / TR", name_tr: "TR / Avrupa Doğu", endpoint: "tr.disaster-xy.net:8606", est_ping_ms: 36 },
-    RegionInfo { code: "EU", name_en: "EU-West", name_tr: "Avrupa Batı", endpoint: "eu.disaster-xy.net:8606", est_ping_ms: 54 },
-    RegionInfo { code: "US", name_en: "US-East", name_tr: "Amerika Doğu", endpoint: "us.disaster-xy.net:8606", est_ping_ms: 118 },
-    RegionInfo { code: "AS", name_en: "Asia", name_tr: "Asya", endpoint: "as.disaster-xy.net:8606", est_ping_ms: 164 },
-];
+/// The game's one server, in Germany.
+pub const REGIONS: &[RegionInfo] = &[RegionInfo { code: "DE", name_en: "Germany", name_tr: "Almanya", endpoint: "de.disaster-xy.net:8606" }];
 
-pub const ROOM_PRESET_NAMES: &[&str] = &[
-    "Eaquel Arena",
-    "TR Pro Lobi",
-    "Rewrite Kabus",
-    "Disaster Classic",
-    "Hızlı Maç",
-];
+pub const ROOM_PRESET_NAMES: &[&str] = &["Eaquel Arena", "Gece Kaçışı", "Rewrite Kabusu", "Disaster Klasik", "Hızlı Maç"];
 
-pub const QUICK_CHAT_TR: &[&str] = &["Hazırım!", "Başlayalım!", "Harita Seç!", "GG!"];
-pub const QUICK_CHAT_EN: &[&str] = &["Ready!", "Let's go!", "Pick map!", "GG!"];
+pub const QUICK_CHAT_TR: &[&str] = &["Selam!", "Hazırım!", "Başlayalım!", "İyi şanslar!"];
+pub const QUICK_CHAT_EN: &[&str] = &["Hi!", "Ready!", "Let's go!", "Good luck!"];
+
+/// One EXE and up to six survivors, each a different character.
+pub const MAX_ROOM_PLAYERS: usize = 7;
+pub const MIN_ROOM_PLAYERS: usize = 2;
+/// Round lengths a room can pick, in seconds.
+pub const ROUND_CHOICES: [u32; 4] = [120, 180, 240, 300];
+
+pub const TICKS_PER_SEC: u32 = 60;
+/// Seconds on the character lock clock.
+pub const LOCK_SECONDS: u32 = 30;
+/// Ticks of "everyone is ready" before the lock screen opens.
+pub const READY_COUNTDOWN: u32 = 3 * TICKS_PER_SEC;
+/// Ticks between "everyone locked" and the match.
+pub const LOCK_OUTRO: u32 = 90;
 
 #[derive(Clone, Debug)]
 pub struct OnlineRoomEntry {
@@ -42,14 +50,9 @@ pub struct OnlineRoomEntry {
     pub private: bool,
     pub password: String,
     pub allow_spectator: bool,
-    pub bot_diff: u8,
     pub round_secs: u32,
-    pub sudden_death: bool,
     pub demonization: bool,
     pub red_rings: bool,
-    pub difficulty_timers: bool,
-    pub escape_ring: bool,
-    pub hazards: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -58,104 +61,277 @@ pub struct LobbySlot {
     pub icon: u8,
     pub pet: u8,
     pub skin: u8,
-    pub char_idx: usize,
     pub ready: bool,
     pub is_bot: bool,
     pub is_host: bool,
     pub is_spectator: bool,
 }
 
-#[derive(Clone, Debug)]
+/// The character lock screen: one random participant hunts as the EXE, the
+/// rest pick survivors; each character can be locked by one player only.
+#[derive(Clone, Debug, Default)]
+pub struct CharLock {
+    /// Slot index of each participant (spectators take no part).
+    pub parts: Vec<usize>,
+    /// Which participant (index into `parts`) is the EXE this round.
+    pub exe_part: usize,
+    /// The character each participant locked.
+    pub picks: Vec<Option<Kind>>,
+    /// The local player's highlighted, not yet locked, character.
+    pub hover: Option<Kind>,
+    /// Ticks left on the clock.
+    pub ticks_left: u32,
+    /// Ticks since everyone locked in.
+    pub done_ticks: u32,
+    /// Clock value at which each bot locks in.
+    bot_lock_at: Vec<u32>,
+    seed: u32,
+}
+
+impl CharLock {
+    pub fn start(slots: &[LobbySlot], seed: u32) -> Self {
+        let parts: Vec<usize> = (0..slots.len()).filter(|&i| !slots[i].is_spectator).collect();
+        let mut s = Self { seed: seed | 1, ..Default::default() };
+        let n = parts.len().max(1);
+        s.exe_part = (s.rand() as usize) % n;
+        s.picks = vec![None; parts.len()];
+        s.ticks_left = LOCK_SECONDS * TICKS_PER_SEC;
+        // Bots take their time like people do: the first after a second or
+        // two, the rest spread out after it.
+        let mut at = s.ticks_left;
+        s.bot_lock_at = Vec::with_capacity(parts.len());
+        for _ in 0..parts.len() {
+            at = at.saturating_sub(70 + s.rand() % 80);
+            s.bot_lock_at.push(at);
+        }
+        s.parts = parts;
+        s
+    }
+
+    fn rand(&mut self) -> u32 {
+        // xorshift32: small, deterministic, good enough for picks.
+        let mut x = self.seed;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        self.seed = x;
+        x
+    }
+
+    /// The characters participant `part` chooses from.
+    pub fn team(&self, part: usize) -> &'static [Kind] {
+        if part == self.exe_part {
+            &EXES
+        } else {
+            &SURVIVORS
+        }
+    }
+
+    /// The local player's participant index (the local player is slot 0),
+    /// `None` while watching.
+    pub fn local_part(&self) -> Option<usize> {
+        self.parts.iter().position(|&s| s == 0)
+    }
+
+    /// Which participant locked `k`, if anyone did.
+    pub fn taken_by(&self, k: Kind) -> Option<usize> {
+        self.picks.iter().position(|p| *p == Some(k))
+    }
+
+    pub fn lock(&mut self, part: usize, k: Kind) -> bool {
+        if part >= self.picks.len() || self.picks[part].is_some() || self.taken_by(k).is_some() || !self.team(part).contains(&k) {
+            return false;
+        }
+        self.picks[part] = Some(k);
+        true
+    }
+
+    pub fn locked_count(&self) -> usize {
+        self.picks.iter().filter(|p| p.is_some()).count()
+    }
+
+    pub fn all_locked(&self) -> bool {
+        !self.picks.is_empty() && self.picks.iter().all(|p| p.is_some())
+    }
+
+    fn random_free(&mut self, part: usize) -> Option<Kind> {
+        let free: Vec<Kind> = self.team(part).iter().copied().filter(|k| self.taken_by(*k).is_none()).collect();
+        if free.is_empty() {
+            return None;
+        }
+        let i = (self.rand() as usize) % free.len();
+        Some(free[i])
+    }
+
+    /// Runs the clock one tick. Returns how many participants locked in on
+    /// this tick (for a sound).
+    pub fn tick(&mut self, slots: &[LobbySlot]) -> usize {
+        if self.all_locked() {
+            self.done_ticks += 1;
+            return 0;
+        }
+        self.ticks_left = self.ticks_left.saturating_sub(1);
+        let mut locked = 0;
+        for p in 0..self.parts.len() {
+            if self.picks[p].is_some() {
+                continue;
+            }
+            let is_bot = slots.get(self.parts[p]).map(|s| s.is_bot).unwrap_or(true);
+            let time_up = self.ticks_left == 0;
+            if (is_bot && self.ticks_left <= self.bot_lock_at[p]) || time_up {
+                // When the clock runs out the local player gets the one they
+                // highlighted, if it is still free.
+                let wanted = if !is_bot { self.hover.filter(|k| self.taken_by(*k).is_none() && self.team(p).contains(k)) } else { None };
+                if let Some(k) = wanted.or_else(|| self.random_free(p)) {
+                    if self.lock(p, k) {
+                        locked += 1;
+                    }
+                }
+            }
+        }
+        locked
+    }
+
+    /// Fills `cfg` for the match and returns the local actor's character
+    /// and every actor's player name, in the level's actor order.
+    pub fn apply(&self, slots: &[LobbySlot], cfg: &mut MatchConfig) -> (Kind, Vec<String>) {
+        let name = |p: usize| slots.get(self.parts[p]).map(|s| s.name.clone()).unwrap_or_default();
+        let exe_kind = self.picks.get(self.exe_part).copied().flatten().unwrap_or(Kind::Exe);
+        let survivors: Vec<usize> = (0..self.parts.len()).filter(|&p| p != self.exe_part).collect();
+        cfg.fixed_survivors = [None; 8];
+        cfg.survivor_count = survivors.len().clamp(1, 8);
+        match self.local_part() {
+            Some(lp) if lp == self.exe_part => {
+                cfg.exe_kind = None;
+                cfg.spectator = false;
+                let mut names = vec![name(lp)];
+                for (i, &p) in survivors.iter().enumerate().take(8) {
+                    cfg.fixed_survivors[i] = self.picks[p];
+                    names.push(name(p));
+                }
+                (exe_kind, names)
+            }
+            local => {
+                // A survivor plays actor 0; a spectator watches the first
+                // survivor, whom the AI then drives.
+                let first = local.unwrap_or_else(|| survivors.first().copied().unwrap_or(0));
+                cfg.spectator = local.is_none();
+                cfg.exe_kind = Some(exe_kind);
+                let kind = self.picks.get(first).copied().flatten().unwrap_or(Kind::Tails);
+                let mut names = vec![name(first)];
+                for (i, &p) in survivors.iter().filter(|&&p| p != first).enumerate().take(8) {
+                    cfg.fixed_survivors[i] = self.picks[p];
+                    names.push(name(p));
+                }
+                names.push(name(self.exe_part));
+                (kind, names)
+            }
+        }
+    }
+}
+
 pub struct OnlineState {
     pub region_idx: usize,
     pub rooms: Vec<OnlineRoomEntry>,
+    /// Index into `filtered_rooms()`.
     pub selected_room: usize,
-    // Create Room form state (100% separate from OfflineSetup!)
+    pub search: String,
+    pub hide_full: bool,
+    pub hide_locked: bool,
+
     pub create_name_idx: usize,
     pub create_room_name: String,
     pub create_password: String,
     pub create_allow_spectator: bool,
     pub create_max_players: usize,
     pub create_map_idx: usize,
-    pub create_bot_diff: u8,
     pub create_round_secs: u32,
     pub create_private: bool,
-    pub create_sudden_death: bool,
     pub create_demonization: bool,
     pub create_red_rings: bool,
-    pub create_diff_timers: bool,
-    pub create_escape_ring: bool,
-    pub create_hazards: bool,
-    pub create_bots_fill: bool,
-    // Active Lobby state
+
     pub active_code: String,
     pub active_name: String,
     pub active_max_players: usize,
     pub active_private: bool,
     pub active_password: String,
     pub active_allow_spectator: bool,
-    pub active_bot_diff: u8,
     pub active_round_secs: u32,
-    pub active_sudden_death: bool,
     pub active_demonization: bool,
     pub active_red_rings: bool,
-    pub active_diff_timers: bool,
-    pub active_escape_ring: bool,
-    pub active_hazards: bool,
     pub active_map_idx: usize,
     pub self_spectating: bool,
     pub slots: Vec<LobbySlot>,
     pub chat: Vec<String>,
     pub in_online_match: bool,
     pub refresh_tick: u32,
+    /// Ticks left before the lock screen opens, while everyone is ready.
+    pub countdown: Option<u32>,
+    pub lock: CharLock,
+    /// Player name of each actor in the current online match.
+    pub match_names: Vec<String>,
 }
 
 impl Default for OnlineState {
     fn default() -> Self {
-        let mut s = Self {
+        Self {
             region_idx: 0,
             rooms: Vec::new(),
             selected_room: 0,
+            search: String::new(),
+            hide_full: false,
+            hide_locked: false,
             create_name_idx: 0,
             create_room_name: "Player Odası".to_string(),
             create_password: String::new(),
             create_allow_spectator: true,
-            create_max_players: 8,
+            create_max_players: 5,
             create_map_idx: 12,
-            create_bot_diff: 1,
             create_round_secs: 180,
             create_private: false,
-            create_sudden_death: true,
             create_demonization: true,
             create_red_rings: true,
-            create_diff_timers: true,
-            create_escape_ring: true,
-            create_hazards: true,
-            create_bots_fill: true,
-            active_code: "#TR-1001".to_string(),
+            active_code: "#DE-1001".to_string(),
             active_name: "Eaquel Arena".to_string(),
-            active_max_players: 8,
+            active_max_players: 5,
             active_private: false,
             active_password: String::new(),
             active_allow_spectator: true,
-            active_bot_diff: 1,
             active_round_secs: 180,
-            active_sudden_death: true,
             active_demonization: true,
             active_red_rings: true,
-            active_diff_timers: true,
-            active_escape_ring: true,
-            active_hazards: true,
             active_map_idx: 12,
             self_spectating: false,
             slots: Vec::new(),
             chat: Vec::new(),
             in_online_match: false,
             refresh_tick: 0,
-        };
-        s.refresh_rooms(0);
-        s
+            countdown: None,
+            lock: CharLock::default(),
+            match_names: Vec::new(),
+        }
     }
+}
+
+/// Lower-case for search in Turkish and English alike.
+fn fold(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            'I' => 'ı',
+            'İ' => 'i',
+            _ => c,
+        })
+        .flat_map(|c| c.to_lowercase())
+        .map(|c| match c {
+            'ı' => 'i',
+            'ş' => 's',
+            'ğ' => 'g',
+            'ü' => 'u',
+            'ö' => 'o',
+            'ç' => 'c',
+            _ => c,
+        })
+        .collect()
 }
 
 impl OnlineState {
@@ -163,41 +339,37 @@ impl OnlineState {
         &REGIONS[self.region_idx % REGIONS.len()]
     }
 
+    /// Rooms that match the search box and the filters, in list order.
     pub fn filtered_rooms(&self) -> Vec<(usize, &OnlineRoomEntry)> {
         let rc = self.region().code;
+        let q = fold(self.search.trim());
         self.rooms
             .iter()
             .enumerate()
             .filter(|(_, r)| r.region_code == rc)
+            .filter(|(_, r)| !(self.hide_full && r.players >= r.max_players))
+            .filter(|(_, r)| !(self.hide_locked && r.private))
+            .filter(|(_, r)| q.is_empty() || fold(&r.name).contains(&q) || fold(&r.host).contains(&q) || fold(&r.code).contains(&q))
             .collect()
     }
 
     pub fn selected_filtered_room(&self) -> Option<&OnlineRoomEntry> {
-        let rc = self.region().code;
-        self.rooms
-            .iter()
-            .filter(|r| r.region_code == rc)
-            .nth(self.selected_room)
+        self.filtered_rooms().get(self.selected_room).map(|(_, r)| *r)
     }
 
     pub fn refresh_rooms(&mut self, seed: u32) {
         self.refresh_tick = seed;
+        self.clamp_selection();
+    }
+
+    pub fn clamp_selection(&mut self) {
         let vis_len = self.filtered_rooms().len();
         if self.selected_room >= vis_len {
             self.selected_room = 0;
         }
     }
 
-    pub fn enter_created_room(
-        &mut self,
-        player_name: &str,
-        icon: u8,
-        pet: u8,
-        skin: u8,
-        char_idx: usize,
-        frame_no: u32,
-        is_tr: bool,
-    ) {
+    pub fn enter_created_room(&mut self, player_name: &str, icon: u8, pet: u8, skin: u8, frame_no: u32, is_tr: bool) {
         let rc = self.region().code.to_string();
         let num = 1000 + ((frame_no.wrapping_mul(37) + 4821) % 8999);
         self.active_code = format!("#{}-{}", rc, num);
@@ -207,25 +379,17 @@ impl OnlineState {
         } else {
             ROOM_PRESET_NAMES[self.create_name_idx % ROOM_PRESET_NAMES.len()].to_string()
         };
-        self.active_max_players = self.create_max_players.clamp(2, 8);
-        self.active_private = self.create_private;
-        self.active_password = if self.create_private {
-            self.create_password.clone()
-        } else {
-            String::new()
-        };
+        self.active_max_players = self.create_max_players.clamp(MIN_ROOM_PLAYERS, MAX_ROOM_PLAYERS);
+        // A locked room with no password is just an open room.
+        self.active_private = self.create_private && !self.create_password.is_empty();
+        self.active_password = if self.active_private { self.create_password.clone() } else { String::new() };
         self.active_allow_spectator = self.create_allow_spectator;
-        self.active_bot_diff = self.create_bot_diff.min(3);
-        self.active_round_secs = self.create_round_secs.clamp(90, 300);
-        self.active_sudden_death = self.create_sudden_death;
+        self.active_round_secs = self.create_round_secs.clamp(ROUND_CHOICES[0], ROUND_CHOICES[ROUND_CHOICES.len() - 1]);
         self.active_demonization = self.create_demonization;
         self.active_red_rings = self.create_red_rings;
-        self.active_diff_timers = self.create_diff_timers;
-        self.active_escape_ring = self.create_escape_ring;
-        self.active_hazards = self.create_hazards;
         self.active_map_idx = self.create_map_idx;
         self.self_spectating = false;
-        self.build_lobby_slots(player_name, icon, pet, skin, char_idx, true, self.create_bots_fill, is_tr);
+        self.build_lobby_slots(player_name, icon, pet, skin, true, 0, is_tr);
         self.rooms.retain(|r| r.code != self.active_code);
         self.rooms.insert(
             0,
@@ -240,19 +404,15 @@ impl OnlineState {
                 private: self.active_private,
                 password: self.active_password.clone(),
                 allow_spectator: self.active_allow_spectator,
-                bot_diff: self.active_bot_diff,
                 round_secs: self.active_round_secs,
-                sudden_death: self.active_sudden_death,
                 demonization: self.active_demonization,
                 red_rings: self.active_red_rings,
-                difficulty_timers: self.active_diff_timers,
-                escape_ring: self.active_escape_ring,
-                hazards: self.active_hazards,
             },
         );
         self.selected_room = 0;
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn join_filtered_room_checked(
         &mut self,
         filtered_pos: usize,
@@ -261,44 +421,36 @@ impl OnlineState {
         icon: u8,
         pet: u8,
         skin: u8,
-        char_idx: usize,
         is_tr: bool,
     ) -> Result<(), &'static str> {
-        let rc = self.region().code;
-        let Some(r) = self.rooms.iter().filter(|r| r.region_code == rc).nth(filtered_pos).cloned() else {
+        let Some(r) = self.filtered_rooms().get(filtered_pos).map(|(_, r)| (*r).clone()) else {
             return Err(if is_tr { "Oda bulunamadı" } else { "Room not found" });
         };
+        if r.players >= r.max_players {
+            return Err(if is_tr { "Oda dolu" } else { "The room is full" });
+        }
         if r.private && !r.password.is_empty() && password_attempt != r.password {
-            return Err(if is_tr { "Oda şifresi hatalı!" } else { "Incorrect room password!" });
+            return Err(if is_tr { "Oda şifresi hatalı" } else { "Wrong room password" });
         }
         self.active_code = r.code;
         self.active_name = r.name;
-        self.active_max_players = r.max_players.clamp(2, 8);
+        self.active_max_players = r.max_players.clamp(MIN_ROOM_PLAYERS, MAX_ROOM_PLAYERS);
         self.active_private = r.private;
         self.active_password = r.password;
         self.active_allow_spectator = r.allow_spectator;
-        self.active_bot_diff = r.bot_diff;
         self.active_round_secs = r.round_secs;
-        self.active_sudden_death = r.sudden_death;
         self.active_demonization = r.demonization;
         self.active_red_rings = r.red_rings;
-        self.active_diff_timers = r.difficulty_timers;
-        self.active_escape_ring = r.escape_ring;
-        self.active_hazards = r.hazards;
         self.active_map_idx = r.map_idx;
         self.self_spectating = false;
-        self.build_lobby_slots(player_name, icon, pet, skin, char_idx, false, true, is_tr);
+        // Everyone already in the room stands in as a bot here.
+        let others = r.players.min(self.active_max_players - 1);
+        self.build_lobby_slots(player_name, icon, pet, skin, false, others, is_tr);
         Ok(())
     }
 
     pub fn join_filtered_room(&mut self, filtered_pos: usize, player_name: &str, icon: u8, pet: u8, skin: u8, is_tr: bool) -> bool {
-        self.join_filtered_room_checked(filtered_pos, "", player_name, icon, pet, skin, 0, is_tr).is_ok()
-    }
-
-    pub fn set_player_char(&mut self, char_idx: usize) {
-        if let Some(s0) = self.slots.first_mut() {
-            s0.char_idx = char_idx;
-        }
+        self.join_filtered_room_checked(filtered_pos, "", player_name, icon, pet, skin, is_tr).is_ok()
     }
 
     pub fn toggle_spectate(&mut self) -> bool {
@@ -309,74 +461,46 @@ impl OnlineState {
         self.self_spectating = !self.self_spectating;
         if let Some(s0) = self.slots.first_mut() {
             s0.is_spectator = self.self_spectating;
+            // A spectator has nothing to get ready for.
+            s0.ready = self.self_spectating;
         }
         true
     }
 
-    fn build_lobby_slots(
-        &mut self,
-        player_name: &str,
-        icon: u8,
-        pet: u8,
-        skin: u8,
-        char_idx: usize,
-        is_host: bool,
-        fill_bots: bool,
-        is_tr: bool,
-    ) {
+    #[allow(clippy::too_many_arguments)]
+    fn build_lobby_slots(&mut self, player_name: &str, icon: u8, pet: u8, skin: u8, is_host: bool, bots: usize, is_tr: bool) {
         self.slots.clear();
-        self.slots.push(LobbySlot {
-            name: player_name.to_string(),
-            icon,
-            pet,
-            skin,
-            char_idx,
-            ready: is_host,
-            is_bot: false,
-            is_host,
-            is_spectator: false,
-        });
-        const BOT_NAMES: &[(&str, u8, u8, u8, usize)] = &[
-            ("Tails_AI", 1, 2, 1, 0),
-            ("Knux_AI", 2, 3, 5, 1),
-            ("Amy_AI", 4, 6, 2, 3),
-            ("Sally_AI", 6, 4, 3, 5),
-            ("Cream_AI", 5, 1, 8, 4),
-            ("Egg_AI", 3, 7, 4, 2),
-            ("Exe_AI", 7, 5, 6, 6),
-        ];
-        if fill_bots {
-            let bot_cnt = self.active_max_players.saturating_sub(1).min(BOT_NAMES.len());
-            for &(bn, bi, bp, bs, bc) in BOT_NAMES.iter().take(bot_cnt) {
-                self.slots.push(LobbySlot {
-                    name: bn.to_string(),
-                    icon: bi,
-                    pet: bp,
-                    skin: bs,
-                    char_idx: bc,
-                    ready: true,
-                    is_bot: true,
-                    is_host: false,
-                    is_spectator: false,
-                });
-            }
+        self.countdown = None;
+        self.slots.push(LobbySlot { name: player_name.to_string(), icon, pet, skin, ready: false, is_bot: false, is_host, is_spectator: false });
+        for _ in 0..bots {
+            self.push_bot();
         }
         self.chat.clear();
-        if is_tr {
-            self.chat.push(format!("Oda {} ({}) hazır!", self.active_code, self.region().code));
-            self.chat.push(if self.active_allow_spectator {
-                "Seyirci modu açık • Karakterini seç!".into()
-            } else {
-                "Sunucu Hazır • Karakterini seç!".into()
-            });
+        self.chat.push(if is_tr {
+            format!("{} odasına hoş geldin.", self.active_name)
         } else {
-            self.chat.push(format!("Room {} ({}) ready!", self.active_code, self.region().code));
-            self.chat.push(if self.active_allow_spectator {
-                "Spectator allowed • Pick your character!".into()
-            } else {
-                "Server Ready • Pick your character!".into()
-            });
-        }
+            format!("Welcome to {}.", self.active_name)
+        });
+        self.chat.push(if is_tr {
+            "Herkes hazır olunca karakter seçimi başlar.".into()
+        } else {
+            "Character select starts once everyone is ready.".into()
+        });
+    }
+
+    fn push_bot(&mut self) {
+        let n = self.slots.iter().filter(|s| s.is_bot).count() + 1;
+        let idx = self.slots.len();
+        self.slots.push(LobbySlot {
+            name: format!("Bot {}", n),
+            icon: (idx as u8 * 7) % 20,
+            pet: 0,
+            skin: 0,
+            ready: true,
+            is_bot: true,
+            is_host: false,
+            is_spectator: false,
+        });
     }
 
     pub fn sync_room_meta(&mut self) {
@@ -386,22 +510,31 @@ impl OnlineState {
         }
     }
 
+    /// Leaving the room frees the player's place in it.
+    pub fn leave_room(&mut self) {
+        self.countdown = None;
+        if let Some(r) = self.rooms.iter_mut().find(|r| r.code == self.active_code) {
+            r.players = r.players.saturating_sub(1);
+        }
+    }
+
+    /// Back in the room after a match: everyone who plays readies up again.
+    pub fn back_to_room(&mut self) {
+        self.countdown = None;
+        if let Some(s0) = self.slots.first_mut() {
+            s0.ready = s0.is_spectator;
+        }
+    }
+
+    pub fn bot_count(&self) -> usize {
+        self.slots.iter().filter(|s| s.is_bot).count()
+    }
+
     pub fn add_bot(&mut self) -> bool {
-        if self.slots.len() >= self.active_max_players.min(8) {
+        if self.slots.len() >= self.active_max_players.min(MAX_ROOM_PLAYERS) {
             return false;
         }
-        let idx = self.slots.len();
-        self.slots.push(LobbySlot {
-            name: format!("Bot_{}", idx),
-            icon: (idx as u8) % 20,
-            pet: ((idx as u8) * 3) % 10 + 1,
-            skin: (idx as u8) % 9,
-            char_idx: idx % 11,
-            ready: true,
-            is_bot: true,
-            is_host: false,
-            is_spectator: false,
-        });
+        self.push_bot();
         self.sync_room_meta();
         true
     }
@@ -409,10 +542,26 @@ impl OnlineState {
     pub fn remove_bot(&mut self) -> bool {
         if let Some(pos) = self.slots.iter().rposition(|s| s.is_bot) {
             self.slots.remove(pos);
+            // Keep bot numbers in order after a removal.
+            let mut n = 0;
+            for s in self.slots.iter_mut().filter(|s| s.is_bot) {
+                n += 1;
+                s.name = format!("Bot {}", n);
+            }
             self.sync_room_meta();
             return true;
         }
         false
+    }
+
+    /// People who will play (spectators watch).
+    pub fn participants(&self) -> usize {
+        self.slots.iter().filter(|s| !s.is_spectator).count()
+    }
+
+    /// Everyone who plays is ready, and there are enough of them.
+    pub fn everyone_ready(&self) -> bool {
+        self.participants() >= MIN_ROOM_PLAYERS && self.slots.iter().filter(|s| !s.is_spectator).all(|s| s.ready)
     }
 
     pub fn push_chat(&mut self, sender: &str, msg: &str) {
@@ -422,21 +571,115 @@ impl OnlineState {
         }
     }
 
+    /// The room's rules into the match settings. Map hazards, the escape
+    /// ring and sudden death are always part of an online match.
     pub fn apply_to_match_cfg(&self, cfg: &mut MatchConfig) {
-        let total = self.slots.len().max(2);
-        cfg.survivor_count = (total - 1).clamp(1, 7);
-        cfg.round_seconds = self.active_round_secs.clamp(90, 300) as i32;
-        cfg.difficulty = match self.active_bot_diff {
-            0 => crate::actor::Difficulty::Easy,
-            1 => crate::actor::Difficulty::Medium,
-            2 => crate::actor::Difficulty::Hard,
-            _ => crate::actor::Difficulty::Madness,
-        };
-        cfg.sudden_death = self.active_sudden_death;
+        cfg.round_seconds = self.active_round_secs as i32;
+        cfg.difficulty = crate::actor::Difficulty::Medium;
+        cfg.sudden_death = true;
+        cfg.escape_ring_enabled = true;
+        cfg.hazards_enabled = true;
+        cfg.rings_respawn = true;
+        cfg.exe_speed_pct = 100;
         cfg.demonization_enabled = self.active_demonization;
         cfg.red_rings_enabled = self.active_red_rings;
-        cfg.difficulty_timers = self.active_diff_timers;
-        cfg.escape_ring_enabled = self.active_escape_ring;
-        cfg.hazards_enabled = self.active_hazards;
+        cfg.difficulty_timers = false;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn room_with(bots: usize, spectate: bool) -> OnlineState {
+        let mut o = OnlineState::default();
+        o.create_max_players = 7;
+        o.enter_created_room("Ben", 0, 0, 0, 1, true);
+        for _ in 0..bots {
+            assert!(o.add_bot());
+        }
+        if spectate {
+            assert!(o.toggle_spectate());
+        }
+        o
+    }
+
+    #[test]
+    fn ready_needs_two_players_and_everyone_ready() {
+        let mut o = room_with(0, false);
+        o.slots[0].ready = true;
+        assert!(!o.everyone_ready(), "alone is not enough");
+        o.add_bot();
+        assert!(o.everyone_ready());
+        o.slots[0].ready = false;
+        assert!(!o.everyone_ready());
+    }
+
+    #[test]
+    fn room_caps_at_seven() {
+        let mut o = room_with(6, false);
+        assert_eq!(o.slots.len(), 7);
+        assert!(!o.add_bot());
+        assert!(o.remove_bot());
+        assert_eq!(o.slots.iter().filter(|s| s.is_bot).last().unwrap().name, "Bot 5");
+    }
+
+    #[test]
+    fn every_character_is_locked_once() {
+        let o = room_with(6, false);
+        let mut lock = CharLock::start(&o.slots, 77);
+        let lp = lock.local_part().unwrap();
+        let mine = lock.team(lp)[0];
+        assert!(lock.lock(lp, mine));
+        for p in 0..lock.parts.len() {
+            if p != lp && lock.team(p) == lock.team(lp) {
+                assert!(!lock.lock(p, mine), "a taken character can't be locked again");
+            }
+        }
+        for _ in 0..(LOCK_SECONDS * TICKS_PER_SEC + 5) {
+            lock.tick(&o.slots);
+        }
+        assert!(lock.all_locked());
+        let mut seen = std::collections::HashSet::new();
+        for k in lock.picks.iter().flatten() {
+            assert!(seen.insert(*k), "{:?} picked twice", k);
+        }
+        assert!(EXES.contains(&lock.picks[lock.exe_part].unwrap()));
+    }
+
+    #[test]
+    fn spectator_watches_bots_play() {
+        let o = room_with(3, true);
+        let mut lock = CharLock::start(&o.slots, 5);
+        assert_eq!(lock.local_part(), None);
+        assert_eq!(lock.parts.len(), 3);
+        while !lock.all_locked() {
+            lock.tick(&o.slots);
+        }
+        let mut cfg = MatchConfig::default();
+        let (kind, names) = lock.apply(&o.slots, &mut cfg);
+        assert!(cfg.spectator);
+        assert!(!kind.is_exe());
+        assert_eq!(names.len(), 3);
+        assert_eq!(cfg.survivor_count, 2);
+        assert!(cfg.exe_kind.map(|k| k.is_exe()).unwrap_or(false));
+    }
+
+    #[test]
+    fn search_and_filters() {
+        let mut o = OnlineState::default();
+        o.create_room_name = "Gece Şöleni".into();
+        o.enter_created_room("Ben", 0, 0, 0, 1, true);
+        o.create_room_name = "Kilitli".into();
+        o.create_private = true;
+        o.create_password = "abc".into();
+        o.enter_created_room("Ben", 0, 0, 0, 2, true);
+        assert_eq!(o.filtered_rooms().len(), 2);
+        o.search = "SÖLEN".into();
+        assert_eq!(o.filtered_rooms().len(), 1);
+        o.search.clear();
+        o.hide_locked = true;
+        assert_eq!(o.filtered_rooms().len(), 1);
+        assert!(!o.filtered_rooms()[0].1.private);
     }
 }

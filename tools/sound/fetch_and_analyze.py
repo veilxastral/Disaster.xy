@@ -13,6 +13,7 @@ PAGES = [
     "effort-sounds-male-audio-pack",
     "damage-sounds-male-audio-pack",
     "death-sounds-male-audio-pack",
+    "female-screams",
     "female-gruntwork-1",
     "hurt-sound-effects",
     "female-rpg-voice-starter-pack",
@@ -144,7 +145,7 @@ for page in PAGES:
             z = zipfile.ZipFile(io.BytesIO(data))
             for n in z.namelist():
                 if re.search(r"\.(wav|mp3|ogg|flac)$", n, re.I):
-                    sources.append((os.path.basename(n), z.read(n)))
+                    sources.append(("_".join(n.split("/")[-2:]) if "/" in n else n, z.read(n)))
         else:
             sources.append((name, data))
     for name, data in sources:

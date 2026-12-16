@@ -3434,6 +3434,16 @@ impl Level {
                 a.demonized = true;
                 a.p.is_dead = false;
                 a.downed = false;
+                // The death animation drops the body off the screen, so the
+                // demon rises at the last spot where it stood on solid ground.
+                a.p.x = a.last_safe_x;
+                a.p.y = a.last_safe_y - 6.0;
+                a.p.xspd = 0.0;
+                a.p.yspd = 0.0;
+                a.p.gspd = 0.0;
+                a.p.is_grounded = false;
+                a.p.is_hurt = false;
+                a.dead_timer = 0;
                 a.hp = 100.0;
                 a.hurt_inv = 60;
                 a.p.stats.max_hspeed = (a.kind.stats().max_hspeed * 1.12).min(9.0);

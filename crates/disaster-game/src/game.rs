@@ -652,11 +652,18 @@ fn lang_latin_alias(code: &str) -> Option<&'static str> {
 }
 
 /// Rect of key `ci` in keyboard row `ri` (rows are centred on screen).
+/// The space key is two keys wide so its label fits.
+fn kb_key_w(ch: char) -> i32 {
+    if ch == '_' { KB_KEY_W * 2 + KB_GAP } else { KB_KEY_W }
+}
+
 fn kb_key_rect(ri: usize, ci: usize, y0: i32) -> Rect {
-    let n = KB_ROWS[ri].chars().count() as i32;
-    let total_w = n * (KB_KEY_W + KB_GAP) - KB_GAP;
+    let row = KB_ROWS[ri];
+    let total_w: i32 = row.chars().map(|c| kb_key_w(c) + KB_GAP).sum::<i32>() - KB_GAP;
+    let x_off: i32 = row.chars().take(ci).map(|c| kb_key_w(c) + KB_GAP).sum();
+    let w = row.chars().nth(ci).map(kb_key_w).unwrap_or(KB_KEY_W);
     let x0 = (SCREEN_W as i32 - total_w) / 2;
-    (x0 + ci as i32 * (KB_KEY_W + KB_GAP), y0 + ri as i32 * KB_ROW_STEP, KB_KEY_W, KB_KEY_H)
+    (x0 + x_off, y0 + ri as i32 * KB_ROW_STEP, w, KB_KEY_H)
 }
 
 /// Lower-cases a key for typing. In Turkish, I becomes ı and İ becomes i.
@@ -3295,8 +3302,8 @@ impl Game {
                         }
                     } else if lvl.actors[0].kind == Kind::Exeller {
                         // Direct mobile tap buttons for Exeller Clone 1 (Up) & Clone 2 (Down) teleport
-                        let r1: Rect = (6, 98, 28, 18);
-                        let r2: Rect = (38, 98, 28, 18);
+                        let r1: Rect = (6, 108, 28, 18);
+                        let r2: Rect = (38, 108, 28, 18);
                         if hit(r1, t) && lvl.has_exeller_clone(0) {
                             lvl.teleport_exeller_clone(0);
                             ui_sfx = true;
@@ -3306,7 +3313,7 @@ impl Game {
                         }
                     } else if lvl.actors[0].kind == Kind::Rewrite {
                         // Direct mobile tap shortcut for Rewrite X+X Monochrome Form
-                        let r_bw: Rect = (6, 98, 36, 18);
+                        let r_bw: Rect = (6, 108, 36, 18);
                         if hit(r_bw, t) && lvl.trigger_player_rewrite_bw() {
                             ui_sfx = true;
                         }
@@ -5956,20 +5963,20 @@ impl Game {
                     let c1 = l.has_exeller_clone(0);
                     let c2 = l.has_exeller_clone(1);
                     if c1 {
-                        let r1: Rect = (6, 98, 28, 18);
+                        let r1: Rect = (6, 108, 28, 18);
                         out.ui_fill_rect(r1.0, r1.1, r1.2, r1.3, pack(40, 18, 36, 220));
                         out.ui_rect_outline(r1.0, r1.1, r1.2, r1.3, pack(245, 95, 120, 245));
                         self.hd_font.draw_in_rect(out, "C1", r1, 8.2, TextAlign::Center, 0xFFFFFFFF);
                     }
                     if c2 {
-                        let r2: Rect = (38, 98, 28, 18);
+                        let r2: Rect = (38, 108, 28, 18);
                         out.ui_fill_rect(r2.0, r2.1, r2.2, r2.3, pack(40, 18, 36, 220));
                         out.ui_rect_outline(r2.0, r2.1, r2.2, r2.3, pack(120, 185, 255, 245));
                         self.hd_font.draw_in_rect(out, "C2", r2, 8.2, TextAlign::Center, 0xFFFFFFFF);
                     }
                 } else if l.actors[0].kind == Kind::Rewrite && !l.actors[0].p.is_dead {
                     let rw = &l.actors[0];
-                    let r_bw: Rect = (6, 98, 36, 18);
+                    let r_bw: Rect = (6, 108, 36, 18);
                     if rw.rewrite_bw_timer > 0 {
                         let s = (rw.rewrite_bw_timer + 59) / 60;
                         out.ui_fill_rect(r_bw.0, r_bw.1, r_bw.2, r_bw.3, pack(24, 18, 26, 232));

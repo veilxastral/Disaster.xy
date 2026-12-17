@@ -477,7 +477,7 @@ impl OnlineState {
         }
         self.chat.clear();
         self.chat.push(if is_tr {
-            format!("{} odasına hoş geldin.", self.active_name)
+            format!("Odaya hoş geldin: {}", self.active_name)
         } else {
             format!("Welcome to {}.", self.active_name)
         });

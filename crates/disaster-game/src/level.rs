@@ -477,7 +477,6 @@ pub struct Level {
     pub rewrite_hallucination_timer: u16,
     pub equipped_pet: u8,
     pub equipped_aura: u8,
-    pub aura_strip: Option<crate::gfx::Image>,
     pub graphics_quality: crate::gfx::GraphicsQuality,
     pub screen_shake_enabled: bool,
     pub show_fps: bool,
@@ -1183,7 +1182,6 @@ impl Level {
             rewrite_hallucination_timer: 0,
             equipped_pet: 0,
             equipped_aura: 0,
-            aura_strip: None,
             graphics_quality: crate::gfx::GraphicsQuality::High,
             screen_shake_enabled: true,
             show_fps: false,
@@ -4509,32 +4507,6 @@ impl Level {
             let sy = (a.p.y - cy).floor();
             // Knuckles glide sprite already encodes direction across its 5 frames -> never horizontally flip! (Karakter #7)
             let draw_xs = if is_knux_glide { 1.0 } else { a.p.facing };
-
-            // Real 16-frame Animated Particle Aura (additive glow behind local player!)
-            if i == 0 && a.alive() && !a.is_invisible() && !is_act9 {
-                if let Some(ref strip) = self.aura_strip {
-                    let fh = strip.h.max(1) as i32;
-                    let n_frames = (strip.w as i32 / fh).max(1);
-                    let fidx = ((self.tick as i32 / 3) % n_frames) as i32;
-                    let aura_scale = 0.88;
-                    let dw = fh as f32 * aura_scale;
-                    out.blit_additive(
-                        strip,
-                        &crate::gfx::Blit {
-                            sx: fidx * fh,
-                            sy: 0,
-                            sw: fh,
-                            sh: fh,
-                            dx: sx - dw * 0.5,
-                            dy: sy - dw * 0.5 - 4.0,
-                            xs: aura_scale,
-                            ys: aura_scale,
-                            alpha: 215,
-                            tint: 0xFFFFFFFF,
-                        },
-                    );
-                }
-            }
 
             // Exact 1:1 `obj_tails_tail/Step_2.gml`: draw `spr_tails_tail2` attached at (+facing*2, +4) on idle/look
             if a.kind == Kind::Tails

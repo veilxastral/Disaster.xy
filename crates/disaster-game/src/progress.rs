@@ -88,17 +88,6 @@ pub enum ShopCategory {
     Icon,
 }
 
-/// Maps `equipped_aura` id (`1..=5`) to its 16-frame 56x56 luminous particle strip path.
-pub fn aura_asset(aura_id: u8) -> Option<&'static str> {
-    match aura_id {
-        1 => Some("ui/aura_crimson.png"),
-        2 => Some("ui/aura_gold.png"),
-        3 => Some("ui/aura_glitch.png"),
-        4 => Some("ui/aura_frost.png"),
-        5 => Some("ui/aura_shadow.png"),
-        _ => None,
-    }
-}
 
 #[derive(Clone, Copy, Debug)]
 pub struct ShopItem {
@@ -147,7 +136,7 @@ pub fn pet_sprite(pet_id: u8) -> Option<&'static str> {
     }
 }
 
-/// Clean Shop catalog: 30 Companion Pets + 5 Animated Particle Auras + 20 Profile Icons.
+/// Shop catalog: companion pets and profile icons. Auras will be added later.
 /// (Global palette Skins and Taunts removed — per-character Skins are architected separately in Character Select.)
 pub const SHOP_ITEMS: &[ShopItem] = &[
     // --- 20 Profile Icons (custom `shop_icons/icon_01..20.png` + curated sprite emblems) ---
@@ -171,13 +160,6 @@ pub const SHOP_ITEMS: &[ShopItem] = &[
     ShopItem { id: "icon_17", cat: ShopCategory::Icon, name_en: "Chaos Emerald", name_tr: "Kaos Elması", price: 190, value: 17 },
     ShopItem { id: "icon_18", cat: ShopCategory::Icon, name_en: "Lightning Crest", name_tr: "Şimşek Arması", price: 155, value: 18 },
     ShopItem { id: "icon_19", cat: ShopCategory::Icon, name_en: "Void Eye", name_tr: "Boşluk Gözü", price: 220, value: 19 },
-    // --- 5 Real Animated Particle Auras (16-frame luminous GIF strips!) ---
-    ShopItem { id: "aura_none", cat: ShopCategory::Aura, name_en: "No Aura", name_tr: "Aura Yok", price: 0, value: 0 },
-    ShopItem { id: "aura_crimson", cat: ShopCategory::Aura, name_en: "Crimson Flame", name_tr: "Kızıl Alev", price: 100, value: 1 },
-    ShopItem { id: "aura_gold", cat: ShopCategory::Aura, name_en: "Gold Lightning", name_tr: "Altın Şimşek", price: 120, value: 2 },
-    ShopItem { id: "aura_glitch", cat: ShopCategory::Aura, name_en: "Glitch Storm", name_tr: "Glitch Fırtınası", price: 140, value: 3 },
-    ShopItem { id: "aura_frost", cat: ShopCategory::Aura, name_en: "Frost Crystal", name_tr: "Buzul Kristal", price: 120, value: 4 },
-    ShopItem { id: "aura_shadow", cat: ShopCategory::Aura, name_en: "Shadow Mist", name_tr: "Gölge Dumanı", price: 150, value: 5 },
     // --- ALL 30 Companion Pets ---
     ShopItem { id: "pet_none", cat: ShopCategory::Pet, name_en: "No Pet", name_tr: "Pet Yok", price: 0, value: 0 },
     ShopItem { id: "pet_flicky", cat: ShopCategory::Pet, name_en: "Flicky", name_tr: "Flicky", price: 0, value: 2 },
@@ -270,7 +252,6 @@ impl Default for PlayerProgress {
         owned.insert("icon_0".into());
         owned.insert("pet_none".into());
         owned.insert("pet_flicky".into());
-        owned.insert("aura_none".into());
         Self {
             mercoins: 150, // Starter Red Rings welcome bonus!
             total_wins: 0,
@@ -298,9 +279,18 @@ impl PlayerProgress {
             .ok()
             .and_then(|s| serde_json::from_str::<Self>(&s).ok())
             .unwrap_or_default();
-        for free_id in ["icon_0", "pet_none", "pet_flicky", "aura_none"] {
+        for free_id in ["icon_0", "pet_none", "pet_flicky"] {
             p.owned_items.insert(free_id.into());
         }
+        // The old auras were taken out (new ones will come later): give back
+        // the Red Rings paid for them and take them off.
+        for (id, price) in [("aura_crimson", 100u32), ("aura_gold", 120), ("aura_glitch", 140), ("aura_frost", 120), ("aura_shadow", 150)] {
+            if p.owned_items.remove(id) {
+                p.mercoins = p.mercoins.saturating_add(price);
+            }
+        }
+        p.owned_items.remove("aura_none");
+        p.equipped_aura = 0;
         p
     }
 

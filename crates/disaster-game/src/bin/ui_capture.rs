@@ -153,6 +153,7 @@ fn full_map(g: &mut Game, out: &Path, name: &str) -> Option<(usize, usize, usize
     let mut big = Frame::new_sized(w, h);
     let mut tile = Frame::new();
     let mut n = 0;
+    let mut best: Option<(f64, Vec<u32>)> = None;
     let mut ty = 0usize;
     loop {
         let cy = ty.min(h - 270);
@@ -167,6 +168,14 @@ fn full_map(g: &mut Game, out: &Path, name: &str) -> Option<(usize, usize, usize
             let lvl = g.level.as_ref()?;
             let ok = catch_unwind(AssertUnwindSafe(|| lvl.render(&g.bank, &g.font, &mut tile))).is_ok();
             if ok {
+                // Keep the busiest view (most contrast) as the map's preview picture.
+                let n_px = tile.px.len().max(1) as f64;
+                let lum = |p: u32| (((p >> 16) & 255) * 3 + ((p >> 8) & 255) * 6 + (p & 255)) as f64 / 10.0;
+                let mean = tile.px.iter().map(|p| lum(*p)).sum::<f64>() / n_px;
+                let var = tile.px.iter().map(|p| (lum(*p) - mean).powi(2)).sum::<f64>() / n_px;
+                if best.as_ref().map_or(true, |(bv, _)| var > *bv) {
+                    best = Some((var, tile.px.clone()));
+                }
                 for y in 0..270 {
                     let src = &tile.px[y * 480..y * 480 + 480];
                     let d0 = (cy + y) * w + cx;
@@ -181,6 +190,11 @@ fn full_map(g: &mut Game, out: &Path, name: &str) -> Option<(usize, usize, usize
         ty += 270;
     }
     save(out, name, &big.to_png());
+    if let (Some(room), Some((_, px))) = (name.strip_prefix("maps_full/"), best) {
+        let mut pv = Frame::new();
+        pv.px.copy_from_slice(&px);
+        save(out, &format!("map_preview/{}", room), &pv.to_png());
+    }
     Some((w, h, n))
 }
 
@@ -233,13 +247,11 @@ fn main() {
             g.scene = sc;
             c.shot(&mut g, &mut f, &format!("{}/{}", d, n));
         }
-        // offline setup scrolled down
+        // offline setup: the match settings box open
         g.scene = Scene::OfflineSetup;
-        for (i, px) in [120.0f32, 240.0, 400.0].iter().enumerate() {
-            g.offline_scroll_px = *px;
-            c.shot(&mut g, &mut f, &format!("{}/04_offline_setup_scroll{}", d, i + 1));
-        }
-        g.offline_scroll_px = 0.0;
+        g.cfg_open = true;
+        c.shot(&mut g, &mut f, &format!("{}/04_offline_setup_settings", d));
+        g.cfg_open = false;
         // online flow
         g.online.refresh_rooms(12345);
         g.scene = Scene::ServerBrowser;

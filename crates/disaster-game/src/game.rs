@@ -32,6 +32,9 @@ pub struct Controls {
     pub b: bool,
     pub c: bool,
     pub back: bool,
+    /// True when `back` came from touching the top-left corner, not the
+    /// phone's own back key. On the main menu only the phone key can quit.
+    pub touch_back: bool,
     pub transform_xx: bool,
     pub emoji_key: bool,
     pub pause_key: bool,
@@ -324,6 +327,7 @@ pub fn controls_from_touches_with_sens(
     for &t in touches {
         if hit(BTN_MENU_RECT, t) {
             c.back = true;
+            c.touch_back = true;
             continue;
         }
         let dx = t.0 - layout.move_pos.0;
@@ -462,6 +466,10 @@ pub const SHOP_TAB_PET: Rect = (248, 42, 72, 48);
 pub const SHOP_TAB_AURA: Rect = (323, 42, 72, 48);
 pub const SHOP_TAB_ICON: Rect = (398, 42, 72, 48);
 pub const SHOP_PREV_BTN: Rect = (254, 236, 62, 22);
+/// "Buy it?" box in the shop.
+pub const SHOP_CONFIRM_PANEL: Rect = (130, 78, 220, 116);
+pub const SHOP_CONFIRM_NO: Rect = (142, 156, 94, 28);
+pub const SHOP_CONFIRM_YES: Rect = (244, 156, 94, 28);
 pub const SHOP_NEXT_BTN: Rect = (404, 236, 62, 22);
 
 // Online rooms: region and refresh in a toolbar, the room list, then
@@ -547,15 +555,23 @@ pub const MODE_OFFLINE_CARD: Rect = (12, 36, 224, 224);
 
 // Match settings: a large map picture with bot difficulty under it on the
 // left, the rules on the right and Pick Character below them.
-pub const OFFLINE_MAP_ART: Rect = (12, 36, 224, 160);
-pub const OFFLINE_MAP_PREV: Rect = (16, 102, 26, 28);
-pub const OFFLINE_MAP_NEXT: Rect = (206, 102, 26, 28);
-pub const OFFLINE_DIFF_SEG: Rect = (12, 238, 224, 26);
-pub const OFFLINE_START_BTN: Rect = (248, 238, 220, 26);
-const OFFLINE_ROW_X: i32 = 248;
-const OFFLINE_ROW_W: i32 = 220;
+pub const OFFLINE_MAP_ART: Rect = (0, 0, 480, 270);
+pub const OFFLINE_MAP_PREV: Rect = (8, 110, 34, 46);
+pub const OFFLINE_MAP_NEXT: Rect = (438, 110, 34, 46);
+pub const OFFLINE_SETTINGS_BTN: Rect = (108, 230, 128, 30);
+pub const OFFLINE_START_BTN: Rect = (244, 230, 128, 30);
+/// The match settings box that opens over the map.
+pub const OFF_CFG_PANEL: Rect = (86, 24, 308, 222);
+pub const OFF_CFG_OK: Rect = (180, 206, 120, 28);
+pub const OFFLINE_DIFF_SEG: Rect = (98, 172, 284, 26);
+const OFFLINE_ROW_X: i32 = 98;
+const OFFLINE_ROW_W: i32 = 284;
 fn offline_row_y(i: usize) -> i32 {
-    50 + i as i32 * 30
+    52 + i as i32 * 32
+}
+
+fn offline_stepper_rect(i: usize) -> Rect {
+    (OFFLINE_ROW_X + OFFLINE_ROW_W - 118, offline_row_y(i) + 2, 114, 22)
 }
 
 // Full-screen Options (left sidebar x=10..104, right panel x=114..474)
@@ -758,13 +774,14 @@ pub struct Game {
     pub flags: FlagBank,
     pub ui: crate::ui_pack::UiPack,
     io: Rc<dyn AssetIo>,
+    /// Map preview pictures (`ui/map_preview/<room>.png`), loaded on first use.
+    map_previews: std::cell::RefCell<std::collections::HashMap<usize, Option<Image>>>,
     orig_icon: Option<Image>,
     bg_crimson_chains: Option<Image>,
     icon_trophy: Option<Image>,
     icon_gear: Option<Image>,
     icon_info: Option<Image>,
     redring_strip: Option<Image>,
-    aura_imgs: [Option<Image>; 5],
     save_path: Option<PathBuf>,
     progress_path: Option<PathBuf>,
     pub progress: crate::progress::PlayerProgress,
@@ -779,6 +796,10 @@ pub struct Game {
     pub ach_selected: usize,
     pub shop_tab: u8,
     pub shop_page: usize,
+    /// Item waiting for the "buy it?" confirmation in the shop.
+    pub shop_confirm: Option<&'static str>,
+    /// The match settings box is open over the offline map screen.
+    pub cfg_open: bool,
     pub online: OnlineState,
     pub toast_active: Option<(String, u32, u16)>,
     pub rooms: Vec<String>,
@@ -1101,13 +1122,6 @@ impl Game {
         let icon_bot = load_ui("ui/icon_bot.png");
         let heads: Vec<Option<Image>> = (0..LOBBY_CHARS.len()).map(|i| load_ui(&format!("ui/heads/head_{:02}.png", i))).collect();
         let redring_strip = load_ui("ui/redring_strip.png");
-        let aura_imgs = [
-            load_ui("ui/aura_crimson.png"),
-            load_ui("ui/aura_gold.png"),
-            load_ui("ui/aura_glitch.png"),
-            load_ui("ui/aura_frost.png"),
-            load_ui("ui/aura_shadow.png"),
-        ];
         let lang_idx = i18n::detect_system_language();
         Ok(Game {
             bank,
@@ -1123,7 +1137,6 @@ impl Game {
             icon_gear,
             icon_info,
             redring_strip,
-            aura_imgs,
             save_path: None,
             progress_path: None,
             progress: crate::progress::PlayerProgress::default(),
@@ -1138,6 +1151,9 @@ impl Game {
             ach_selected: 0,
             shop_tab: 0,
             shop_page: 0,
+            shop_confirm: None,
+            map_previews: Default::default(),
+            cfg_open: false,
             online: OnlineState::default(),
             toast_active: None,
             rooms,
@@ -1337,11 +1353,6 @@ impl Game {
                 l.show_hud = true;
                 l.equipped_pet = self.progress.equipped_pet;
                 l.equipped_aura = self.progress.equipped_aura;
-                l.aura_strip = if self.progress.equipped_aura >= 1 && self.progress.equipped_aura <= 5 {
-                    self.aura_imgs[(self.progress.equipped_aura - 1) as usize].clone()
-                } else {
-                    None
-                };
                 l.graphics_quality = self.graphics_quality;
                 l.screen_shake_enabled = self.screen_shake;
                 l.show_fps = self.show_fps;
@@ -1686,19 +1697,7 @@ impl Game {
 
     fn draw_map_art(&self, out: &mut Frame, room_idx: usize, r: Rect, counter: Option<&str>) {
         use crate::ui::theme as t;
-        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(8, 6, 9, 255));
-        if self.bank.has("spr_mapvote") {
-            let nf = self.bank.frame_count("spr_mapvote").max(1);
-            // Inside the card's frame the picture spans x 4..119, y 16..88.
-            let (ix, iy, iw, ih) = (4.0f32, 16.0f32, 115.0f32, 72.0f32);
-            let us = out.ui_scale().max(1) as f32;
-            let (bw, bh) = (r.2 as f32 * us, r.3 as f32 * us);
-            let sc = (bw / iw).max(bh / ih);
-            let x = r.0 as f32 * us + (bw - iw * sc) * 0.5 - ix * sc;
-            let y = r.1 as f32 * us + (bh - ih * sc) * 0.5 - iy * sc;
-            let clip = ((r.0 as f32 * us) as i32, (r.1 as f32 * us) as i32, ((r.0 + r.2) as f32 * us) as i32, ((r.1 + r.3) as f32 * us) as i32);
-            self.bank.draw_clipped(out, "spr_mapvote", room_idx % nf, x, y, sc, sc, 255, 0xFFFFFFFF, clip);
-        }
+        self.draw_map_picture(out, room_idx, r);
         // Bottom fade with the name.
         for i in 0..8i32 {
             out.ui_fill_rect_raw(r.0, r.1 + r.3 - 30 + i * 2, r.2, 2, t::rgba(6, 4, 7, (40 + i * 22) as u8));
@@ -1711,6 +1710,56 @@ impl Game {
             self.hd_font.draw_in_rect(out, c, (r.0 + r.2 - 8 - cw, r.1 + r.3 - 19, cw, 16), t::T_SMALL, TextAlign::Right, t::TEXT_DIM);
         }
         out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::LINE);
+    }
+
+    /// The map's picture alone, cropped to fill `r`.
+    fn draw_map_picture(&self, out: &mut Frame, room_idx: usize, r: Rect) {
+        use crate::ui::theme as t;
+        out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(8, 6, 9, 255));
+        {
+            let mut cache = self.map_previews.borrow_mut();
+            let img = cache.entry(room_idx).or_insert_with(|| {
+                let room = self.rooms.get(room_idx)?;
+                let b = self.io.read(&format!("ui/map_preview/{}.png", room)).ok()?;
+                Image::decode_png(&b).ok()
+            });
+            if let Some(im) = img.as_ref() {
+                // Crop the picture to the box's shape, then scale it up (pixel-sharp).
+                let us = out.ui_scale().max(1) as f32;
+                let (bw, bh) = (r.2.max(1) as f32, r.3.max(1) as f32);
+                let (iw, ih) = (im.w as f32, im.h as f32);
+                let (sw, sh) = if iw / ih > bw / bh { (ih * bw / bh, ih) } else { (iw, iw * bh / bw) };
+                let sc = bw * us / sw;
+                out.blit(
+                    im,
+                    &Blit {
+                        sx: ((iw - sw) * 0.5) as i32,
+                        sy: ((ih - sh) * 0.5) as i32,
+                        sw: sw as i32,
+                        sh: sh as i32,
+                        dx: r.0 as f32 * us,
+                        dy: r.1 as f32 * us,
+                        xs: sc,
+                        ys: sc,
+                        alpha: 255,
+                        tint: 0xFFFFFFFF,
+                    },
+                );
+                return;
+            }
+        }
+        if self.bank.has("spr_mapvote") {
+            let nf = self.bank.frame_count("spr_mapvote").max(1);
+            // Inside the card's frame the picture spans x 4..119, y 16..88.
+            let (ix, iy, iw, ih) = (4.0f32, 16.0f32, 115.0f32, 72.0f32);
+            let us = out.ui_scale().max(1) as f32;
+            let (bw, bh) = (r.2 as f32 * us, r.3 as f32 * us);
+            let sc = (bw / iw).max(bh / ih);
+            let x = r.0 as f32 * us + (bw - iw * sc) * 0.5 - ix * sc;
+            let y = r.1 as f32 * us + (bh - ih * sc) * 0.5 - iy * sc;
+            let clip = ((r.0 as f32 * us) as i32, (r.1 as f32 * us) as i32, ((r.0 + r.2) as f32 * us) as i32, ((r.1 + r.3) as f32 * us) as i32);
+            self.bank.draw_clipped(out, "spr_mapvote", room_idx % nf, x, y, sc, sc, 255, 0xFFFFFFFF, clip);
+        }
     }
 
     fn blit_lobby_gif_frame(&self, out: &mut Frame, folder: &str, idx: usize) -> bool {
@@ -1782,7 +1831,7 @@ impl Game {
             Scene::Logo => {
                 self.sound.music("mus_logo");
                 self.logo_tick += 1;
-                if tap.is_some() || self.logo_tick >= 165 {
+                if self.logo_tick >= 165 {
                     self.lobby_anim = LobbyAnimState::Idle;
                     self.goto(Scene::Menu);
                     self.sound.music("mus_menu");
@@ -1826,7 +1875,7 @@ impl Game {
                     }
                     LobbyAnimState::Idle => {}
                 }
-                if back_edge {
+                if back_edge && !c.touch_back {
                     if self.exit_confirm_timer > 0 {
                         self.should_exit = true;
                     } else {
@@ -2341,6 +2390,45 @@ impl Game {
             }
             Scene::OfflineSetup => {
                 self.sound.music("mus_menu");
+                if self.cfg_open {
+                    if back_edge {
+                        self.click();
+                        self.cfg_open = false;
+                        return;
+                    }
+                    if let Some(t) = tap {
+                        if hit(OFF_CFG_OK, t) {
+                            self.click();
+                            self.cfg_open = false;
+                        } else if let Some(d) = crate::ui::theme::segment_hit(OFFLINE_DIFF_SEG, 4, t) {
+                            self.select_sfx();
+                            self.match_cfg.difficulty = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness][d];
+                        } else {
+                            // Only the - and + buttons change a value; the label does nothing.
+                            for row_idx in 0..3usize {
+                                let st = offline_stepper_rect(row_idx);
+                                let dir = if hit(crate::ui::theme::stepper_minus(st), t) {
+                                    -1
+                                } else if hit(crate::ui::theme::stepper_plus(st), t) {
+                                    1
+                                } else {
+                                    0
+                                };
+                                if dir != 0 {
+                                    self.select_sfx();
+                                    let m = &mut self.match_cfg;
+                                    match row_idx {
+                                        0 => m.survivor_count = (m.survivor_count as i32 + dir).clamp(1, 8) as usize,
+                                        1 => m.round_seconds = (m.round_seconds + dir * 30).clamp(60, 300),
+                                        _ => m.exe_speed_pct = (m.exe_speed_pct as i32 + dir * 5).clamp(75, 125) as u8,
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    return;
+                }
                 if back_edge {
                     self.click();
                     self.active_slider = None;
@@ -2353,77 +2441,27 @@ impl Game {
                         self.click();
                         self.active_slider = None;
                         self.goto(Scene::ModeSelect);
-                        return;
                     } else if hit(OFFLINE_MAP_PREV, t) {
                         self.select_sfx();
                         self.selected_map_idx = (self.selected_map_idx + n_maps - 1) % n_maps;
                         self.map_page = self.selected_map_idx / 3;
-                        return;
                     } else if hit(OFFLINE_MAP_NEXT, t) {
                         self.select_sfx();
                         self.selected_map_idx = (self.selected_map_idx + 1) % n_maps;
                         self.map_page = self.selected_map_idx / 3;
-                        return;
-                    } else if hit(OFFLINE_MAP_ART, t) {
-                        // The picture itself opens the grid of every map.
+                    } else if hit(OFFLINE_SETTINGS_BTN, t) {
                         self.click();
-                        self.active_slider = None;
-                        self.goto(Scene::Maps);
-                        self.play_lobby_music();
-                        return;
+                        self.cfg_open = true;
                     } else if hit(OFFLINE_START_BTN, t) {
                         self.click();
                         self.flash_rect(OFFLINE_START_BTN);
-                        // The escape ring and map hazards are part of every match.
+                        // Escape ring, hazards and ring respawn are part of every match.
                         self.match_cfg.escape_ring_enabled = true;
                         self.match_cfg.hazards_enabled = true;
+                        self.match_cfg.rings_respawn = true;
                         self.active_slider = None;
                         self.goto(Scene::Chars);
                         self.play_lobby_music();
-                        return;
-                    } else if let Some(d) = crate::ui::theme::segment_hit(OFFLINE_DIFF_SEG, 4, t) {
-                        self.select_sfx();
-                        self.match_cfg.difficulty = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness][d];
-                        return;
-                    }
-                    // Three steppers, then three switches, down the right side.
-                    for row_idx in 0..3usize {
-                        let ry = offline_row_y(row_idx);
-                        let st: Rect = (OFFLINE_ROW_X + OFFLINE_ROW_W - 102, ry + 2, 98, 22);
-                        let minus_r = crate::ui::theme::stepper_minus(st);
-                        let row_r: Rect = (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26);
-                        if hit(minus_r, t) {
-                            self.select_sfx();
-                            match row_idx {
-                                0 => self.match_cfg.survivor_count = self.match_cfg.survivor_count.saturating_sub(1).max(1),
-                                1 => self.match_cfg.round_seconds = (self.match_cfg.round_seconds - 30).max(60),
-                                _ => self.match_cfg.exe_speed_pct = self.match_cfg.exe_speed_pct.saturating_sub(10).max(80),
-                            }
-                            return;
-                        } else if hit(row_r, t) {
-                            self.select_sfx();
-                            match row_idx {
-                                0 => self.match_cfg.survivor_count = (self.match_cfg.survivor_count + 1).min(8),
-                                1 => self.match_cfg.round_seconds = (self.match_cfg.round_seconds + 30).min(300),
-                                _ => self.match_cfg.exe_speed_pct = (self.match_cfg.exe_speed_pct + 10).min(120),
-                            }
-                            return;
-                        }
-                    }
-                    if hit((OFFLINE_ROW_X, offline_row_y(3), OFFLINE_ROW_W, 26), t) {
-                        self.select_sfx();
-                        self.match_cfg.rings_respawn = !self.match_cfg.rings_respawn;
-                        return;
-                    }
-                    if hit((OFFLINE_ROW_X, offline_row_y(4), OFFLINE_ROW_W, 26), t) {
-                        self.select_sfx();
-                        self.match_cfg.demonization_enabled = !self.match_cfg.demonization_enabled;
-                        return;
-                    }
-                    if hit((OFFLINE_ROW_X, offline_row_y(5), OFFLINE_ROW_W, 26), t) {
-                        self.select_sfx();
-                        self.match_cfg.red_rings_enabled = !self.match_cfg.red_rings_enabled;
-                        return;
                     }
                 }
             }
@@ -2962,6 +3000,26 @@ impl Game {
                     self.goto(Scene::Menu);
                     return;
                 }
+                if let Some(id) = self.shop_confirm {
+                    if back_edge {
+                        self.click();
+                        self.shop_confirm = None;
+                    } else if let Some(t) = tap {
+                        if hit(SHOP_CONFIRM_YES, t) {
+                            self.shop_confirm = None;
+                            if self.progress.buy_or_equip(id) {
+                                self.sound.sfx("snd_cash");
+                                self.save_progress();
+                            } else {
+                                self.select_sfx();
+                            }
+                        } else if hit(SHOP_CONFIRM_NO, t) || !hit(SHOP_CONFIRM_PANEL, t) {
+                            self.click();
+                            self.shop_confirm = None;
+                        }
+                    }
+                    return;
+                }
                 if let Some(t) = tap {
                     if hit(TOP_BACK_BTN, t) || hit((6, 6, 48, 42), t) {
                         self.click();
@@ -3002,8 +3060,12 @@ impl Game {
                                 let card: Rect = (254 + col * 108, 96 + row * 46, 104, 42);
                                 if hit(card, t) {
                                     let was_owned = self.progress.owned_items.contains(it.id);
-                                    if self.progress.buy_or_equip(it.id) {
-                                        self.sound.sfx(if was_owned { "snd_menu_press" } else { "snd_cash" });
+                                    if !was_owned && it.price > 0 {
+                                        // Buying always asks first; equipping does not.
+                                        self.select_sfx();
+                                        self.shop_confirm = Some(it.id);
+                                    } else if self.progress.buy_or_equip(it.id) {
+                                        self.sound.sfx("snd_menu_press");
                                         self.save_progress();
                                     } else {
                                         self.select_sfx();
@@ -3648,35 +3710,6 @@ impl Game {
         out.ui_rect_outline(r.0, r.1, r.2, r.3, pack(225, 52, 70, 245));
     }
 
-    /// Renders a live 16-frame animated Particle Aura preview with additive blending centered at `(cx, cy)` logical px.
-    fn draw_aura_preview(&self, out: &mut Frame, aura_id: u8, cx: i32, cy: i32, size: i32) {
-        if aura_id >= 1 && aura_id <= 5 {
-            if let Some(ref strip) = self.aura_imgs[(aura_id - 1) as usize] {
-                let us = out.ui_scale() as f32;
-                let fh = strip.h.max(1) as i32;
-                let n = (strip.w as i32 / fh).max(1);
-                let fidx = ((self.frame_no as i32 / 3) % n) as i32;
-                let px_size = size as f32 * us;
-                let sc = px_size / fh as f32;
-                out.blit_additive(
-                    strip,
-                    &Blit {
-                        sx: fidx * fh,
-                        sy: 0,
-                        sw: fh,
-                        sh: fh,
-                        dx: cx as f32 * us - px_size * 0.5,
-                        dy: cy as f32 * us - px_size * 0.5,
-                        xs: sc,
-                        ys: sc,
-                        alpha: 245,
-                        tint: 0xFFFFFFFF,
-                    },
-                );
-            }
-        }
-    }
-
     pub fn render(&self, out: &mut Frame) {
         if self.scene == Scene::Play {
             out.ensure_size(SCREEN_W, SCREEN_H);
@@ -3711,7 +3744,8 @@ impl Game {
                 }
                 let tc = (alpha << 24) | 0x00F4E8EE;
                 self.hd_font.draw_centered(out, "EAQUEL STUDIOS", 240, 186, crate::ui::theme::T_TITLE, tc);
-                let sub = if self.is_tr() { "sunar" } else { "presents" };
+                // Studio credit stays in English in every language.
+                let sub = "presents";
                 self.hd_font.draw_centered(out, sub, 240, 204, crate::ui::theme::T_SMALL, (alpha << 24) | (crate::ui::theme::TEXT_MUTED & 0x00FFFFFF));
             }
             Scene::Menu => {
@@ -4339,66 +4373,48 @@ impl Game {
                 t::button(out, f, LOCK_BTN, &bl, bs);
             }
             Scene::OfflineSetup => {
-                use crate::ui_pack::UiPack;
+                use crate::ui::theme as t;
                 let is_tr = self.is_tr();
-                let on_off = |b: bool| if b { self.tr(Key::On) } else { self.tr(Key::Off) };
-                self.draw_crimson_bg(out, 118);
-                self.draw_fs_header(
-                    out,
-                    if is_tr { "MAÇ AYARLARI" } else { "MATCH SETTINGS" },
-                    None,
-                );
+                let f = &self.hd_font;
+                // The chosen map fills the screen; arrows switch it.
+                let n_maps = self.rooms.len().max(1);
+                let map_idx = self.selected_map_idx % n_maps;
+                self.draw_map_picture(out, map_idx, OFFLINE_MAP_ART);
+                for i in 0..12i32 {
+                    out.ui_fill_rect_raw(0, i * 3, SCREEN_W as i32, 3, t::rgba(4, 2, 4, (190 - i * 15) as u8));
+                }
+                let name = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
+                f.draw_in_rect(out, &t::upper(&name, is_tr), (60, 6, 360, 20), t::T_TITLE, TextAlign::Center, t::TEXT);
+                f.draw_in_rect(out, &format!("{}/{}", map_idx + 1, n_maps), (400, 8, 72, 16), t::T_SMALL, TextAlign::Right, t::TEXT_DIM);
+                out.ui_fill_rect_raw(0, 212, SCREEN_W as i32, 58, t::rgba(4, 2, 4, 150));
+                t::button(out, f, TOP_BACK_BTN, "<", t::Btn::Secondary);
+                t::button(out, f, OFFLINE_MAP_PREV, "<", t::Btn::Secondary);
+                t::button(out, f, OFFLINE_MAP_NEXT, ">", t::Btn::Secondary);
+                t::button(out, f, OFFLINE_SETTINGS_BTN, if is_tr { "Maç Ayarları" } else { "Match Settings" }, t::Btn::Secondary);
+                t::button(out, f, OFFLINE_START_BTN, if is_tr { "Oyna" } else { "Play" }, t::Btn::Primary);
 
-                {
-                    use crate::ui::theme as t;
-                    let f = &self.hd_font;
-                    let _ = on_off;
-                    // Left: the map, large, with arrows on it; bot difficulty under it.
-                    let n_maps = self.rooms.len().max(1);
-                    let map_idx = self.selected_map_idx % n_maps;
-                    self.draw_map_art(out, map_idx, OFFLINE_MAP_ART, Some(&format!("{}/{}", map_idx + 1, n_maps)));
-                    t::button(out, f, OFFLINE_MAP_PREV, "<", t::Btn::Secondary);
-                    t::button(out, f, OFFLINE_MAP_NEXT, ">", t::Btn::Secondary);
-                    t::caption(out, f, (14, 222, 220, 12), &t::upper(if is_tr { "Bot zorluğu" } else { "Bot difficulty" }, is_tr));
-                    let diffs = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness];
-                    let sel = diffs.iter().position(|d| *d == self.match_cfg.difficulty).unwrap_or(1);
-                    let labels: Vec<&str> = diffs.iter().map(|d| difficulty_title(*d, is_tr)).collect();
-                    t::segmented(out, f, OFFLINE_DIFF_SEG, &labels, sel);
-
-                    // Right: rules, then the next step.
-                    t::caption(out, f, (OFFLINE_ROW_X + 2, 36, 200, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
+                if self.cfg_open {
+                    out.ui_fill_rect_raw(0, 0, SCREEN_W as i32, SCREEN_H as i32, t::rgba(0, 0, 0, 185));
+                    crate::ui_pack::UiPack::draw_crimson_panel(out, OFF_CFG_PANEL, pack(225, 52, 70, 255));
+                    let p = OFF_CFG_PANEL;
+                    f.draw_in_rect(out, &t::upper(if is_tr { "Maç ayarları" } else { "Match settings" }, is_tr), (p.0, p.1 + 6, p.2, 18), t::T_HEAD, TextAlign::Center, t::TEXT);
+                    let m = &self.match_cfg;
                     let steppers = [
-                        (self.tr(Key::Survivors), format!("{} + 1", self.match_cfg.survivor_count)),
-                        (self.tr(Key::RoundTime), format!("{}:{:02}", self.match_cfg.round_seconds / 60, self.match_cfg.round_seconds % 60)),
-                        (if is_tr { "EXE hızı" } else { "EXE speed" }, format!("%{}", self.match_cfg.exe_speed_pct)),
+                        (if is_tr { "Kurtulan" } else { "Survivors" }, format!("{} vs 1", m.survivor_count)),
+                        (self.tr(Key::RoundTime), format!("{}:{:02}", m.round_seconds / 60, m.round_seconds % 60)),
+                        (if is_tr { "EXE hızı" } else { "EXE speed" }, self.pct(m.exe_speed_pct)),
                     ];
                     for (ri, (lbl, val)) in steppers.iter().enumerate() {
                         let ry = offline_row_y(ri);
-                        t::row(out, f, (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26), lbl, 100);
-                        t::stepper(out, f, (OFFLINE_ROW_X + OFFLINE_ROW_W - 102, ry + 2, 98, 22), val);
+                        t::row(out, f, (OFFLINE_ROW_X, ry, OFFLINE_ROW_W, 26), lbl, 150);
+                        t::stepper(out, f, offline_stepper_rect(ri), val);
                     }
-                    UiPack::draw_checkbox(
-                        out,
-                        f,
-                        (OFFLINE_ROW_X, offline_row_y(3), OFFLINE_ROW_W, 26),
-                        self.match_cfg.rings_respawn,
-                        if is_tr { "Yüzükler yenilensin" } else { "Rings respawn" },
-                    );
-                    UiPack::draw_checkbox(
-                        out,
-                        f,
-                        (OFFLINE_ROW_X, offline_row_y(4), OFFLINE_ROW_W, 26),
-                        self.match_cfg.demonization_enabled,
-                        if is_tr { "Şeytanlaşma" } else { "Demonization" },
-                    );
-                    UiPack::draw_checkbox(
-                        out,
-                        f,
-                        (OFFLINE_ROW_X, offline_row_y(5), OFFLINE_ROW_W, 26),
-                        self.match_cfg.red_rings_enabled,
-                        if is_tr { "Kırmızı yüzükler" } else { "Red rings" },
-                    );
-                    t::button(out, f, OFFLINE_START_BTN, if is_tr { "Karakter Seç" } else { "Pick Character" }, t::Btn::Primary);
+                    t::caption(out, f, (OFFLINE_ROW_X + 2, OFFLINE_DIFF_SEG.1 - 14, 200, 12), &t::upper(if is_tr { "Bot zorluğu" } else { "Bot difficulty" }, is_tr));
+                    let diffs = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard, Difficulty::Madness];
+                    let sel = diffs.iter().position(|d| *d == m.difficulty).unwrap_or(1);
+                    let labels: Vec<&str> = diffs.iter().map(|d| difficulty_title(*d, is_tr)).collect();
+                    t::segmented(out, f, OFFLINE_DIFF_SEG, &labels, sel);
+                    t::button(out, f, OFF_CFG_OK, if is_tr { "Onayla" } else { "Confirm" }, t::Btn::Primary);
                 }
             }
             Scene::Options => {
@@ -5342,13 +5358,7 @@ impl Game {
                                 self.hd_font.draw_in_rect(out, "-", (px, py, 32, 32), 11.0, TextAlign::Center, pack(175, 120, 130, 255));
                             }
                         }
-                        crate::progress::ShopCategory::Aura => {
-                            if it.value == 0 {
-                                self.hd_font.draw_in_rect(out, "-", (px, py, 32, 32), 11.0, TextAlign::Center, pack(175, 120, 130, 255));
-                            } else {
-                                self.draw_aura_preview(out, it.value, px + 16, py + 16, 30);
-                            }
-                        }
+                        crate::progress::ShopCategory::Aura => {}
                         crate::progress::ShopCategory::Icon => {
                             self.draw_profile_icon(out, it.value, (px + 2, py + 2, 28, 28));
                         }
@@ -5390,6 +5400,25 @@ impl Game {
                         crate::ui::theme::button(out, &self.hd_font, r, &txt, crate::ui::theme::Btn::Secondary);
                     }
                     self.hd_font.draw_in_rect(out, &format!("{}/{}", page + 1, pages), (320, 238, 80, 18), 8.6, TextAlign::Center, pack(255, 232, 236, 255));
+                }
+                if items.is_empty() {
+                    let msg = if is_tr { "Yeni auralar yakında" } else { "New auras coming soon" };
+                    self.hd_font.draw_in_rect(out, msg, (254, 140, 212, 30), 9.5, TextAlign::Center, crate::ui::theme::TEXT_MUTED);
+                }
+                if let Some(id) = self.shop_confirm {
+                    if let Some(it) = crate::progress::SHOP_ITEMS.iter().find(|s| s.id == id) {
+                        use crate::ui::theme as t;
+                        out.ui_fill_rect_raw(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(0, 0, 0, 170));
+                        crate::ui_pack::UiPack::draw_crimson_panel(out, SHOP_CONFIRM_PANEL, pack(225, 52, 70, 255));
+                        let p = SHOP_CONFIRM_PANEL;
+                        let nm = if is_tr { it.name_tr } else { it.name_en };
+                        let q = if is_tr { format!("{} satın alınsın mı?", nm) } else { format!("Buy {}?", nm) };
+                        self.hd_font.draw_wrapped(out, &q, (p.0 + 12, p.1 + 12, p.2 - 24, 32), 10.0, 1.0, TextAlign::Center, t::TEXT);
+                        self.draw_red_ring(out, p.0 + p.2 / 2 - 18, p.1 + 58, 14);
+                        self.hd_font.draw_in_rect(out, &format!("{}", it.price), (p.0 + p.2 / 2 - 8, p.1 + 49, 60, 18), 11.0, TextAlign::Left, pack(120, 250, 175, 255));
+                        t::button(out, &self.hd_font, SHOP_CONFIRM_NO, if is_tr { "Vazgeç" } else { "Cancel" }, t::Btn::Secondary);
+                        t::button(out, &self.hd_font, SHOP_CONFIRM_YES, if is_tr { "Satın al" } else { "Buy" }, t::Btn::Primary);
+                    }
                 }
             }
             Scene::Maps => {
@@ -5460,9 +5489,6 @@ impl Game {
                 };
                 self.hd_font.draw_in_rect(out, role_lbl, (34, 73, 88, 13), crate::ui::theme::T_SMALL, TextAlign::Center, crate::ui::theme::TEXT_DIM);
 
-                if self.progress.equipped_aura >= 1 {
-                    self.draw_aura_preview(out, self.progress.equipped_aura, 78, 164, 94);
-                }
                 let art = showcase_sprite(self.chosen);
                 let af = self.bank.anim_frame(art, self.frame_no as f32, 1.0);
                 self.bank.draw_fit_box(out, art, af, 22, 92, 112, 126, 1.0, 0xFFFFFFFF);
@@ -6057,25 +6083,33 @@ mod tests {
         assert_eq!(g.scene, Scene::ModeSelect);
         g.tick(&tap((MODE_OFFLINE_CARD.0 + 40) as f32, (MODE_OFFLINE_CARD.1 + 40) as f32));
         assert_eq!(g.scene, Scene::OfflineSetup);
-        g.tick(&tap((OFFLINE_MAP_ART.0 + 100) as f32, (OFFLINE_MAP_ART.1 + 20) as f32));
-        assert_eq!(g.scene, Scene::Maps);
-        // Back from Maps -> OfflineSetup -> Continue -> Chars
-        g.tick(&tap((TOP_BACK_BTN.0 + 10) as f32, (TOP_BACK_BTN.1 + 10) as f32));
+        // Tapping the map picture does nothing; the arrows switch maps.
+        g.tick(&tap(240.0, 120.0));
         assert_eq!(g.scene, Scene::OfflineSetup);
+        let m0 = g.selected_map_idx;
+        g.tick(&tap((OFFLINE_MAP_NEXT.0 + 10) as f32, (OFFLINE_MAP_NEXT.1 + 10) as f32));
+        assert_ne!(g.selected_map_idx, m0);
+        // Match settings: only - and + change values, the label does nothing.
+        g.tick(&tap((OFFLINE_SETTINGS_BTN.0 + 20) as f32, (OFFLINE_SETTINGS_BTN.1 + 10) as f32));
+        assert!(g.cfg_open);
+        let n0 = g.match_cfg.survivor_count;
+        g.tick(&tap((OFFLINE_ROW_X + 20) as f32, (offline_row_y(0) + 10) as f32));
+        assert_eq!(g.match_cfg.survivor_count, n0);
+        let pl = crate::ui::theme::stepper_plus(offline_stepper_rect(0));
+        g.tick(&tap((pl.0 + 5) as f32, (pl.1 + 5) as f32));
+        assert_eq!(g.match_cfg.survivor_count, (n0 + 1).min(8));
+        let mi = crate::ui::theme::stepper_minus(offline_stepper_rect(2));
+        for _ in 0..10 {
+            g.tick(&tap((mi.0 + 5) as f32, (mi.1 + 5) as f32));
+        }
+        assert_eq!(g.match_cfg.exe_speed_pct, 75);
+        g.tick(&tap((OFF_CFG_OK.0 + 20) as f32, (OFF_CFG_OK.1 + 10) as f32));
+        assert!(!g.cfg_open);
         g.tick(&tap((OFFLINE_START_BTN.0 + 20) as f32, (OFFLINE_START_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Chars);
         // Back from character choice returns to the match settings it came from
         g.tick(&tap((TOP_BACK_BTN.0 + 10) as f32, (TOP_BACK_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::OfflineSetup);
-        g.tick(&tap((OFFLINE_MAP_ART.0 + 100) as f32, (OFFLINE_MAP_ART.1 + 20) as f32));
-        assert_eq!(g.scene, Scene::Maps);
-        // Tapping map card 1 highlights it without leaving the list
-        g.tick(&tap((MAP_CARDS[1].0 + 20) as f32, (MAP_CARDS[1].1 + 20) as f32));
-        assert_eq!(g.scene, Scene::Maps);
-        // The Select button (bottom right) confirms it and goes back to the match settings
-        g.tick(&tap((MAP_SELECT_BTN.0 + 40) as f32, (MAP_SELECT_BTN.1 + 10) as f32));
-        assert_eq!(g.scene, Scene::OfflineSetup);
-        assert_eq!(g.selected_map_idx, g.map_page * 3 + 1);
         g.tick(&tap((OFFLINE_START_BTN.0 + 20) as f32, (OFFLINE_START_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Chars);
         g.tick(&tap((CHAR_PLAY_BTN.0 + 20) as f32, (CHAR_PLAY_BTN.1 + 10) as f32));
@@ -6360,8 +6394,8 @@ mod tests {
         assert!(g.progress.mercoins >= 350, "Unlocks must award Mercoins");
         assert!(g.progress.buy_or_equip("pet_moonwater"), "Must be able to buy & equip Moonwater Pet");
         assert_eq!(g.progress.equipped_pet, 1);
-        assert!(g.progress.buy_or_equip("aura_crimson"), "Must be able to buy & equip Crimson Aura");
-        assert_eq!(g.progress.equipped_aura, 1);
+        assert!(!g.progress.buy_or_equip("aura_crimson"), "Old auras are gone");
+        assert_eq!(g.progress.equipped_aura, 0);
         assert!(g.progress.buy_or_equip("icon_1"), "Must be able to buy & equip Tails Emblem");
         assert_eq!(g.progress.equipped_icon, 1);
 
@@ -6399,7 +6433,7 @@ mod tests {
         {
             let lvl = g.level.as_mut().unwrap();
             assert_eq!(lvl.equipped_pet, 1);
-            assert_eq!(lvl.equipped_aura, 1);
+            assert_eq!(lvl.equipped_aura, 0);
             lvl.actors[0].p.x = 4080.0;
             lvl.actors[0].p.y = 690.0;
             lvl.actors[0].p.xspd = 6.0;
@@ -6583,9 +6617,6 @@ mod tests {
             assert!(g.ui.ico_about_off[i].is_some() && g.ui.ico_about_on[i].is_some(), "about tab icon {i} missing");
         }
         assert!(g.redring_strip.is_some(), "redring_strip.png must load");
-        for (i, a) in g.aura_imgs.iter().enumerate() {
-            assert!(a.is_some(), "aura_imgs[{i}] must load");
-        }
 
         // 2. Verify room_fartzone is completely removed (clean 20 maps!)
         assert_eq!(g.rooms.len(), 20, "Must have exactly 20 clean maps (room_fartzone removed)");
@@ -6714,8 +6745,8 @@ mod tests {
 
         // 8. Crimson Shop ([48] glossy crimson glass orbs + Shopkeeper!)
         assert!(g.progress.buy_or_equip("pet_chao"));
-        assert!(g.progress.buy_or_equip("aura_crimson"));
-        assert_eq!(g.progress.equipped_aura, 1);
+        assert!(!g.progress.buy_or_equip("aura_crimson"));
+        assert_eq!(g.progress.equipped_aura, 0);
         g.scene = Scene::Shop;
         g.shop_tab = 0; // Pets
         g.shop_page = 0;
@@ -6747,8 +6778,7 @@ mod tests {
             let lvl = g.level.as_mut().unwrap();
             assert!(lvl.show_fps, "Level must inherit show_fps from Game settings");
             assert!(!lvl.screen_shake_enabled, "Level must inherit screen_shake from Game settings");
-            assert_eq!(lvl.equipped_aura, 1);
-            assert!(lvl.aura_strip.is_some(), "In-game Level must load equipped Particle Aura strip");
+            assert_eq!(lvl.equipped_aura, 0);
             assert_eq!(lvl.equipped_pet, 3);
             lvl.time_left = 120 * 60;
             lvl.update(&InputState::default(), Pressed::default());
@@ -6791,7 +6821,7 @@ mod tests {
         g.progress.toast_queue.clear();
         g.toast_active = None;
         g.progress.buy_or_equip("pet_chao");
-        g.progress.buy_or_equip("aura_crimson");
+        let _ = g.progress.buy_or_equip("aura_crimson");
 
         // 01 & 02: Menu Normal + EXE Glitch (960x540 HD)
         g.scene = Scene::Menu;
@@ -6963,7 +6993,7 @@ mod tests {
         g.toast_active = None;
         g.progress.buy_or_equip("icon_crimson");
         g.progress.buy_or_equip("pet_chao");
-        g.progress.buy_or_equip("aura_crimson");
+        let _ = g.progress.buy_or_equip("aura_crimson");
 
         // 1. Assert 55/55 achievement icons, 20/20 shop icons, mode icons & all 4 Lobby GIF clips exist!
         assert_eq!(g.ui.ach_icons.len(), 55);

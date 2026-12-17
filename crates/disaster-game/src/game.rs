@@ -7034,8 +7034,9 @@ mod tests {
         // Choosing "with password" asks for it straight away: "1234".
         g.tick(&tap((CR_VIS.0 + CR_VIS.2 - 40) as f32, (CR_VIS.1 + 10) as f32));
         assert_eq!(g.kb_target, Some(KbTarget::CreateRoomPassword));
-        for px in [71.0f32, 108.0, 145.0, 182.0] {
-            g.tick(&tap(px, 106.0));
+        for ci in 0..4 {
+            let k = kb_key_rect(0, ci, 96);
+            g.tick(&tap((k.0 + k.2 / 2) as f32, (k.1 + k.3 / 2) as f32));
         }
         g.tick(&tap(360.0, 232.0)); // OK
         assert_eq!(g.online.create_password, "1234");
@@ -7075,8 +7076,9 @@ mod tests {
         assert!(g.join_err.is_some(), "Wrong room password must set join_err");
         assert_eq!(g.scene, Scene::ServerBrowser);
         g.tick(&tap(230.0, 232.0)); // Clear
-        for px in [71.0f32, 108.0, 145.0, 182.0] {
-            g.tick(&tap(px, 106.0));
+        for ci in 0..4 {
+            let k = kb_key_rect(0, ci, 96);
+            g.tick(&tap((k.0 + k.2 / 2) as f32, (k.1 + k.3 / 2) as f32));
         }
         g.tick(&tap(360.0, 232.0)); // OK
         assert_eq!(g.scene, Scene::OnlineLobby);

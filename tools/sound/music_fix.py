@@ -29,7 +29,9 @@ pk=np.abs(a).max(); target=10**(-1.0/20); g=1.0
 if pk>target: g=target/pk; a*=g; notes.append(f'headroom {20*np.log10(g):.1f} dB')
 raw=a.astype(np.float32).tobytes()
 out=f'/home/user/mus/new/{name}.opus'
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar','48000','-i','-','-c:a','libopus','-b:a','96k','-vbr','on','-application','audio',out],input=raw,check=True)
+br=int(subprocess.run(['ffprobe','-v','error','-show_entries','format=bit_rate','-of','csv=p=0',src],capture_output=True,text=True).stdout.strip() or 96000)
+BR=str(max(64,min(112,round(br/1000/8)*8)))+'k'
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar','48000','-i','-','-c:a','libopus','-b:a',BR,'-vbr','on','-application','audio',out],input=raw,check=True)
 def mp3(x,path):
   subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar','48000','-i','-','-b:a','96k',path],input=np.ascontiguousarray(x,np.float32).tobytes(),check=True)
 L=48000*3

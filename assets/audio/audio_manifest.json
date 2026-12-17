@@ -7,10 +7,10 @@
       "bank": "music",
       "path": "music/mus_act9.opus",
       "stream": true,
-      "volume": 0.29,
+      "volume": 0.329,
       "channels": 2,
-      "duration": 107.126,
-      "bytes": 1105265,
+      "duration": 106.84,
+      "bytes": 1083900,
       "src": "mp3"
     },
     {
@@ -18,10 +18,10 @@
       "bank": "music",
       "path": "music/mus_act9_chase.opus",
       "stream": true,
-      "volume": 0.42,
+      "volume": 0.487,
       "channels": 2,
-      "duration": 107.126,
-      "bytes": 1074910,
+      "duration": 107.02,
+      "bytes": 1053601,
       "src": "mp3"
     },
     {
@@ -29,10 +29,10 @@
       "bank": "music",
       "path": "music/mus_angelisland.opus",
       "stream": true,
-      "volume": 0.27,
+      "volume": 0.368,
       "channels": 2,
-      "duration": 219.958,
-      "bytes": 2520397,
+      "duration": 219.48,
+      "bytes": 2720253,
       "src": "mp3"
     },
     {
@@ -42,8 +42,8 @@
       "stream": true,
       "volume": 0.57,
       "channels": 1,
-      "duration": 63.242,
-      "bytes": 377197,
+      "duration": 63.18,
+      "bytes": 423994,
       "src": "ogg"
     },
     {
@@ -53,8 +53,8 @@
       "stream": true,
       "volume": 0.55,
       "channels": 2,
-      "duration": 99.306,
-      "bytes": 1037840
+      "duration": 98.87,
+      "bytes": 830608
     },
     {
       "id": "mus_chase_exe",
@@ -63,8 +63,8 @@
       "stream": true,
       "volume": 0.58,
       "channels": 2,
-      "duration": 118.007,
-      "bytes": 1338304
+      "duration": 117.77,
+      "bytes": 1205572
     },
     {
       "id": "mus_chase_exeller",
@@ -73,8 +73,8 @@
       "stream": true,
       "volume": 0.54,
       "channels": 2,
-      "duration": 93.107,
-      "bytes": 1058590
+      "duration": 92.93,
+      "bytes": 955952
     },
     {
       "id": "mus_chase_exetior",
@@ -83,28 +83,28 @@
       "stream": true,
       "volume": 0.58,
       "channels": 2,
-      "duration": 150.006,
-      "bytes": 1653153
+      "duration": 149.94,
+      "bytes": 1500787
     },
     {
       "id": "mus_chase_rewrite",
       "path": "music/mus_chase_rewrite.opus",
       "bank": "music",
       "stream": true,
-      "volume": 0.46,
+      "volume": 0.481,
       "channels": 2,
-      "duration": 121.107,
-      "bytes": 1346432
+      "duration": 120.94,
+      "bytes": 1217006
     },
     {
       "id": "mus_darktower",
       "bank": "music",
       "path": "music/mus_darktower.opus",
       "stream": true,
-      "volume": 0.26,
+      "volume": 0.312,
       "channels": 2,
-      "duration": 354.691,
-      "bytes": 3505317,
+      "duration": 354.12,
+      "bytes": 3461793,
       "src": "mp3"
     },
     {
@@ -112,10 +112,10 @@
       "bank": "music",
       "path": "music/mus_darktower_chase.opus",
       "stream": true,
-      "volume": 0.41,
+      "volume": 0.508,
       "channels": 2,
-      "duration": 168.546,
-      "bytes": 1643452,
+      "duration": 168.54,
+      "bytes": 1627170,
       "src": "mp3"
     },
     {
@@ -123,10 +123,10 @@
       "bank": "music",
       "path": "music/mus_deserttown.opus",
       "stream": true,
-      "volume": 0.33,
+      "volume": 0.371,
       "channels": 2,
-      "duration": 173.773,
-      "bytes": 2057527,
+      "duration": 172.02,
+      "bytes": 2324698,
       "src": "mp3"
     },
     {
@@ -134,10 +134,10 @@
       "bank": "music",
       "path": "music/mus_deserttown_chase.opus",
       "stream": true,
-      "volume": 0.37,
+      "volume": 0.444,
       "channels": 2,
-      "duration": 90.543,
-      "bytes": 904029,
+      "duration": 90.31,
+      "bytes": 890989,
       "src": "mp3"
     },
     {
@@ -147,8 +147,8 @@
       "stream": true,
       "volume": 0.28,
       "channels": 2,
-      "duration": 338.043,
-      "bytes": 4078277,
+      "duration": 337.87,
+      "bytes": 4524114,
       "src": "ogg"
     },
     {
@@ -156,10 +156,10 @@
       "bank": "music",
       "path": "music/mus_dotdotdot_chase.opus",
       "stream": true,
-      "volume": 0.19,
+      "volume": 0.285,
       "channels": 2,
-      "duration": 90.199,
-      "bytes": 851212,
+      "duration": 89.97,
+      "bytes": 757055,
       "src": "mp3"
     },
     {
@@ -167,10 +167,10 @@
       "bank": "music",
       "path": "music/mus_exewin.opus",
       "stream": true,
-      "volume": 0.4,
+      "volume": 0.564,
       "channels": 2,
-      "duration": 15.308,
-      "bytes": 142792,
+      "duration": 14.29,
+      "bytes": 117549,
       "src": "mp3"
     },
     {
@@ -180,8 +180,8 @@
       "stream": true,
       "volume": 0.36,
       "channels": 2,
-      "duration": 299.898,
-      "bytes": 3154158,
+      "duration": 299.27,
+      "bytes": 3369860,
       "src": "mp3"
     },
     {
@@ -189,10 +189,10 @@
       "bank": "music",
       "path": "music/mus_hauntdream_chase.opus",
       "stream": true,
-      "volume": 0.36,
+      "volume": 0.364,
       "channels": 2,
-      "duration": 80.231,
-      "bytes": 728558,
+      "duration": 78.28,
+      "bytes": 624552,
       "src": "mp3"
     },
     {
@@ -200,10 +200,10 @@
       "bank": "music",
       "path": "music/mus_hideandseek2.opus",
       "stream": true,
-      "volume": 0.77,
+      "volume": 0.927,
       "channels": 2,
-      "duration": 216.692,
-      "bytes": 2318716,
+      "duration": 216.54,
+      "bytes": 2487547,
       "src": "mp3"
     },
     {
@@ -211,10 +211,10 @@
       "bank": "music",
       "path": "music/mus_hideandseek2_chase.opus",
       "stream": true,
-      "volume": 0.41,
+      "volume": 0.511,
       "channels": 2,
-      "duration": 89.805,
-      "bytes": 835106,
+      "duration": 89.58,
+      "bytes": 737939,
       "src": "mp3"
     },
     {
@@ -224,8 +224,8 @@
       "stream": true,
       "volume": 0.55,
       "channels": 2,
-      "duration": 300.923,
-      "bytes": 3366633,
+      "duration": 300.86,
+      "bytes": 3646685,
       "src": "ogg"
     },
     {
@@ -233,10 +233,10 @@
       "bank": "music",
       "path": "music/mus_hill_chase.opus",
       "stream": true,
-      "volume": 0.33,
+      "volume": 0.388,
       "channels": 2,
-      "duration": 91.397,
-      "bytes": 924075,
+      "duration": 91.14,
+      "bytes": 912056,
       "src": "mp3"
     },
     {
@@ -246,8 +246,8 @@
       "stream": true,
       "volume": 0.41,
       "channels": 2,
-      "duration": 54.882,
-      "bytes": 551866,
+      "duration": 54.81,
+      "bytes": 547046,
       "src": "mp3"
     },
     {
@@ -255,10 +255,10 @@
       "bank": "music",
       "path": "music/mus_kindandfair_chase.opus",
       "stream": true,
-      "volume": 0.37,
+      "volume": 0.453,
       "channels": 2,
-      "duration": 67.331,
-      "bytes": 700415,
+      "duration": 67.26,
+      "bytes": 693222,
       "src": "mp3"
     },
     {
@@ -266,10 +266,10 @@
       "bank": "music",
       "path": "music/mus_limpcity.opus",
       "stream": true,
-      "volume": 0.26,
+      "volume": 0.411,
       "channels": 2,
-      "duration": 145.718,
-      "bytes": 1609384,
+      "duration": 145.61,
+      "bytes": 1695075,
       "src": "mp3"
     },
     {
@@ -277,10 +277,10 @@
       "bank": "music",
       "path": "music/mus_limpcity_chase.opus",
       "stream": true,
-      "volume": 0.48,
+      "volume": 0.595,
       "channels": 2,
-      "duration": 90.364,
-      "bytes": 923287,
+      "duration": 90.3,
+      "bytes": 897970,
       "src": "mp3"
     },
     {
@@ -288,10 +288,10 @@
       "bank": "music",
       "path": "music/mus_lobby.opus",
       "stream": true,
-      "volume": 0.45,
+      "volume": 0.504,
       "channels": 2,
-      "duration": 20.211,
-      "bytes": 267159,
+      "duration": 20.14,
+      "bytes": 328727,
       "src": "ogg"
     },
     {
@@ -299,10 +299,10 @@
       "bank": "music",
       "path": "music/mus_lobby_epic.opus",
       "stream": true,
-      "volume": 0.19,
+      "volume": 0.244,
       "channels": 2,
-      "duration": 45.83,
-      "bytes": 718973,
+      "duration": 45.76,
+      "bytes": 623241,
       "src": "v110"
     },
     {
@@ -310,10 +310,10 @@
       "bank": "music",
       "path": "music/mus_logo.opus",
       "stream": true,
-      "volume": 0.54,
+      "volume": 0.679,
       "channels": 2,
-      "duration": 6.936,
-      "bytes": 96579,
+      "duration": 6.87,
+      "bytes": 124976,
       "src": "ogg"
     },
     {
@@ -321,10 +321,10 @@
       "bank": "music",
       "path": "music/mus_majinforest.opus",
       "stream": true,
-      "volume": 0.4,
+      "volume": 0.453,
       "channels": 2,
-      "duration": 48.187,
-      "bytes": 602145,
+      "duration": 48.12,
+      "bytes": 700919,
       "src": "mp3"
     },
     {
@@ -334,8 +334,8 @@
       "stream": true,
       "volume": 0.48,
       "channels": 2,
-      "duration": 181.028,
-      "bytes": 1474308,
+      "duration": 180.96,
+      "bytes": 1231891,
       "src": "mp3"
     },
     {
@@ -345,8 +345,8 @@
       "stream": true,
       "volume": 0.65,
       "channels": 1,
-      "duration": 213.363,
-      "bytes": 1275459,
+      "duration": 213.3,
+      "bytes": 1467513,
       "src": "mp3"
     },
     {
@@ -356,8 +356,8 @@
       "stream": true,
       "volume": 0.92,
       "channels": 1,
-      "duration": 63.675,
-      "bytes": 359126,
+      "duration": 63.61,
+      "bytes": 403865,
       "src": "mp3"
     },
     {
@@ -365,10 +365,10 @@
       "bank": "music",
       "path": "music/mus_menu.opus",
       "stream": true,
-      "volume": 0.19,
+      "volume": 0.264,
       "channels": 2,
-      "duration": 73.103,
-      "bytes": 764871,
+      "duration": 73.04,
+      "bytes": 756134,
       "src": "ogg"
     },
     {
@@ -376,10 +376,10 @@
       "bank": "music",
       "path": "music/mus_nastyparadise.opus",
       "stream": true,
-      "volume": 0.3,
+      "volume": 0.302,
       "channels": 2,
-      "duration": 164.996,
-      "bytes": 1753461,
+      "duration": 164.24,
+      "bytes": 1883416,
       "src": "mp3"
     },
     {
@@ -387,10 +387,10 @@
       "bank": "music",
       "path": "music/mus_nastyparadise_chase.opus",
       "stream": true,
-      "volume": 0.4,
+      "volume": 0.416,
       "channels": 2,
-      "duration": 93.977,
-      "bytes": 927300,
+      "duration": 93.97,
+      "bytes": 913873,
       "src": "mp3"
     },
     {
@@ -400,8 +400,8 @@
       "stream": true,
       "volume": 0.63,
       "channels": 2,
-      "duration": 107.318,
-      "bytes": 1214731,
+      "duration": 107.08,
+      "bytes": 1290301,
       "src": "ogg"
     },
     {
@@ -409,10 +409,10 @@
       "bank": "music",
       "path": "music/mus_notperfect_chase.opus",
       "stream": true,
-      "volume": 0.36,
+      "volume": 0.448,
       "channels": 2,
-      "duration": 74.242,
-      "bytes": 711545,
+      "duration": 74.18,
+      "bytes": 704513,
       "src": "ogg"
     },
     {
@@ -420,10 +420,10 @@
       "bank": "music",
       "path": "music/mus_pricelessfreedom.opus",
       "stream": true,
-      "volume": 0.32,
+      "volume": 0.365,
       "channels": 2,
-      "duration": 78.687,
-      "bytes": 878223,
+      "duration": 77.62,
+      "bytes": 931033,
       "src": "mp3"
     },
     {
@@ -433,8 +433,8 @@
       "stream": true,
       "volume": 0.44,
       "channels": 2,
-      "duration": 27.054,
-      "bytes": 264236,
+      "duration": 26.99,
+      "bytes": 258392,
       "src": "mp3"
     },
     {
@@ -442,10 +442,10 @@
       "bank": "music",
       "path": "music/mus_ravimemist.opus",
       "stream": true,
-      "volume": 0.21,
+      "volume": 0.255,
       "channels": 2,
-      "duration": 103.269,
-      "bytes": 1314876,
+      "duration": 103.15,
+      "bytes": 1603334,
       "src": "mp3"
     },
     {
@@ -453,10 +453,10 @@
       "bank": "music",
       "path": "music/mus_ravimemist_chase.opus",
       "stream": true,
-      "volume": 0.32,
+      "volume": 0.404,
       "channels": 2,
-      "duration": 102.942,
-      "bytes": 1048541,
+      "duration": 102.88,
+      "bytes": 1036135,
       "src": "mp3"
     },
     {
@@ -464,10 +464,10 @@
       "bank": "music",
       "path": "music/mus_survwin.opus",
       "stream": true,
-      "volume": 0.42,
+      "volume": 0.532,
       "channels": 2,
-      "duration": 14.542,
-      "bytes": 152589,
+      "duration": 12.11,
+      "bytes": 126700,
       "src": "mp3"
     },
     {
@@ -475,10 +475,10 @@
       "bank": "music",
       "path": "music/mus_timeover.opus",
       "stream": true,
-      "volume": 0.46,
+      "volume": 0.585,
       "channels": 2,
-      "duration": 14.542,
-      "bytes": 217717,
+      "duration": 13.7,
+      "bytes": 177376,
       "src": "v110"
     },
     {
@@ -486,10 +486,10 @@
       "bank": "music",
       "path": "music/mus_torturecave.opus",
       "stream": true,
-      "volume": 0.4,
+      "volume": 0.431,
       "channels": 2,
-      "duration": 239.996,
-      "bytes": 2299074,
+      "duration": 238.38,
+      "bytes": 2224173,
       "src": "ogg"
     },
     {
@@ -497,10 +497,10 @@
       "bank": "music",
       "path": "music/mus_torturecave_chase.opus",
       "stream": true,
-      "volume": 0.38,
+      "volume": 0.503,
       "channels": 2,
-      "duration": 96.805,
-      "bytes": 926502,
+      "duration": 96.74,
+      "bytes": 913874,
       "src": "ogg"
     },
     {
@@ -508,10 +508,10 @@
       "bank": "music",
       "path": "music/mus_volcanovalley.opus",
       "stream": true,
-      "volume": 0.26,
+      "volume": 0.324,
       "channels": 2,
-      "duration": 154.808,
-      "bytes": 1528030,
+      "duration": 154.55,
+      "bytes": 1504947,
       "src": "ogg"
     },
     {
@@ -519,10 +519,10 @@
       "bank": "music",
       "path": "music/mus_volcanovalley_chase.opus",
       "stream": true,
-      "volume": 0.52,
+      "volume": 0.594,
       "channels": 2,
-      "duration": 69.039,
-      "bytes": 665308,
+      "duration": 68.89,
+      "bytes": 654796,
       "src": "mp3"
     },
     {
@@ -532,8 +532,8 @@
       "stream": true,
       "volume": 0.34,
       "channels": 2,
-      "duration": 30.773,
-      "bytes": 515774,
+      "duration": 30.77,
+      "bytes": 452294,
       "src": "v110"
     },
     {
@@ -541,10 +541,10 @@
       "bank": "music",
       "path": "music/mus_weedzone.opus",
       "stream": true,
-      "volume": 0.49,
+      "volume": 0.515,
       "channels": 2,
-      "duration": 95.656,
-      "bytes": 765328,
+      "duration": 95.26,
+      "bytes": 647128,
       "src": "ogg"
     },
     {
@@ -552,10 +552,10 @@
       "bank": "music",
       "path": "music/mus_weedzone_chase.opus",
       "stream": true,
-      "volume": 0.46,
+      "volume": 0.508,
       "channels": 2,
-      "duration": 216.014,
-      "bytes": 1953567,
+      "duration": 215.8,
+      "bytes": 1745024,
       "src": "mp3"
     },
     {
@@ -565,8 +565,8 @@
       "stream": true,
       "volume": 0.69,
       "channels": 2,
-      "duration": 82.188,
-      "bytes": 866428,
+      "duration": 76.69,
+      "bytes": 845231,
       "src": "mp3"
     },
     {
@@ -574,10 +574,10 @@
       "bank": "music",
       "path": "music/mus_youcantrun_chase.opus",
       "stream": true,
-      "volume": 0.24,
+      "volume": 0.339,
       "channels": 2,
-      "duration": 197.072,
-      "bytes": 1938259,
+      "duration": 196.77,
+      "bytes": 1911790,
       "src": "ogg"
     },
     {

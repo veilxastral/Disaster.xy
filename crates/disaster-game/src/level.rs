@@ -985,7 +985,7 @@ impl Level {
             _ => Some("mus_hill".into()),
         });
 
-        let exe_spd_mult = (cfg.exe_speed_pct.clamp(80, 130) as f32) / 100.0;
+        let exe_spd_mult = (cfg.exe_speed_pct.clamp(75, 125) as f32) / 100.0;
         let surv_total = cfg.survivor_count.clamp(1, 8);
         let player_is_exe = player_kind.is_exe();
         let mut actors = Vec::new();

@@ -1,0 +1,60 @@
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+/home/runner/.local/lib/python3.14/site-packages/matplotlib/axes/_axes.py:8647: RuntimeWarning: divide by zero encountered in log10
+  Z = 10. * np.log10(spec)
+evil-laughs-pack ['CC0'] ['Eldritch Grim'] 1 files
+effort-sounds-male-audio-pack ['CC-BY-SA 4.0'] ['VoiceBosch'] 41 files
+damage-sounds-male-audio-pack ['CC-BY-SA 4.0'] ['VoiceBosch'] 22 files
+death-sounds-male-audio-pack ['CC-BY-SA 4.0'] ['VoiceBosch'] 25 files
+female-screams ['CC-BY 3.0', 'CC0'] ['congusbongus'] 1 files
+decode failed __MACOSX_._1.ogg b'[in#0/mpegts @ 0x59aaacb27c40] could not find codec parameters\nError opening input file pipe:0.\nError opening input files: End of file\n'
+decode failed __MACOSX_._2.ogg b'[in#0/mpegts @ 0x651f61a4cc40] could not find codec parameters\nError opening input file pipe:0.\nError opening input files: End of file\n'
+decode failed __MACOSX_._3.ogg b'[in#0/mpegts @ 0x6197a7fa7c40] could not find codec parameters\nError opening input file pipe:0.\nError opening input files: End of file\n'
+decode failed __MACOSX_._4.ogg b'[in#0/mpegts @ 0x5cd9608a1c40] could not find codec parameters\nError opening input file pipe:0.\nError opening input files: End of file\n'
+female-gruntwork-1 ['CC-BY-SA 4.0'] ['PlumpDev'] 1 files
+hurt-sound-effects ['CC0'] ['EZduzziteh'] 6 files
+female-rpg-voice-starter-pack ['CC0'] ['cicifyre'] 1 files
+https://opengameart.org/content/evil-laughs-pack ['CC0'] 19 clips
+https://opengameart.org/content/effort-sounds-male-audio-pack ['CC-BY-SA 4.0'] 41 clips
+https://opengameart.org/content/damage-sounds-male-audio-pack ['CC-BY-SA 4.0'] 22 clips
+https://opengameart.org/content/death-sounds-male-audio-pack ['CC-BY-SA 4.0'] 25 clips
+https://opengameart.org/content/female-screams ['CC-BY 3.0', 'CC0'] 4 clips
+https://opengameart.org/content/female-gruntwork-1 ['CC-BY-SA 4.0'] 37 clips
+https://opengameart.org/content/hurt-sound-effects ['CC0'] 6 clips
+https://opengameart.org/content/female-rpg-voice-starter-pack ['CC0'] 90 clips

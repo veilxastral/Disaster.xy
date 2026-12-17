@@ -321,7 +321,8 @@ impl UiPack {
         let f = frac.clamp(0.0, 1.0);
         let pct_box_w = 34;
         let bar_x = x + 7;
-        let bar_w = (w - 40 - 7).max(20);
+        // Leave room so the knob at 100% never touches the value text.
+        let bar_w = (w - 48 - 7).max(20);
         let cy = y + 6;
         let acc = if is_cyan { t::INFO } else { t::PRIMARY };
         out.ui_fill_rect_raw(bar_x, cy - 1, bar_w, 3, t::rgba(70, 62, 72, 255));

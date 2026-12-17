@@ -206,7 +206,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Prec", "Succ", "Ruolo: Survivor", "Ruolo: Exe", "Avvia",
         "Note Versione", "Tocca Per Continuare"),
     // 8. Russian (Latin translit)
-    pack!("ru", "Russkiy",
+    pack!("ru", "Русский",
         "Igrat", "Nastroyki", "Ekstra", "Ob Igre", "Nazad",
         "Rezhim Igry", "Onlayn", "Skoro", "Zablokirovano", "Offlayn Match",
         "Vyzhivshie", "Boty II", "Vremya", "Koltso Pobega", "Vybor Karty",
@@ -217,7 +217,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Nazad", "Dalee", "Rol: Survivor", "Rol: Exe", "Start",
         "Istoriya Versiy", "Nazhmite Dlya Prodolzh"),
     // 9. Ukrainian
-    pack!("uk", "Ukrainska",
+    pack!("uk", "Українська",
         "Hraty", "Opciyi", "Ekstra", "Pro Hru", "Nazad",
         "Rezhym Hry", "Onlayn", "Skoro", "Zablokovano", "Oflayn Match",
         "Vyzhyvshi", "Boty", "Chas", "Kiltse Vtechi", "Vybir Karty",
@@ -294,7 +294,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Edell", "Seur", "Rooli: Survivor", "Rooli: Exe", "Aloita",
         "Julkaisutiedot", "Jatka Napauttamalla"),
     // 16. Czech
-    pack!("cs", "Cestina",
+    pack!("cs", "Čeština",
         "Hrat", "Nastaveni", "Extra", "O Hre", "Zpet",
         "Rezim Hry", "Online", "Brzy", "Zamceno", "Offline Zapas",
         "Preživsi", "Bot AI", "Cas", "Unikovy Kruh", "Vyber Mapy",
@@ -305,7 +305,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Pred", "Dalsi", "Role: Survivor", "Role: Exe", "Start",
         "Poznamky K Verzi", "Klepni Pro Pokrac"),
     // 17. Slovak
-    pack!("sk", "Slovencina",
+    pack!("sk", "Slovenčina",
         "Hrat", "Nastavenia", "Extra", "O Hre", "Spat",
         "Rezim Hry", "Online", "Coskoro", "Zamknute", "Offline Zapas",
         "Prezivsi", "Bot AI", "Cas", "Unikovy Kruh", "Vyber Mapy",
@@ -327,7 +327,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Elozo", "Kov", "Szerep: Survivor", "Szerep: Exe", "Inditas",
         "Verzio Jegyzek", "Erints A Folytatashoz"),
     // 19. Romanian
-    pack!("ro", "Romana",
+    pack!("ro", "Română",
         "Joaca", "Optiuni", "Extra", "Despre", "Inapoi",
         "Mod De Joc", "Online", "In Curand", "Blocat", "Meci Offline",
         "Supravietuitori", "Bot AI", "Timp", "Inel Evadare", "Alege Harta",
@@ -338,7 +338,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Ant", "Urm", "Rol: Survivor", "Rol: Exe", "Start",
         "Note Versiune", "Atinge Pentru Continua"),
     // 20. Bulgarian
-    pack!("bg", "Balgarski",
+    pack!("bg", "Български",
         "Igra", "Opcii", "Ekstra", "Za Igrata", "Nazad",
         "Rezhim", "Onlayn", "Skoro", "Zaklyucheno", "Oflayn Mach",
         "Otselyavashti", "Bot AI", "Vreme", "Prasten", "Izbor Karta",
@@ -349,7 +349,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Pred", "Sled", "Rolya: Survivor", "Rolya: Exe", "Start",
         "Belezhki Versiya", "Natisni Za Prodalzh"),
     // 21. Greek
-    pack!("el", "Ellinika",
+    pack!("el", "Ελληνικά",
         "Paixe", "Epiloges", "Extra", "Plirofories", "Piso",
         "Tropos Paichnidiou", "Online", "Syntoma", "Kleidomeno", "Offline Agonas",
         "Epizontes", "Bot AI", "Chronos", "Dachtylidi", "Epilogi Charti",
@@ -382,7 +382,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Pret", "Sljed", "Uloga: Survivor", "Uloga: Exe", "Pokreni",
         "Biljeske Verzije", "Dodirni Za Nastavak"),
     // 24. Slovenian
-    pack!("sl", "Slovenscina",
+    pack!("sl", "Slovenščina",
         "Igraj", "Moznosti", "Ekstra", "O Igri", "Nazaj",
         "Nacin Igre", "Online", "Kmalu", "Zaklenjeno", "Offline Tekma",
         "Preziveli", "Bot AI", "Cas", "Prstan", "Izberi Karto",
@@ -393,7 +393,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Prej", "Nasl", "Vloga: Survivor", "Vloga: Exe", "Zacni",
         "Opombe Razlicice", "Dotakni Za Nadalj"),
     // 25. Lithuanian
-    pack!("lt", "Lietuviu",
+    pack!("lt", "Lietuvių",
         "Zaisti", "Parinktys", "Ekstra", "Apie", "Atgal",
         "Zaidimo Rezimas", "Online", "Greitai", "Uzrakinta", "Offline Rungtynes",
         "Isgyvene", "Bot AI", "Laikas", "Ziedas", "Rinktis Zem",
@@ -404,7 +404,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Ankst", "Kitas", "Role: Survivor", "Role: Exe", "Pradeti",
         "Versijos Pastabos", "Spausk Testi"),
     // 26. Latvian
-    pack!("lv", "Latviesu",
+    pack!("lv", "Latviešu",
         "Spelet", "Opcijas", "Ekstra", "Par", "Atpakal",
         "Speles Rezims", "Online", "Driz", "Slegts", "Offline Speles",
         "Izdzivojusie", "Bot AI", "Laiks", "Gredzens", "Izvelies Karti",
@@ -514,7 +514,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Sebel", "Seterus", "Peranan: Survivor", "Peranan: Exe", "Mula",
         "Nota Keluaran", "Sentuh Untuk Terus"),
     // 36. Vietnamese
-    pack!("vi", "Tieng Viet",
+    pack!("vi", "Tiếng Việt",
         "Choi", "Tuy Chon", "Them", "Thong Tin", "Quay Lai",
         "Che Do Choi", "Truc Tuyen", "Sap Ra Mat", "Da Khoa", "Tran Offline",
         "Nguoi Song Sot", "Bot AI", "Thoi Gian", "Vong Thoat", "Chon Ban Do",
@@ -602,7 +602,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Vorige", "Volg", "Rol: Survivor", "Rol: Exe", "Begin",
         "Vrystelling Notas", "Tik Om Voort Te Gaan"),
     // 44. Catalan
-    pack!("ca", "Catala",
+    pack!("ca", "Català",
         "Jugar", "Opcions", "Extra", "Quant A", "Enrere",
         "Mode De Joc", "En Linia", "Aviat", "Bloquejat", "Partida Offline",
         "Supervivents", "IA Bots", "Temps", "Anell Fugida", "Triar Mapa",
@@ -646,7 +646,7 @@ pub const LANGUAGES: [LangPack; 50] = [
         "Para", "Tjetra", "Roli: Survivor", "Roli: Exe", "Fillo",
         "Shenime Versioni", "Prek Per Te Vazhduar"),
     // 48. Azerbaijani
-    pack!("az", "Azerbaycan",
+    pack!("az", "Azərbaycan",
         "Oyna", "Ayarlar", "Ekstra", "Haqqinda", "Geri",
         "Oyun Rejimi", "Onlayn", "Tezlikle", "Kilidli", "Oflayn Oyun",
         "Sag Qalanlar", "Bot AI", "Vaxt", "Qacis Uzuyu", "Xerite Sec",

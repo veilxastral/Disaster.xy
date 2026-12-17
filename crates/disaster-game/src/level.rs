@@ -4734,12 +4734,18 @@ impl Level {
         // 7. Ability HUD icons cleanly positioned below top-left Menu button (+26px offset, A-9)
         let p = &self.actors[0];
         if !p.p.is_dead && !self.watching() {
+            // The original ability icons are tiny at 1:1 on a phone, so the whole
+            // column is drawn 25% larger (positions scale with it).
+            const AB_S: f32 = 1.25;
+            const AB_TOP: f32 = 24.0;
+            let ab_y = |y: f32| AB_TOP + y * AB_S;
             let draw_ab = |out: &mut Frame, spr: &str, frame: usize, prog: f32, x_mult: f32, y: f32, ready_ok: bool| {
                 let pr = prog.clamp(0.0, 1.0);
                 let tint = if pr >= 0.999 && ready_ok { 0xFFFFFFFF } else { 0xFF3030FF };
                 let alpha = (pr.max(0.25) * 255.0) as u32;
-                bank.draw(out, spr, frame, pr * x_mult, y + 26.0, 1.0, 1.0, alpha, tint);
+                bank.draw(out, spr, frame, pr * x_mult * AB_S, ab_y(y), AB_S, AB_S, alpha, tint);
             };
+            let lbl_at = |y: f32| (38, (ab_y(y) + 3.0 * AB_S) as i32);
             match p.kind {
                 Kind::Tails => {
                     let fly_p = (p.fly_timer.min(0) as f32) / -420.0;
@@ -4796,7 +4802,8 @@ impl Level {
                         (1.0 - (p.cd_c.clamp(0, 840) as f32 / 840.0), p.cd_c <= 0)
                     };
                     draw_ab(out, "spr_gui_rewriteattack", 0, atk_p, 8.0, 10.0, p.attack_timer <= 0);
-                    font.draw_scaled(out, "- X", 30, 39, 0.72, if p.attack_timer <= 0 { 0xFFFFFFFF } else { crate::gfx::pack(155, 155, 190, 255) });
+                    let (lx, ly) = lbl_at(10.0);
+                    font.draw_scaled(out, "- X", lx, ly, 0.72 * AB_S, if p.attack_timer <= 0 { 0xFFFFFFFF } else { crate::gfx::pack(155, 155, 190, 255) });
                     draw_ab(out, "spr_gui_rewritebw", 0, bw_p, 8.0, 29.0, bw_ready);
                     let bw_lbl = if p.rewrite_bw_timer > 0 {
                         format!("{}s", (p.rewrite_bw_timer + 59) / 60)
@@ -4812,7 +4819,8 @@ impl Level {
                     } else {
                         0xFFFFFFFF
                     };
-                    font.draw_scaled(out, &bw_lbl, 30, 58, 0.72, bw_col);
+                    let (lx, ly) = lbl_at(29.0);
+                    font.draw_scaled(out, &bw_lbl, lx, ly, 0.72 * AB_S, bw_col);
                     draw_ab(out, "spr_gui_rewritescan", 0, sc_p, 6.0, 48.0, sc_ready);
                     let sc_lbl = if p.rewrite_scan_timer > 0 {
                         "ON".to_string()
@@ -4821,7 +4829,8 @@ impl Level {
                     } else {
                         "- C".to_string()
                     };
-                    font.draw_scaled(out, &sc_lbl, 30, 77, 0.72, if sc_ready { 0xFFFFFFFF } else { crate::gfx::pack(155, 155, 190, 255) });
+                    let (lx, ly) = lbl_at(48.0);
+                    font.draw_scaled(out, &sc_lbl, lx, ly, 0.72 * AB_S, if sc_ready { 0xFFFFFFFF } else { crate::gfx::pack(155, 155, 190, 255) });
                 }
                 Kind::Exe | Kind::Chaos | Kind::Exetior | Kind::Exeller => {
                     let fj_ready = p.p.is_jumping;
@@ -4829,10 +4838,10 @@ impl Level {
                         out,
                         "spr_gui_exefreejump",
                         0,
-                        3.0,
-                        44.0,
-                        1.0,
-                        1.0,
+                        3.0 * AB_S,
+                        ab_y(18.0),
+                        AB_S,
+                        AB_S,
                         if fj_ready { 255 } else { 128 },
                         if fj_ready { 0xFFFFFFFF } else { 0xFF3030FF },
                     );
@@ -4865,7 +4874,7 @@ impl Level {
                     draw_ab(out, sp_spr, 0, inv_p, 4.0, 50.0, sp_ready);
                     if p.kind == Kind::Chaos && !p.p.is_grounded && bank.has("spr_gui_chaoswalldash") {
                         let wf = if p.attack_timer <= 0 { 0 } else { 2 };
-                        bank.draw(out, "spr_gui_chaoswalldash", wf, 4.0, 66.0, 1.0, 1.0, 235, 0xFFFFFFFF);
+                        bank.draw(out, "spr_gui_chaoswalldash", wf, 4.0 * AB_S, ab_y(40.0), AB_S, AB_S, 235, 0xFFFFFFFF);
                     }
                 }
             }

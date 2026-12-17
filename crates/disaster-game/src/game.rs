@@ -622,8 +622,75 @@ const CHAR_PLAY_BTN: Rect = (349, 222, 120, 36);
 // Unified compact header back button
 const TOP_BACK_BTN: Rect = (8, 4, 34, 21);
 
-const KB_ROWS: [&str; 3] = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM<"];
-const KB_MODAL_ROWS: [&str; 4] = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM_<"];
+// In-game fallback keyboard (the phone keyboard is used when it can open).
+// Turkish Q layout, so every Turkish letter can be typed. '_' is space, '<' deletes.
+const KB_ROWS: [&str; 4] = ["1234567890", "QWERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZXCVBNMÖÇ_<"];
+const KB_KEY_W: i32 = 30;
+const KB_KEY_H: i32 = 22;
+const KB_GAP: i32 = 3;
+const KB_ROW_STEP: i32 = 25;
+
+/// Latin spelling of language names that are shown in their own script or
+/// with accents, so typing "russkiy" or "cestina" in the search still finds them.
+fn lang_latin_alias(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "ru" => "russkiy russian rusca",
+        "uk" => "ukrainska ukrainian ukraynaca",
+        "bg" => "balgarski bulgarian bulgarca",
+        "el" => "ellinika greek yunanca",
+        "cs" => "cestina czech cekce",
+        "sk" => "slovencina slovak slovakca",
+        "ro" => "romana romanian rumence",
+        "sl" => "slovenscina slovenian slovence",
+        "lt" => "lietuviu lithuanian litvanca",
+        "lv" => "latviesu latvian letonca",
+        "ca" => "catala catalan katalanca",
+        "vi" => "tieng viet vietnamese vietnamca",
+        "az" => "azerbaycan azerbaijani azerice",
+        _ => return None,
+    })
+}
+
+/// Rect of key `ci` in keyboard row `ri` (rows are centred on screen).
+fn kb_key_rect(ri: usize, ci: usize, y0: i32) -> Rect {
+    let n = KB_ROWS[ri].chars().count() as i32;
+    let total_w = n * (KB_KEY_W + KB_GAP) - KB_GAP;
+    let x0 = (SCREEN_W as i32 - total_w) / 2;
+    (x0 + ci as i32 * (KB_KEY_W + KB_GAP), y0 + ri as i32 * KB_ROW_STEP, KB_KEY_W, KB_KEY_H)
+}
+
+/// Lower-cases a key for typing. In Turkish, I becomes ı and İ becomes i.
+fn kb_lower(ch: char, tr: bool) -> char {
+    match ch {
+        'I' if tr => 'ı',
+        'İ' => 'i',
+        _ => ch.to_lowercase().next().unwrap_or(ch),
+    }
+}
+
+/// Applies one tap on the fallback keyboard. Returns true if a key was hit.
+fn kb_tap(t: (f32, f32), y0: i32, buf: &mut String, max_len: usize, cap_first: bool, tr: bool) -> bool {
+    for (ri, row) in KB_ROWS.iter().enumerate() {
+        for (ci, ch) in row.chars().enumerate() {
+            if !hit(kb_key_rect(ri, ci, y0), t) {
+                continue;
+            }
+            if ch == '<' {
+                buf.pop();
+            } else if buf.chars().count() < max_len {
+                if ch == '_' {
+                    buf.push(' ');
+                } else if cap_first && buf.trim().is_empty() {
+                    buf.push(ch);
+                } else {
+                    buf.push(kb_lower(ch, tr));
+                }
+            }
+            return true;
+        }
+    }
+    false
+}
 
 // In-game Pause Menu & Quick Settings modal rects (item 8)
 const PAUSE_RESUME_BTN: Rect = (140, 86, 200, 32);
@@ -1207,6 +1274,11 @@ impl Game {
         }
     }
 
+    /// Percent label in the way the language writes it: "%85" in Turkish, "85%" otherwise.
+    fn pct(&self, v: impl std::fmt::Display) -> String {
+        if self.is_tr() { format!("%{v}") } else { format!("{v}%") }
+    }
+
     fn is_tr(&self) -> bool {
         LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr"
     }
@@ -1241,6 +1313,7 @@ impl Game {
                 } else {
                     Self::fold_search(LANGUAGES[i].name).contains(&q)
                         || LANGUAGES[i].code.to_ascii_lowercase().contains(&q)
+                        || lang_latin_alias(LANGUAGES[i].code).map_or(false, |a| a.contains(q.as_str()))
                 }
             })
             .collect()
@@ -1370,71 +1443,27 @@ impl Game {
         }
     }
 
-    fn handle_keyboard_tap(t: (f32, f32), y0: i32, buf: &mut String, max_len: usize) -> bool {
-        for (ri, row) in KB_ROWS.iter().enumerate() {
-            let n = row.len() as i32;
-            let kw = 33;
-            let total_w = n * (kw + 3);
-            let x0 = (SCREEN_W as i32 - total_w) / 2;
-            let ky = y0 + ri as i32 * 30;
-            for (ci, ch) in row.chars().enumerate() {
-                let r: Rect = (x0 + ci as i32 * (kw + 3), ky, kw, 26);
-                if hit(r, t) {
-                    if ch == '<' {
-                        buf.pop();
-                    } else if buf.len() < max_len {
-                        let out_ch = if buf.is_empty() { ch } else { ch.to_ascii_lowercase() };
-                        buf.push(out_ch);
-                    }
-                    return true;
-                }
-            }
-        }
-        false
-    }
-
-    fn handle_modal_keyboard_tap(t: (f32, f32), y0: i32, buf: &mut String, max_len: usize, cap_first: bool) -> bool {
-        for (ri, row) in KB_MODAL_ROWS.iter().enumerate() {
-            let n = row.len() as i32;
-            let kw = 34;
-            let total_w = n * (kw + 3) - 3;
-            let x0 = (SCREEN_W as i32 - total_w) / 2;
-            let ky = y0 + ri as i32 * 25;
-            for (ci, ch) in row.chars().enumerate() {
-                let r: Rect = (x0 + ci as i32 * (kw + 3), ky, kw, 22);
-                if hit(r, t) {
-                    if ch == '<' {
-                        buf.pop();
-                    } else if buf.len() < max_len {
-                        if ch == '_' {
-                            buf.push(' ');
-                        } else if cap_first && buf.is_empty() {
-                            buf.push(ch);
-                        } else {
-                            buf.push(ch.to_ascii_lowercase());
-                        }
-                    }
-                    return true;
-                }
-            }
-        }
-        false
-    }
-
     fn draw_keyboard(&self, out: &mut Frame, y0: i32) {
-        out.ui_fill_rect(54, y0 - 6, 372, 98, pack(14, 6, 9, 246));
-        out.ui_rect_outline(54, y0 - 6, 372, 98, pack(195, 42, 56, 240));
+        let w = 12 * (KB_KEY_W + KB_GAP) - KB_GAP + 12;
+        let h = 3 * KB_ROW_STEP + KB_KEY_H + 12;
+        let x = (SCREEN_W as i32 - w) / 2;
+        out.ui_fill_rect(x, y0 - 6, w, h, pack(14, 6, 9, 246));
+        out.ui_rect_outline(x, y0 - 6, w, h, pack(195, 42, 56, 240));
+        self.draw_kb_keys(out, y0);
+    }
+
+    fn draw_kb_keys(&self, out: &mut Frame, y0: i32) {
+        let is_tr = self.is_tr();
         for (ri, row) in KB_ROWS.iter().enumerate() {
-            let n = row.len() as i32;
-            let kw = 33;
-            let total_w = n * (kw + 3);
-            let x0 = (SCREEN_W as i32 - total_w) / 2;
-            let ky = y0 + ri as i32 * 30;
             for (ci, ch) in row.chars().enumerate() {
-                let r: Rect = (x0 + ci as i32 * (kw + 3), ky, kw, 26);
-                let lbl = if ch == '<' { if self.is_tr() { "Sil" } else { "Del" }.to_string() } else { ch.to_string() };
-                let fill = if ch == '<' { pack(115, 22, 32, 244) } else { pack(38, 13, 20, 242) };
-                draw_btn(out, &self.hd_font, r, &lbl, fill, pack(195, 52, 68, 255), 0xFFFFEEF0);
+                let r = kb_key_rect(ri, ci, y0);
+                let lbl = match ch {
+                    '<' => if is_tr { "Sil" } else { "Del" }.to_string(),
+                    '_' => if is_tr { "Boşluk" } else { "Space" }.to_string(),
+                    _ => ch.to_string(),
+                };
+                let fill = if ch == '<' { pack(125, 22, 34, 244) } else { pack(36, 12, 19, 244) };
+                draw_btn(out, &self.hd_font, r, &lbl, fill, pack(205, 52, 70, 250), 0xFFFFEEF0);
             }
         }
     }
@@ -1460,24 +1489,7 @@ impl Game {
         if let Some(ref err) = self.join_err {
             self.hd_font.draw_in_rect(out, err, (48, 82, 384, 12), 7.2, TextAlign::Center, pack(255, 92, 108, 255));
         }
-        let y0 = 96;
-        for (ri, row) in KB_MODAL_ROWS.iter().enumerate() {
-            let n = row.len() as i32;
-            let kw = 34;
-            let total_w = n * (kw + 3) - 3;
-            let x0 = (SCREEN_W as i32 - total_w) / 2;
-            let ky = y0 + ri as i32 * 25;
-            for (ci, ch) in row.chars().enumerate() {
-                let r: Rect = (x0 + ci as i32 * (kw + 3), ky, kw, 22);
-                let lbl = match ch {
-                    '<' => if is_tr { "Sil" } else { "Del" }.to_string(),
-                    '_' => if is_tr { "Boş" } else { "Spc" }.to_string(),
-                    _ => ch.to_string(),
-                };
-                let fill = if ch == '<' { pack(125, 22, 34, 244) } else { pack(36, 12, 19, 244) };
-                draw_btn(out, &self.hd_font, r, &lbl, fill, pack(205, 52, 70, 250), 0xFFFFEEF0);
-            }
-        }
+        self.draw_kb_keys(out, 96);
         draw_btn(out, &self.hd_font, (48, 220, 120, 26), if is_tr { "İptal" } else { "Cancel" }, pack(78, 16, 26, 245), pack(220, 56, 72, 255), 0xFFFFFFFF);
         draw_btn(out, &self.hd_font, (178, 220, 120, 26), if is_tr { "Temizle" } else { "Clear" }, pack(44, 14, 22, 245), pack(185, 48, 66, 250), 0xFFFFD8DE);
         draw_btn(out, &self.hd_font, (308, 220, 124, 26), if is_tr { "Tamam" } else { "OK" }, pack(22, 112, 62, 248), pack(95, 245, 155, 255), 0xFFFFFFFF);
@@ -1897,7 +1909,7 @@ impl Game {
                             self.online.search = self.kb_buf.trim().to_string();
                             self.online.selected_room = 0;
                             self.kb_target = None;
-                        } else if Self::handle_modal_keyboard_tap(t, 96, &mut self.kb_buf, 20, true) {
+                        } else if kb_tap(t, 96, &mut self.kb_buf, 20, true, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
                             self.select_sfx();
                         }
                     }
@@ -1976,7 +1988,7 @@ impl Game {
                                     self.select_sfx();
                                 }
                             }
-                        } else if Self::handle_modal_keyboard_tap(t, 96, &mut self.kb_buf, 16, false) {
+                        } else if kb_tap(t, 96, &mut self.kb_buf, 16, false, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
                             self.select_sfx();
                             self.join_err = None;
                         }
@@ -2103,7 +2115,7 @@ impl Game {
                                 }
                             }
                             self.kb_target = None;
-                        } else if Self::handle_modal_keyboard_tap(t, 96, &mut self.kb_buf, 16, is_name) {
+                        } else if kb_tap(t, 96, &mut self.kb_buf, 16, is_name, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
                             self.select_sfx();
                         }
                     }
@@ -2656,7 +2668,7 @@ impl Game {
                         }
                         self.save_settings();
                         self.goto(self.name_return_scene);
-                    } else if Self::handle_keyboard_tap(t, 108, &mut self.player_name, 14) {
+                    } else if kb_tap(t, 108, &mut self.player_name, 14, true, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
                         self.select_sfx();
                         self.save_settings();
                     }
@@ -2689,7 +2701,7 @@ impl Game {
                         self.lang_page = 0;
                         self.select_sfx();
                     } else if self.lang_kb_open && t.1 >= 154.0 {
-                        if Self::handle_keyboard_tap(t, 160, &mut self.lang_query, 12) {
+                        if kb_tap(t, 160, &mut self.lang_query, 12, false, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
                             self.lang_page = 0;
                             self.select_sfx();
                         }
@@ -4438,13 +4450,13 @@ impl Game {
                     0 => {
                         // Tab 0: SES — Music LED slider, Master Audio toggle, SFX LED slider (CHASE MUSIC TIP REMOVED!)
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_MUSIC_ROW, &self.ui.ico_music, if is_tr { "MÜZİK SEVİYESİ" } else { "MUSIC VOLUME" });
-                        UiPack::draw_led_slider(out, &self.hd_font, 300, OPT_MUSIC_ROW.1 + 6, 160, self.music_vol as f32 / 100.0, &format!("{}%", self.music_vol), true);
+                        UiPack::draw_led_slider(out, &self.hd_font, 300, OPT_MUSIC_ROW.1 + 6, 160, self.music_vol as f32 / 100.0, &self.pct(self.music_vol), true);
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_AUDIO_ROW, &self.ui.ico_sfx, if is_tr { "TÜM SESLER" } else { "MASTER AUDIO" });
                         UiPack::draw_pixel_toggle(out, &self.hd_font, 396, OPT_AUDIO_ROW.1 + 6, self.sound.enabled, on_off(self.sound.enabled));
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_SFX_ROW, &self.ui.ico_sfx, if is_tr { "SES EFEKTLERİ" } else { "SFX VOLUME" });
-                        UiPack::draw_led_slider(out, &self.hd_font, 300, OPT_SFX_ROW.1 + 6, 160, self.sfx_vol as f32 / 100.0, &format!("{}%", self.sfx_vol), false);
+                        UiPack::draw_led_slider(out, &self.hd_font, 300, OPT_SFX_ROW.1 + 6, 160, self.sfx_vol as f32 / 100.0, &self.pct(self.sfx_vol), false);
                     }
                     1 => {
                         // Tab 1: GÖRÜNTÜ
@@ -4456,7 +4468,7 @@ impl Game {
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_BRIGHT_ROW, &self.ui.ico_bright, if is_tr { "EKRAN PARLAKLIĞI" } else { "BRIGHTNESS" });
                         let bfrac = (self.brightness_pct.saturating_sub(50) as f32 / 50.0).clamp(0.0, 1.0);
-                        UiPack::draw_led_slider(out, &self.hd_font, 300, 124, 160, bfrac, &format!("{}%", self.brightness_pct), true);
+                        UiPack::draw_led_slider(out, &self.hd_font, 300, 124, 160, bfrac, &self.pct(self.brightness_pct), true);
 
                         UiPack::draw_row_frame(out, &self.hd_font, OPT_SHAKE_ROW, &self.ui.ico_shake, if is_tr { "EKRAN SALLANTISI" } else { "SCREEN SHAKE" });
                         UiPack::draw_pixel_toggle(out, &self.hd_font, 396, 156, self.screen_shake, on_off(self.screen_shake));
@@ -4491,7 +4503,7 @@ impl Game {
 
                             UiPack::draw_row_frame(out, &self.hd_font, OPT_SENS_ROW, &self.ui.ico_sens, if is_tr { "HASSASİYET" } else { "SENSITIVITY" });
                             let sfrac = (self.sensitivity_pct.saturating_sub(30) as f32 / 70.0).clamp(0.0, 1.0);
-                            UiPack::draw_led_slider(out, &self.hd_font, 300, 120, 160, sfrac, &format!("{}%", self.sensitivity_pct), true);
+                            UiPack::draw_led_slider(out, &self.hd_font, 300, 120, 160, sfrac, &self.pct(self.sensitivity_pct), true);
 
                             UiPack::draw_row_frame(out, &self.hd_font, OPT_EDIT_CTRL_BTN, &self.ui.ico_edit, if is_tr { "BUTON DÜZENİ" } else { "BUTTON LAYOUT" });
                             draw_btn(out, &self.hd_font, (300, 149, 160, 20), if is_tr { "Butonları Düzenle" } else { "Edit Buttons" }, pack(162, 24, 42, 248), pack(255, 92, 110, 255), 0xFFFFFFFF);
@@ -4620,7 +4632,7 @@ impl Game {
                 let auto_lbl = if is_tr { format!("OTOMATİK ({})", sys_lang.name) } else { format!("AUTO ({})", sys_lang.name) };
                 self.hd_font.draw_in_rect(out, &auto_lbl, (LANG_AUTO_BTN.0 + 30, LANG_AUTO_BTN.1 + 2, LANG_AUTO_BTN.2 - 64, LANG_AUTO_BTN.3 - 4), 8.2, TextAlign::Left, 0xFFFFFFFF);
                 if self.lang_auto {
-                    self.hd_font.draw_in_rect(out, if is_tr { "AÇIK" } else { "ON" }, (LANG_AUTO_BTN.0 + LANG_AUTO_BTN.2 - 28, LANG_AUTO_BTN.1 + 2, 22, LANG_AUTO_BTN.3 - 4), 7.8, TextAlign::Center, pack(145, 255, 175, 255));
+                    self.hd_font.draw_in_rect(out, if is_tr { "AÇIK" } else { "ON" }, (LANG_AUTO_BTN.0 + LANG_AUTO_BTN.2 - 44, LANG_AUTO_BTN.1 + 2, 40, LANG_AUTO_BTN.3 - 4), 7.8, TextAlign::Right, pack(145, 255, 175, 255));
                 }
 
                 let list = self.filtered_langs();
@@ -4675,10 +4687,10 @@ impl Game {
                 let al_frac = (self.selected_alpha().saturating_sub(30) as f32 / 70.0).clamp(0.0, 1.0);
 
                 self.hd_font.draw_in_rect(out, if is_tr { "BOYUT" } else { "SIZE" }, (126, 6, 92, 12), 7.2, TextAlign::Center, pack(160, 244, 255, 255));
-                UiPack::draw_led_slider(out, &self.hd_font, 126, 22, 92, sz_frac, &format!("{}%", pct), true);
+                UiPack::draw_led_slider(out, &self.hd_font, 126, 22, 92, sz_frac, &self.pct(pct), true);
 
                 self.hd_font.draw_in_rect(out, if is_tr { "ŞEFFAFLIK" } else { "OPACITY" }, (228, 6, 96, 12), 7.2, TextAlign::Center, pack(255, 198, 206, 255));
-                UiPack::draw_led_slider(out, &self.hd_font, 228, 22, 96, al_frac, &format!("{}%", self.selected_alpha()), false);
+                UiPack::draw_led_slider(out, &self.hd_font, 228, 22, 96, al_frac, &self.pct(self.selected_alpha()), false);
 
                 draw_btn(out, &self.hd_font, EDIT_RESET_BTN, if is_tr { "Sıfırla" } else { "Reset" }, pack(112, 22, 34, 248), pack(245, 78, 92, 255), 0xFFFFFFFF);
                 draw_btn(out, &self.hd_font, EDIT_SAVE_BTN, if is_tr { "Kaydet" } else { "Save" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
@@ -4816,14 +4828,14 @@ impl Game {
 
                     let info_rows: [(&Option<Image>, &str, &str); 4] = if is_tr {
                         [
-                            (&self.ui.ico_save, "Versiyon", "v1.0.0 | API 24-37 (HD)"),
+                            (&self.ui.ico_save, "Versiyon", "v1.0.0 · Android 7 ve üzeri"),
                             (&self.ui.ico_crown, "Geliştirici", "Eaquel Studios"),
                             (&self.ui.ico_music, "Müzik & Ses", "Disaster 2D Remake"),
                             (&self.ui.ico_heart, "Özel Teşekkür", "Tüm Test Kullanıcılarına"),
                         ]
                     } else {
                         [
-                            (&self.ui.ico_save, "Version", "v1.0.0 | API 24-37 (HD)"),
+                            (&self.ui.ico_save, "Version", "v1.0.0 · Android 7 and newer"),
                             (&self.ui.ico_crown, "Developer", "Eaquel Studios"),
                             (&self.ui.ico_music, "Music & SFX", "Disaster 2D Remake"),
                             (&self.ui.ico_heart, "Special Thanks", "All Playtesters"),
@@ -4896,9 +4908,10 @@ impl Game {
                         let cur_t = if is_tr { entry.title_tr } else { entry.title_en };
                         let next_t = if is_tr { next_e.title_tr } else { next_e.title_en };
 
-                        self.hd_font.draw_in_rect(out, prev_t, (154, 82, 74, 14), 6.5, TextAlign::Left, pack(165, 118, 128, 255));
-                        self.hd_font.draw_in_rect(out, cur_t, (228, 80, 132, 18), 8.6, TextAlign::Center, pack(160, 244, 255, 255));
-                        self.hd_font.draw_in_rect(out, next_t, (360, 82, 74, 14), 6.5, TextAlign::Right, pack(165, 118, 128, 255));
+                        // Side titles get 92px so long names like "Kırmızı Yüzükler" are not cut.
+                        self.hd_font.draw_in_rect(out, prev_t, (152, 82, 92, 14), 6.5, TextAlign::Left, pack(165, 118, 128, 255));
+                        self.hd_font.draw_in_rect(out, cur_t, (244, 80, 100, 18), 8.6, TextAlign::Center, pack(160, 244, 255, 255));
+                        self.hd_font.draw_in_rect(out, next_t, (344, 82, 92, 14), 6.5, TextAlign::Right, pack(165, 118, 128, 255));
 
                         // Left Explanation Card (`x=122..294, y=104..256`)
                         out.ui_fill_rect(122, 104, 172, 152, pack(22, 8, 13, 240));
@@ -4996,18 +5009,18 @@ impl Game {
                     );
                     let credits: [(&str, &str); 5] = if is_tr {
                         [
-                            ("PROJE & MOTOR", "Eaquel Studios | Native Rust + GLES3"),
+                            ("YAPIM", "Eaquel Studios"),
                             ("ORİJİNAL OYUN", "Team Exe Empire & OutLaik (Disaster 2D)"),
-                            ("KARAKTER & SANAT", "Crimson Chains 960x540 HD + Rewrite EXE"),
-                            ("MÜZİK & SESLER", "Disaster Remake OST + 5 Özel Kovalamaca"),
+                            ("KARAKTERLER & SANAT", "Disaster 2D Remake ve Eaquel Studios"),
+                            ("MÜZİK & SESLER", "Disaster 2D Remake müzikleri"),
                             ("TOPLULUK & TEST", "Tüm Disaster.xy Oyuncularına Teşekkürler!"),
                         ]
                     } else {
                         [
-                            ("PROJECT & ENGINE", "Eaquel Studios | Native Rust + GLES3"),
+                            ("MADE BY", "Eaquel Studios"),
                             ("ORIGINAL GAME", "Team Exe Empire & OutLaik (Disaster 2D)"),
-                            ("ART & CHARACTERS", "Crimson Chains 960x540 HD + Rewrite EXE"),
-                            ("MUSIC & AUDIO", "Disaster Remake OST + 5 Custom Chase Themes"),
+                            ("CHARACTERS & ART", "Disaster 2D Remake and Eaquel Studios"),
+                            ("MUSIC & AUDIO", "Disaster 2D Remake soundtrack"),
                             ("COMMUNITY", "Special thanks to all Disaster.xy players!"),
                         ]
                     };
@@ -5022,33 +5035,34 @@ impl Game {
                 } else {
                     self.hd_font.draw_in_rect(
                         out,
-                        if is_tr { "SÜRÜM NOTLARI | v1.0.0 (UPDATE 17)" } else { "RELEASE NOTES | v1.0.0 (UPDATE 17)" },
+                        if is_tr { "SÜRÜM NOTLARI | v1.0.0" } else { "RELEASE NOTES | v1.0.0" },
                         (122, 41, 344, 15),
                         9.0,
                         TextAlign::Center,
                         pack(255, 232, 236, 255),
                     );
+                    // Player-facing notes: short, plain words, two lines per card at most.
                     let cards: [(&str, &str); 4] = if is_tr {
                         [
-                            ("UPDATE 17 | TAM EKRAN UI, LOBİ GIF & 75 ÖZEL İKON",
-                             "Gerçek Lobi GIF oynatıcı (Play/Shop geçişleri + EXE dönüşümü), 55 Başarım + 20 Mağaza ikonu, Oda Kurma şifresi ve 10 PC tuş ataması."),
-                            ("UPDATE 16 | 960x540 HD MOTOR & REMAKE DEMOLAR",
-                             "Tam HD 960x540 UI, Türkçe DejaVuSans font, akıcı 944-kare Remake demo oynatıcı ve çevrimdışı harita seçici eklendi."),
-                            ("UPDATE 12-15 | MAĞAZA, AURALAR, ONLINE & SUDDEN DEATH",
-                             "5 canlı partikül aura, 30 pet, Kırmızı Yüzük ekonomisi, Oda Lobisi, Ani Ölüm, Diriltme ve Şeytanlaşma eklendi."),
-                            ("UPDATE 9-11 | REWRITE EXE, 55 BAŞARIM & HARİTA FİZİĞİ",
-                             "Rewrite EXE (X+X Siyah-Beyaz + C Tanrının Hilesi), 5 EXE kovalamaca teması ve 20 harita bot yapay zekası tamamlandı."),
+                            ("İLK SÜRÜM | v1.0.0",
+                             "11 karakter, 20 harita ve 5 EXE. Botlara karşı çevrimdışı ya da arkadaşlarınla çevrimiçi oyna."),
+                            ("ODALAR VE LOBİ",
+                             "Oda kur, istersen şifre koy. Herkes hazır olunca karakter seçimi başlar."),
+                            ("MAĞAZA VE BAŞARIMLAR",
+                             "Kırmızı Yüzük topla; pet, aura ve profil ikonu al. 55 başarımla ödül kazan."),
+                            ("MAÇ KURALLARI",
+                             "Ani Ölüm, yüzüklerle arkadaşını diriltme ve Şeytanlaşma. Kuralları maç ayarlarından seç."),
                         ]
                     } else {
                         [
-                            ("UPDATE 17 | FULLSCREEN UI, LOBBY GIFS & 75 ICONS",
-                             "Added real Lobby GIF animations (Play/Shop transitions & EXE flash), 55 Achievement + 20 Shop icons, Room Password modal, and 10 PC keybinds."),
-                            ("UPDATE 16 | 960x540 HD ENGINE & REMAKE DEMOS",
-                             "Full 960x540 HD interface, crisp Unicode font, smooth 944-frame Remake demo playback, and Offline Map Picker."),
-                            ("UPDATE 12-15 | CRIMSON SHOP, AURAS, ONLINE & SUDDEN DEATH",
-                             "Added 5 particle auras, 30 pets, Red Rings currency, Room Lobby, Sudden Death, Revival, and Demonization."),
-                            ("UPDATE 9-11 | REWRITE EXE, 55 ACHIEVEMENTS & MAP PHYSICS",
-                             "Added Rewrite EXE (X+X Monochrome + C Vessel Sense), 5 per-EXE chase themes, and upgraded 20-map bot AI."),
+                            ("FIRST RELEASE | v1.0.0",
+                             "11 characters, 20 maps and 5 EXEs. Play offline against bots or online with friends."),
+                            ("ROOMS AND LOBBY",
+                             "Create a room, add a password if you like. Character select starts when everyone is ready."),
+                            ("SHOP AND ACHIEVEMENTS",
+                             "Collect Red Rings to buy pets, auras and profile icons. Earn rewards from 55 achievements."),
+                            ("MATCH RULES",
+                             "Sudden Death, reviving friends with rings and Demonization. Pick the rules in match settings."),
                         ]
                     };
                     for (ci, (hdr, body)) in cards.iter().enumerate() {
@@ -5068,7 +5082,7 @@ impl Game {
                 let done = self.progress.unlocked_achievements.len();
                 let pct = (done * 100) / total.max(1);
                 let top_lbl = if is_tr {
-                    format!("TOPLAM: {}/{} ({}%)", done, total, pct)
+                    format!("TOPLAM: {}/{} (%{})", done, total, pct)
                 } else {
                     format!("TOTAL: {}/{} ({}%)", done, total, pct)
                 };
@@ -5334,11 +5348,18 @@ impl Game {
                     }
 
                     let nm = if is_tr { it.name_tr } else { it.name_en };
-                    if self.hd_font.measure_logical(nm, 7.4) > 58.0 {
-                        // Long names go on two lines instead of being cut off.
-                        self.hd_font.draw_wrapped(out, nm, (card.0 + 39, card.1 + 1, 62, 22), 6.0, 1.0, TextAlign::Left, 0xFFFFF4F6);
+                    // One line when it fits (a little smaller if needed), two lines only for
+                    // really long names. Keeps a margin so nothing is clipped at the card edge.
+                    let name_size = if self.hd_font.measure_logical(nm, 7.4) <= 54.0 {
+                        Some(7.4)
+                    } else if self.hd_font.measure_logical(nm, 6.4) <= 55.0 {
+                        Some(6.4)
                     } else {
-                        self.hd_font.draw_in_rect(out, nm, (card.0 + 39, card.1 + 4, 62, 16), 7.4, TextAlign::Left, 0xFFFFF4F6);
+                        None
+                    };
+                    match name_size {
+                        Some(sz) => self.hd_font.draw_in_rect(out, nm, (card.0 + 39, card.1 + 4, 62, 16), sz, TextAlign::Left, 0xFFFFF4F6),
+                        None => self.hd_font.draw_wrapped(out, nm, (card.0 + 39, card.1 + 2, 62, 21), 6.0, 1.0, TextAlign::Left, 0xFFFFF4F6),
                     }
 
                     if equipped {
@@ -5465,7 +5486,8 @@ impl Game {
                     // Same flat head for every character: no glow on the EXEs.
                     self.draw_char_icon(out, k, idx, (sx + 5, 100, 42, 44));
                     let short_nm = match k {
-                        Kind::Exe => "Sonic.EXE",
+                        // "Sonic.EXE" is cut off at this size; the EXE tab already says what he is.
+                        Kind::Exe => "Sonic",
                         Kind::Egg => "Eggman",
                         Kind::Knux => "Knuckles",
                         _ => kind_title(k),
@@ -5547,7 +5569,7 @@ impl Game {
                         self.hd_font.draw_centered(out, self.tr(Key::Options), 240, 54, 11.0, 0xFFFFF4F6);
                         let on_off = |b: bool| if b { self.tr(Key::On) } else { self.tr(Key::Off) };
                         draw_toggle_row(out, &self.hd_font, PSET_AUDIO_ROW, self.tr(Key::Audio), self.sound.enabled, on_off(self.sound.enabled));
-                        draw_drag_slider_row(out, &self.hd_font, PSET_MUSIC_ROW, self.tr(Key::MusicVol), &format!("{}%", self.music_vol), self.music_vol as f32 / 100.0);
+                        draw_drag_slider_row(out, &self.hd_font, PSET_MUSIC_ROW, self.tr(Key::MusicVol), &self.pct(self.music_vol), self.music_vol as f32 / 100.0);
                         let ctrl_lbl = if self.is_tr() { "Kontroller" } else { self.tr(Key::CustomizeControls) };
                         crate::ui::theme::button(out, &self.hd_font, PSET_CTRL_BTN, ctrl_lbl, crate::ui::theme::Btn::Secondary);
                         crate::ui::theme::button(out, &self.hd_font, PSET_BACK_BTN, self.tr(Key::Back), crate::ui::theme::Btn::Primary);
@@ -5813,9 +5835,11 @@ impl Game {
             }
         };
 
-        if l.outcome == crate::level::Outcome::Playing && l.tick < 130 {
+        // The intro sits high on the screen and goes quickly, so it never hides the
+        // player in the middle once the round is running.
+        if l.outcome == crate::level::Outcome::Playing && l.tick < 100 {
             let t = l.tick as f32;
-            let fade = if t < 100.0 { ease(t / 14.0) } else { 1.0 - (t - 100.0) / 30.0 };
+            let fade = if t < 72.0 { ease(t / 12.0) } else { 1.0 - (t - 72.0) / 28.0 };
             let name = crate::level::map_display_name(&l.room_name);
             let survivors = l.actors.iter().filter(|a| !a.kind.is_exe()).count();
             let sub = match (is_tr, l.player_is_exe) {
@@ -5824,19 +5848,19 @@ impl Game {
                 (false, false) => format!("{} survivors · 1 EXE · Stay alive and escape", survivors),
                 (false, true) => format!("{} survivors · 1 EXE · Catch them all", survivors),
             };
-            band(out, 96, 64, ease(t / 22.0), fade, th::PRIMARY, &name, &sub, 1.0 - ease(t / 18.0));
+            band(out, 38, 54, ease(t / 22.0), fade, th::PRIMARY, &name, &sub, 1.0 - ease(t / 18.0));
         }
 
         if l.sudden_death_banner_timer > 0 {
             let t = (180 - l.sudden_death_banner_timer as i32) as f32;
             let fade = if l.sudden_death_banner_timer < 30 { l.sudden_death_banner_timer as f32 / 30.0 } else { ease(t / 12.0) };
             let (title, sub) = if is_tr { ("ANİ ÖLÜM", "Artık kimse diriltilemez") } else { ("SUDDEN DEATH", "Nobody can be revived now") };
-            band(out, 100, 58, ease(t / 18.0), fade, th::PRIMARY_HI, title, sub, 1.0 - ease(t / 14.0));
+            band(out, 46, 52, ease(t / 18.0), fade, th::PRIMARY_HI, title, sub, 1.0 - ease(t / 14.0));
         } else if l.escape_banner_timer > 0 {
             let t = (180 - l.escape_banner_timer as i32) as f32;
             let fade = if l.escape_banner_timer < 30 { l.escape_banner_timer as f32 / 30.0 } else { ease(t / 12.0) };
             let (title, sub) = if is_tr { ("KAÇIŞ HALKASI AÇILDI", "Halkaya ulaşan kurtulur") } else { ("ESCAPE RING OPEN", "Reach the ring to escape") };
-            band(out, 100, 58, ease(t / 18.0), fade, th::ACCENT, title, sub, 1.0 - ease(t / 14.0));
+            band(out, 46, 52, ease(t / 18.0), fade, th::ACCENT, title, sub, 1.0 - ease(t / 14.0));
         }
 
         // Small pill under the timer while Sudden Death lasts.

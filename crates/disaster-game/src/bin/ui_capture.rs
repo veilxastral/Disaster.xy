@@ -250,7 +250,14 @@ fn main() {
         c.shot(&mut g, &mut f, &format!("{}/06b_create_room_keyboard", d));
         g.kb_target = None;
         let name = g.player_name.clone();
-        let joined = catch_unwind(AssertUnwindSafe(|| g.online.join_filtered_room(0, &name, 0, 0, 0, lang == 1))).unwrap_or(false);
+        // Join the first open room with a free place (the first listed one may be full or locked).
+        let open_pos = g
+            .online
+            .filtered_rooms()
+            .iter()
+            .position(|(_, r)| !r.private && r.players < r.max_players)
+            .unwrap_or(0);
+        let joined = catch_unwind(AssertUnwindSafe(|| g.online.join_filtered_room(open_pos, &name, 0, 0, 0, lang == 1))).unwrap_or(false);
         g.scene = Scene::OnlineLobby;
         c.shot(&mut g, &mut f, &format!("{}/07_online_lobby{}", d, if joined { "" } else { "_empty" }));
         // a locked room, the room counting down, then character select
@@ -461,7 +468,8 @@ fn main() {
     g.scene_fade = 3;
     seq(&mut g, &mut f, &out, "02_main_menu_idle", 120, 3, &|_| Controls::default());
     g.scene = Scene::ModeSelect;
-    g.scene_fade = 3;
+    // same fade length goto() uses on a real screen change
+    g.scene_fade = 12;
     seq(&mut g, &mut f, &out, "03_menu_to_mode_select_fade", 24, 1, &|_| Controls::default());
     for (i, k) in LOBBY_CHARS.iter().enumerate() {
         g.scene = Scene::Chars;

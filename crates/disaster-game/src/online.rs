@@ -27,8 +27,10 @@ pub const QUICK_CHAT_EN: &[&str] = &["Hi!", "Ready!", "Let's go!", "Good luck!"]
 /// One EXE and up to six survivors, each a different character.
 pub const MAX_ROOM_PLAYERS: usize = 7;
 pub const MIN_ROOM_PLAYERS: usize = 2;
-/// Round lengths a room can pick, in seconds.
-pub const ROUND_CHOICES: [u32; 4] = [120, 180, 240, 300];
+/// Every online round lasts this long; rooms can't change it.
+pub const ONLINE_ROUND_SECS: u32 = 180;
+/// Player count a new room starts with.
+pub const DEFAULT_ROOM_PLAYERS: usize = 4;
 
 pub const TICKS_PER_SEC: u32 = 60;
 /// Seconds on the character lock clock.
@@ -53,6 +55,8 @@ pub struct OnlineRoomEntry {
     pub round_secs: u32,
     pub demonization: bool,
     pub red_rings: bool,
+    /// A match is being played right now; people who join can watch it.
+    pub in_match: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -65,6 +69,8 @@ pub struct LobbySlot {
     pub is_bot: bool,
     pub is_host: bool,
     pub is_spectator: bool,
+    /// Muted by the local player: their chat lines are hidden.
+    pub muted: bool,
 }
 
 /// The character lock screen: one random participant hunts as the EXE, the
@@ -245,7 +251,6 @@ pub struct OnlineState {
     pub create_allow_spectator: bool,
     pub create_max_players: usize,
     pub create_map_idx: usize,
-    pub create_round_secs: u32,
     pub create_private: bool,
     pub create_demonization: bool,
     pub create_red_rings: bool,
@@ -285,9 +290,8 @@ impl Default for OnlineState {
             create_room_name: "Player Odası".to_string(),
             create_password: String::new(),
             create_allow_spectator: true,
-            create_max_players: 5,
+            create_max_players: DEFAULT_ROOM_PLAYERS,
             create_map_idx: 12,
-            create_round_secs: 180,
             create_private: false,
             create_demonization: true,
             create_red_rings: true,
@@ -384,7 +388,7 @@ impl OnlineState {
         self.active_private = self.create_private && !self.create_password.is_empty();
         self.active_password = if self.active_private { self.create_password.clone() } else { String::new() };
         self.active_allow_spectator = self.create_allow_spectator;
-        self.active_round_secs = self.create_round_secs.clamp(ROUND_CHOICES[0], ROUND_CHOICES[ROUND_CHOICES.len() - 1]);
+        self.active_round_secs = ONLINE_ROUND_SECS;
         self.active_demonization = self.create_demonization;
         self.active_red_rings = self.create_red_rings;
         self.active_map_idx = self.create_map_idx;
@@ -407,6 +411,7 @@ impl OnlineState {
                 round_secs: self.active_round_secs,
                 demonization: self.active_demonization,
                 red_rings: self.active_red_rings,
+                in_match: false,
             },
         );
         self.selected_room = 0;
@@ -471,7 +476,7 @@ impl OnlineState {
     fn build_lobby_slots(&mut self, player_name: &str, icon: u8, pet: u8, skin: u8, is_host: bool, bots: usize, is_tr: bool) {
         self.slots.clear();
         self.countdown = None;
-        self.slots.push(LobbySlot { name: player_name.to_string(), icon, pet, skin, ready: false, is_bot: false, is_host, is_spectator: false });
+        self.slots.push(LobbySlot { name: player_name.to_string(), icon, pet, skin, ready: false, is_bot: false, is_host, is_spectator: false, muted: false });
         for _ in 0..bots {
             self.push_bot();
         }
@@ -500,6 +505,7 @@ impl OnlineState {
             is_bot: true,
             is_host: false,
             is_spectator: false,
+            muted: false,
         });
     }
 
@@ -554,6 +560,82 @@ impl OnlineState {
         false
     }
 
+    /// The local player (slot 0) runs the room.
+    pub fn is_host(&self) -> bool {
+        self.slots.first().map(|s| s.is_host).unwrap_or(false)
+    }
+
+    fn note(&mut self, line: String) {
+        self.chat.push(line);
+        if self.chat.len() > 6 {
+            self.chat.remove(0);
+        }
+    }
+
+    /// The host hands the room to another player.
+    pub fn transfer_host(&mut self, slot: usize, is_tr: bool) -> bool {
+        if !self.is_host() || slot == 0 || slot >= self.slots.len() {
+            return false;
+        }
+        for s in self.slots.iter_mut() {
+            s.is_host = false;
+        }
+        self.slots[slot].is_host = true;
+        let n = self.slots[slot].name.clone();
+        self.note(if is_tr { format!("Oda lideri artık {}.", n) } else { format!("{} now leads the room.", n) });
+        if let Some(r) = self.rooms.iter_mut().find(|r| r.code == self.active_code) {
+            r.host = n;
+        }
+        true
+    }
+
+    /// The host removes a player from the room.
+    pub fn kick(&mut self, slot: usize, is_tr: bool) -> bool {
+        if !self.is_host() || slot == 0 || slot >= self.slots.len() {
+            return false;
+        }
+        let gone = self.slots.remove(slot);
+        if gone.is_bot {
+            let mut n = 0;
+            for s in self.slots.iter_mut().filter(|s| s.is_bot) {
+                n += 1;
+                s.name = format!("Bot {}", n);
+            }
+        }
+        self.countdown = None;
+        self.note(if is_tr { format!("{} odadan atıldı.", gone.name) } else { format!("{} was removed from the room.", gone.name) });
+        self.sync_room_meta();
+        true
+    }
+
+    /// Anyone can mute someone else's chat for themselves.
+    pub fn toggle_mute(&mut self, slot: usize) -> bool {
+        if slot == 0 || slot >= self.slots.len() {
+            return false;
+        }
+        self.slots[slot].muted = !self.slots[slot].muted;
+        true
+    }
+
+    /// The host changes the room's map, also after the room is made.
+    pub fn set_map(&mut self, map_idx: usize, map_name: &str, is_tr: bool) -> bool {
+        if !self.is_host() || map_idx == self.active_map_idx {
+            return false;
+        }
+        self.active_map_idx = map_idx;
+        self.countdown = None;
+        self.note(if is_tr { format!("Harita değişti: {}", map_name) } else { format!("Map changed: {}", map_name) });
+        self.sync_room_meta();
+        true
+    }
+
+    /// Marks the room's match as running or over in the room list.
+    pub fn set_in_match(&mut self, on: bool) {
+        if let Some(r) = self.rooms.iter_mut().find(|r| r.code == self.active_code) {
+            r.in_match = on;
+        }
+    }
+
     /// People who will play (spectators watch).
     pub fn participants(&self) -> usize {
         self.slots.iter().filter(|s| !s.is_spectator).count()
@@ -565,6 +647,9 @@ impl OnlineState {
     }
 
     pub fn push_chat(&mut self, sender: &str, msg: &str) {
+        if self.slots.iter().any(|s| s.muted && s.name == sender) {
+            return;
+        }
         self.chat.push(format!("{}: {}", sender, msg));
         if self.chat.len() > 6 {
             self.chat.remove(0);

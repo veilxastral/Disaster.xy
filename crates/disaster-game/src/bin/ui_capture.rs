@@ -5,7 +5,7 @@
 use disaster_game::assets::{AssetIo, FsIo};
 use std::cell::Cell;
 use disaster_game::characters::Kind;
-use disaster_game::game::{Controls, Game, Scene, LOBBY_CHARS};
+use disaster_game::game::{Controls, Game, LobbyAnimState, Scene, LOBBY_CHARS, LOBBY_PLAY_TICKS, LOBBY_SHOP_TICKS};
 use disaster_game::gfx::Frame;
 use disaster_game::progress::{ShopCategory, ACHIEVEMENTS, SHOP_ITEMS};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -472,10 +472,18 @@ fn main() {
     g.scene = Scene::Menu;
     g.scene_fade = 3;
     seq(&mut g, &mut f, &out, "02_main_menu_idle", 120, 3, &|_| Controls::default());
+    // the press animations, through the darkening into the next screen
+    g.lobby_anim = LobbyAnimState::ToPlay { tick: 0 };
+    seq(&mut g, &mut f, &out, "02b_lobby_to_play", LOBBY_PLAY_TICKS as usize + 34, 2, &|_| Controls::default());
+    g.scene = Scene::Menu;
+    g.lobby_anim = LobbyAnimState::ToShop { tick: 0 };
+    seq(&mut g, &mut f, &out, "02c_lobby_to_shop", LOBBY_SHOP_TICKS as usize + 34, 2, &|_| Controls::default());
+    g.lobby_anim = LobbyAnimState::Idle;
     g.scene = Scene::ModeSelect;
     // same fade length goto() uses on a real screen change
-    g.scene_fade = 12;
-    seq(&mut g, &mut f, &out, "03_menu_to_mode_select_fade", 24, 1, &|_| Controls::default());
+    g.scene_fade = 18;
+    g.scene_fade_len = 18;
+    seq(&mut g, &mut f, &out, "03_menu_to_mode_select_fade", 30, 1, &|_| Controls::default());
     for (i, k) in LOBBY_CHARS.iter().enumerate() {
         g.scene = Scene::Chars;
         g.chosen_idx = i;

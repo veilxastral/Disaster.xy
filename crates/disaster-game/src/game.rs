@@ -226,12 +226,36 @@ impl KeyBindings {
     }
 }
 
-/// Frames in the lobby's press animations, played at 30 fps (two ticks a
-/// frame, like the idle loop), with the last frame held a few ticks.
+/// Frames in the lobby's press animations. They play slower than the old
+/// 30 fps (three ticks a frame on average), eased so the move starts and
+/// settles gently, then the last frame holds while the screen darkens.
 pub const LOBBY_PLAY_FRAMES: usize = 30;
 pub const LOBBY_SHOP_FRAMES: usize = 23;
-pub const LOBBY_PLAY_TICKS: u16 = LOBBY_PLAY_FRAMES as u16 * 2 + 4;
-pub const LOBBY_SHOP_TICKS: u16 = LOBBY_SHOP_FRAMES as u16 * 2 + 4;
+/// Ticks each lobby frame stays on screen, idle loop included.
+pub const LOBBY_TICKS_PER_FRAME: u16 = 3;
+/// Ticks the last frame holds while the screen darkens into the next one.
+pub const LOBBY_HOLD_TICKS: u16 = 22;
+pub const LOBBY_PLAY_TICKS: u16 = LOBBY_PLAY_FRAMES as u16 * LOBBY_TICKS_PER_FRAME + LOBBY_HOLD_TICKS;
+pub const LOBBY_SHOP_TICKS: u16 = LOBBY_SHOP_FRAMES as u16 * LOBBY_TICKS_PER_FRAME + LOBBY_HOLD_TICKS;
+
+/// Which frame of a press animation shows at `tick`, eased in and out.
+pub fn lobby_anim_frame(tick: u16, frames: usize) -> usize {
+    let run = (frames as f32) * LOBBY_TICKS_PER_FRAME as f32;
+    let x = (tick as f32 / run).clamp(0.0, 1.0);
+    let e = x * x * (3.0 - 2.0 * x);
+    ((e * (frames - 1) as f32).round() as usize).min(frames - 1)
+}
+
+/// How dark the screen is at `tick` of a press animation: clear while the
+/// move plays, then a smooth darkening through the hold.
+fn lobby_anim_dark(tick: u16, frames: usize) -> u8 {
+    let run = frames as u16 * LOBBY_TICKS_PER_FRAME;
+    if tick <= run {
+        return 0;
+    }
+    let x = ((tick - run) as f32 / LOBBY_HOLD_TICKS as f32).clamp(0.0, 1.0);
+    (x * x * 235.0) as u8
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LobbyAnimState {
@@ -435,7 +459,9 @@ fn kind_title(k: Kind) -> &'static str {
 }
 
 /// Length of the fade-from-black on a screen change, in 60 Hz ticks.
-const SCENE_FADE_TICKS: u8 = 12;
+const SCENE_FADE_TICKS: u8 = 18;
+/// The fade after a lobby press animation, which ends on black.
+const LOBBY_FADE_TICKS: u8 = 30;
 const MAP_CARDS: [Rect; 3] = [(16, 42, 144, 150), (168, 42, 144, 150), (320, 42, 144, 150)];
 /// Map grid confirm: the one main action, bottom right under the thumb.
 const MAP_SELECT_BTN: Rect = (300, 224, 164, 30);
@@ -801,6 +827,8 @@ pub struct Game {
     text_request: Option<TextRequest>,
     ime_open: Option<TextField>,
     pub scene_fade: u8,
+    /// Length of the fade that `scene_fade` counts down.
+    pub scene_fade_len: u8,
     pub btn_flash: Option<(Rect, u8)>,
     pub join_err: Option<String>,
     result_won: bool,
@@ -1145,6 +1173,7 @@ impl Game {
             text_request: None,
             ime_open: None,
             scene_fade: 0,
+            scene_fade_len: SCENE_FADE_TICKS,
             btn_flash: None,
             join_err: None,
             result_won: false,
@@ -1295,6 +1324,7 @@ impl Game {
                 self.btn_flash = None;
                 // Fade in from black instead of a hard cut into the match.
                 self.scene_fade = SCENE_FADE_TICKS;
+                self.scene_fade_len = SCENE_FADE_TICKS;
                 self.last_error = None;
                 self.sound.sfx("snd_ready");
             }
@@ -1394,7 +1424,14 @@ impl Game {
     fn goto(&mut self, next: Scene) {
         // Short fade from black on every screen change (see render()).
         // Coming from the logo the fade is longer so the menu eases in.
-        self.scene_fade = if self.scene == Scene::Logo { SCENE_FADE_TICKS + 8 } else { SCENE_FADE_TICKS };
+        self.scene_fade = if self.scene == Scene::Logo {
+            SCENE_FADE_TICKS + 10
+        } else if self.scene == Scene::Menu && self.lobby_anim != LobbyAnimState::Idle {
+            LOBBY_FADE_TICKS
+        } else {
+            SCENE_FADE_TICKS
+        };
+        self.scene_fade_len = self.scene_fade;
         if next == Scene::OnlineLobby && matches!(self.scene, Scene::Play | Scene::Results | Scene::CharLock) {
             self.online.back_to_room();
         }
@@ -1718,8 +1755,8 @@ impl Game {
                             return;
                         }
                         if tick + 1 >= LOBBY_PLAY_TICKS {
-                            self.lobby_anim = LobbyAnimState::Idle;
                             self.goto(Scene::ModeSelect);
+                            self.lobby_anim = LobbyAnimState::Idle;
                         } else {
                             self.lobby_anim = LobbyAnimState::ToPlay { tick: tick + 1 };
                         }
@@ -1732,10 +1769,10 @@ impl Game {
                             return;
                         }
                         if tick + 1 >= LOBBY_SHOP_TICKS {
-                            self.lobby_anim = LobbyAnimState::Idle;
                             self.shop_tab = 0;
                             self.shop_page = 0;
                             self.goto(Scene::Shop);
+                            self.lobby_anim = LobbyAnimState::Idle;
                         } else {
                             self.lobby_anim = LobbyAnimState::ToShop { tick: tick + 1 };
                         }
@@ -3431,30 +3468,30 @@ impl Game {
                 let ok_bg = match self.lobby_anim {
                     LobbyAnimState::ToPlay { tick } => {
                         hide_hud = true;
-                        // Same pace as the idle loop (two ticks a frame,
-                        // 30 fps); every frame shows, the last one holds.
-                        let fi = (tick as usize / 2).min(LOBBY_PLAY_FRAMES - 1);
-                        self.blit_lobby_gif_frame(out, "lobby_play", fi)
+                        // Eased and slower than the idle loop; the last
+                        // frame holds while the screen darkens.
+                        let fi = lobby_anim_frame(tick, LOBBY_PLAY_FRAMES);
+                        let drawn = self.blit_lobby_gif_frame(out, "lobby_play", fi);
+                        let dark = lobby_anim_dark(tick, LOBBY_PLAY_FRAMES);
+                        if dark > 0 {
+                            out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(4, 2, 4, dark));
+                        }
+                        drawn
                     }
                     LobbyAnimState::ToShop { tick } => {
                         hide_hud = true;
-                        let fi = (tick as usize / 2).min(LOBBY_SHOP_FRAMES - 1);
-                        self.blit_lobby_gif_frame(out, "lobby_shop", fi)
+                        let fi = lobby_anim_frame(tick, LOBBY_SHOP_FRAMES);
+                        let drawn = self.blit_lobby_gif_frame(out, "lobby_shop", fi);
+                        let dark = lobby_anim_dark(tick, LOBBY_SHOP_FRAMES);
+                        if dark > 0 {
+                            out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(4, 2, 4, dark));
+                        }
+                        drawn
                     }
                     LobbyAnimState::Idle => {
-                        let cyc = self.frame_no % 300;
-                        if cyc >= 250 && cyc < 285 {
-                            let fi = ((cyc - 250) / 7) as usize % 5;
-                            let drawn = self.blit_lobby_gif_frame(out, "lobby_exe", fi);
-                            if (cyc >= 250 && cyc < 252) || (cyc >= 283 && cyc < 285) {
-                                let sy = ((self.frame_no as i32 * 37) % 190) + 32;
-                                out.ui_fill_rect(0, sy, SCREEN_W as i32, 3, pack(225, 24, 42, 85));
-                            }
-                            drawn
-                        } else {
-                            let fi = ((self.frame_no / 2) % 30) as usize;
-                            self.blit_lobby_gif_frame(out, "lobby_idle", fi)
-                        }
+                        // Sonic only; the EXE shows when Play or Shop is pressed.
+                        let fi = ((self.frame_no / LOBBY_TICKS_PER_FRAME as u32) % 30) as usize;
+                        self.blit_lobby_gif_frame(out, "lobby_idle", fi)
                     }
                 };
                 if !ok_bg {
@@ -5447,9 +5484,10 @@ impl Game {
             out.ui_rect_outline(r.0 - 1, r.1 - 1, r.2 + 2, r.3 + 2, pack(95, 228, 255, a));
         }
         if self.scene_fade > 0 {
-            // ease-out: dark at the start of the change, clear after ~0.2 s
-            let t = (self.scene_fade as u32).min(SCENE_FADE_TICKS as u32);
-            let fa = (t * t * 230 / ((SCENE_FADE_TICKS as u32) * (SCENE_FADE_TICKS as u32))) as u8;
+            // ease-out: dark at the start of the change, clear after ~0.3 s
+            let len = self.scene_fade_len.max(1) as u32;
+            let t = (self.scene_fade as u32).min(len);
+            let fa = (t * t * 235 / (len * len)) as u8;
             out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(4, 2, 4, fa));
         }
         out.apply_brightness(self.brightness_pct);
@@ -6644,7 +6682,7 @@ mod tests {
         assert_eq!(g.ui.shop_icons.len(), 20);
         assert!(g.ui.shop_icons.iter().all(|o| o.is_some()), "All 20 shop icons must load");
         assert!(g.ui.ico_mode_online.is_some() && g.ui.ico_mode_offline.is_some(), "Mode icons must load");
-        for (dir, count) in [("lobby_idle", 30), ("lobby_exe", 5), ("lobby_play", 30), ("lobby_shop", 23)] {
+        for (dir, count) in [("lobby_idle", 30), ("lobby_play", 30), ("lobby_shop", 23)] {
             for idx in 0..count {
                 let p = root.join(format!("ui/{dir}/f_{idx:02}.png"));
                 assert!(p.exists(), "Missing lobby GIF frame {:?}", p);
@@ -6659,10 +6697,8 @@ mod tests {
         assert_eq!((f.w, f.h), (UI_W, UI_H));
         let _ = std::fs::write(format!("{out_dir}/u17_01_lobby_idle.png"), f.to_png());
 
-        g.frame_no = 264; // Inside lobby_exe flash phase (250..285)
-        g.render(&mut f);
-        let _ = std::fs::write(format!("{out_dir}/u17_02_lobby_exe.png"), f.to_png());
-        g.frame_no = 24;
+        // The idle lobby never turns into the EXE on its own.
+        assert!(!root.join("ui/lobby_exe").exists(), "the idle EXE flash is gone");
 
         // Top-left profile card is display-only (inert on tap)
         g.tick(&tap((MENU_PROFILE_BTN.0 + 20) as f32, (MENU_PROFILE_BTN.1 + 12) as f32));

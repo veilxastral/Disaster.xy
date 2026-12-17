@@ -4032,11 +4032,13 @@ impl Game {
                     };
                     f.draw_in_rect(out, &fixed, (252, 146, 176, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
                     let srv = if is_tr {
-                        format!("Sunucu: {}  ·  en az {} oyuncu", o.region().name_tr, MIN_ROOM_PLAYERS)
+                        format!("Sunucu: {}", o.region().name_tr)
                     } else {
-                        format!("Server: {}  ·  {} players minimum", o.region().name_en, MIN_ROOM_PLAYERS)
+                        format!("Server: {}", o.region().name_en)
                     };
                     f.draw_in_rect(out, &srv, (252, 162, 176, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
+                    let min = if is_tr { format!("Başlamak için en az {} oyuncu", MIN_ROOM_PLAYERS) } else { format!("{} players needed to start", MIN_ROOM_PLAYERS) };
+                    f.draw_in_rect(out, &min, (252, 178, 176, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
                     t::button(out, f, CR_CFG_OK, if is_tr { "Onayla" } else { "Confirm" }, t::Btn::Primary);
                 }
             }

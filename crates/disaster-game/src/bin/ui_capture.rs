@@ -255,8 +255,41 @@ fn main() {
         g.online.refresh_rooms(12345);
         g.scene = Scene::ServerBrowser;
         c.shot(&mut g, &mut f, &format!("{}/05_server_browser", d));
+        {
+            // The list with rooms in it: waiting, playing, locked, full.
+            let saved = g.online.rooms.clone();
+            let names = ["Gece Avı", "Kanlı Ova", "Kilitli Kapı", "Son Durak"];
+            for (i, nm) in names.iter().enumerate() {
+                g.online.create_room_name = nm.to_string();
+                g.online.create_map_idx = i * 3;
+                g.online.create_private = i == 2;
+                g.online.create_password = if i == 2 { "1234".into() } else { String::new() };
+                g.online.enter_created_room(&format!("Oyuncu{}", i + 1), 0, 0, 0, 100 + i as u32, lang == 1);
+            }
+            // Newest first: Son Durak, Kilitli Kapı, Kanlı Ova, Gece Avı.
+            g.online.rooms[0].players = g.online.rooms[0].max_players;
+            g.online.rooms[2].in_match = true;
+            g.online.rooms[2].players = 3;
+            g.online.rooms[3].players = 2;
+            g.online.selected_room = 2;
+            g.online.create_private = false;
+            g.online.create_password.clear();
+            g.scene = Scene::ServerBrowser;
+            c.shot(&mut g, &mut f, &format!("{}/05b_server_browser_rooms", d));
+            g.online.hide_in_match = true;
+            g.online.selected_room = 0;
+            c.shot(&mut g, &mut f, &format!("{}/05c_server_browser_filter", d));
+            g.online.hide_in_match = false;
+            g.online.rooms = saved;
+            g.online.selected_room = 0;
+            g.online.create_room_name.clear();
+            g.online.create_map_idx = 0;
+        }
         g.scene = Scene::CreateRoom;
         c.shot(&mut g, &mut f, &format!("{}/06_create_room", d));
+        g.cr_cfg_open = true;
+        c.shot(&mut g, &mut f, &format!("{}/06b_create_room_settings", d));
+        g.cr_cfg_open = false;
         let name = g.player_name.clone();
         // Join the first open room with a free place (the first listed one may be full or locked).
         let open_pos = g
@@ -284,6 +317,9 @@ fn main() {
             }
             g.scene = Scene::OnlineLobby;
             c.shot(&mut g, &mut f, &format!("{}/07a_online_lobby_host", d));
+            g.lob_menu = Some(2);
+            c.shot(&mut g, &mut f, &format!("{}/07c_online_player_menu", d));
+            g.lob_menu = None;
             for s in g.online.slots.iter_mut() {
                 s.ready = true;
             }

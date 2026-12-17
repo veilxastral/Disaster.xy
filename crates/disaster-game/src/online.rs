@@ -244,6 +244,8 @@ pub struct OnlineState {
     pub search: String,
     pub hide_full: bool,
     pub hide_locked: bool,
+    /// Show only rooms waiting in the lobby, not ones in a match.
+    pub hide_in_match: bool,
 
     pub create_name_idx: usize,
     pub create_room_name: String,
@@ -286,6 +288,7 @@ impl Default for OnlineState {
             search: String::new(),
             hide_full: false,
             hide_locked: false,
+            hide_in_match: false,
             create_name_idx: 0,
             create_room_name: "Player Odası".to_string(),
             create_password: String::new(),
@@ -353,6 +356,7 @@ impl OnlineState {
             .filter(|(_, r)| r.region_code == rc)
             .filter(|(_, r)| !(self.hide_full && r.players >= r.max_players))
             .filter(|(_, r)| !(self.hide_locked && r.private))
+            .filter(|(_, r)| !(self.hide_in_match && r.in_match))
             .filter(|(_, r)| q.is_empty() || fold(&r.name).contains(&q) || fold(&r.host).contains(&q) || fold(&r.code).contains(&q))
             .collect()
     }
@@ -766,5 +770,10 @@ mod tests {
         o.hide_locked = true;
         assert_eq!(o.filtered_rooms().len(), 1);
         assert!(!o.filtered_rooms()[0].1.private);
+        o.hide_locked = false;
+        o.set_in_match(true);
+        o.hide_in_match = true;
+        assert!(o.filtered_rooms().iter().all(|(_, r)| !r.in_match));
+        assert_eq!(o.filtered_rooms().len(), 1);
     }
 }

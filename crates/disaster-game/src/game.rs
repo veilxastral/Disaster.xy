@@ -494,9 +494,12 @@ pub const SHOP_NEXT_BTN: Rect = (404, 236, 62, 22);
 
 // Online rooms: region and refresh in a toolbar, the room list, then
 // Create and Join along the bottom.
-pub const SRV_SEARCH: Rect = (12, 36, 196, 26);
-pub const SRV_FILTER_FULL: Rect = (214, 36, 108, 26);
-pub const SRV_FILTER_LOCKED: Rect = (326, 36, 108, 26);
+pub const SRV_SEARCH: Rect = (12, 36, 170, 26);
+/// Filters: each one, when on, shows only rooms that have space, have no
+/// password, or are still waiting in the lobby.
+pub const SRV_FILTER_FULL: Rect = (186, 36, 82, 26);
+pub const SRV_FILTER_LOCKED: Rect = (272, 36, 82, 26);
+pub const SRV_FILTER_MATCH: Rect = (358, 36, 76, 26);
 pub const SRV_REFRESH_BTN: Rect = (438, 36, 30, 26);
 fn srv_search_clear() -> Rect {
     (SRV_SEARCH.0 + SRV_SEARCH.2 - 26, SRV_SEARCH.1, 26, SRV_SEARCH.3)
@@ -1995,6 +1998,11 @@ impl Game {
                     } else if hit(SRV_FILTER_LOCKED, t) {
                         self.select_sfx();
                         self.online.hide_locked = !self.online.hide_locked;
+                        self.online.selected_room = 0;
+                        self.join_err = None;
+                    } else if hit(SRV_FILTER_MATCH, t) {
+                        self.select_sfx();
+                        self.online.hide_in_match = !self.online.hide_in_match;
                         self.online.selected_room = 0;
                         self.join_err = None;
                     } else if hit(SRV_REFRESH_BTN, t) {
@@ -3826,8 +3834,10 @@ impl Game {
                         out.ui_fill_rect_raw(cx + 3 - i, cy - 3 + i, 1, 1, t::TEXT_DIM);
                     }
                 }
-                t::button(out, f, SRV_FILTER_FULL, if is_tr { "Dolu gizle" } else { "Hide full" }, if self.online.hide_full { t::Btn::Selected } else { t::Btn::Secondary });
-                t::button(out, f, SRV_FILTER_LOCKED, if is_tr { "Şifreli gizle" } else { "Hide locked" }, if self.online.hide_locked { t::Btn::Selected } else { t::Btn::Secondary });
+                let chip = |on: bool| if on { t::Btn::Selected } else { t::Btn::Secondary };
+                t::button(out, f, SRV_FILTER_FULL, if is_tr { "Yer var" } else { "Has space" }, chip(self.online.hide_full));
+                t::button(out, f, SRV_FILTER_LOCKED, if is_tr { "Şifresiz" } else { "No password" }, chip(self.online.hide_locked));
+                t::button(out, f, SRV_FILTER_MATCH, if is_tr { "Lobide" } else { "In lobby" }, chip(self.online.hide_in_match));
                 let rr = SRV_REFRESH_BTN;
                 t::button(out, f, rr, "", t::Btn::Secondary);
                 Self::draw_ui_icon(out, &self.icon_refresh, rr.0 + rr.2 / 2, rr.1 + rr.3 / 2, 14);
@@ -3877,23 +3887,37 @@ impl Game {
                             out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::PRIMARY_HI);
                             out.ui_fill_rect_raw(r.0, r.1, 3, r.3, t::PRIMARY);
                         }
-                        let map_nm = self.rooms.get(rm.map_idx % self.rooms.len().max(1)).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
+                        let n_maps = self.rooms.len().max(1);
+                        let map_nm = self.rooms.get(rm.map_idx % n_maps).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
+                        // A small picture of the room's map.
+                        let th: Rect = (r.0 + 6, r.1 + 3, 46, 25);
+                        self.draw_map_picture(out, rm.map_idx % n_maps, th);
+                        out.ui_rect_outline_raw(th.0, th.1, th.2, th.3, t::LINE);
+                        let tx = r.0 + 60;
                         let name_col = if full { t::TEXT_DIM } else { t::TEXT };
-                        f.draw_in_rect(out, &rm.name, (r.0 + 10, r.1 + 3, 260, 15), t::T_BODY, TextAlign::Left, name_col);
-                        let mins = (rm.round_secs + 30) / 60;
-                        let sub = if is_tr {
-                            format!("{}  ·  {}  ·  {} dk", map_nm, rm.host, mins)
+                        f.draw_in_rect(out, &rm.name, (tx, r.1 + 3, 220, 15), t::T_BODY, TextAlign::Left, name_col);
+                        let sub = format!("{}  ·  {}", map_nm, rm.host);
+                        f.draw_in_rect(out, &sub, (tx, r.1 + 17, 220, 12), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
+                        // Where the room is: waiting, playing (and open to
+                        // watchers) or full.
+                        let (tag, tag_col, tag_bg) = if rm.in_match {
+                            let lbl = match (rm.allow_spectator, is_tr) {
+                                (true, true) => "Maçta · izle",
+                                (true, false) => "Playing · watch",
+                                (false, true) => "Maçta",
+                                (false, false) => "Playing",
+                            };
+                            (lbl, t::ACCENT, t::rgba(255, 200, 84, 26))
+                        } else if full {
+                            (if is_tr { "Dolu" } else { "Full" }, t::TEXT_DIM, t::rgba(255, 255, 255, 18))
                         } else {
-                            format!("{}  ·  {}  ·  {} min", map_nm, rm.host, mins)
+                            (if is_tr { "Lobide" } else { "In lobby" }, t::POSITIVE, t::rgba(62, 190, 116, 28))
                         };
-                        f.draw_in_rect(out, &sub, (r.0 + 10, r.1 + 17, 270, 12), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
+                        let tg: Rect = (r.0 + r.2 - 150, r.1 + 8, 84, 15);
+                        out.ui_fill_rect_raw(tg.0, tg.1, tg.2, tg.3, tag_bg);
+                        f.draw_in_rect(out, tag, tg, t::T_SMALL, TextAlign::Center, tag_col);
                         if rm.private {
-                            Self::draw_ui_icon(out, &self.icon_lock, r.0 + r.2 - 112, r.1 + r.3 / 2, 11);
-                        }
-                        if full {
-                            let cr: Rect = (r.0 + r.2 - 98, r.1 + 8, 38, 15);
-                            out.ui_fill_rect_raw(cr.0, cr.1, cr.2, cr.3, t::rgba(255, 255, 255, 18));
-                            f.draw_in_rect(out, if is_tr { "Dolu" } else { "Full" }, cr, t::T_SMALL, TextAlign::Center, t::TEXT_DIM);
+                            Self::draw_ui_icon(out, &self.icon_lock, tg.0 - 12, r.1 + r.3 / 2, 11);
                         }
                         f.draw_in_rect(
                             out,
@@ -5510,7 +5534,7 @@ impl Game {
                     let px = char_info_x(self.char_info_t);
                     let fade = (self.char_info_t as u32 * 150 / CHAR_INFO_ANIM as u32) as u8;
                     out.ui_fill_rect_raw(0, 0, px, SCREEN_H as i32, t::rgba(0, 0, 0, fade));
-                    out.ui_fill_rect_raw(px, 0, CHAR_INFO_W, SCREEN_H as i32, t::rgba(16, 7, 11, 246));
+                    out.ui_fill_rect_raw(px, 0, CHAR_INFO_W, SCREEN_H as i32, t::rgba(16, 7, 11, 255));
                     out.ui_fill_rect_raw(px, 0, 2, SCREEN_H as i32, accent);
                     let x = px + 14;
                     f.draw_in_rect(out, kind_title(k), (x, 7, 190, 18), t::T_TITLE, TextAlign::Left, t::TEXT);
@@ -6111,8 +6135,11 @@ mod tests {
     fn modern_flows_maps_confirm_chars_name_language_search_work() {
         let mut g = game();
         assert_eq!(g.match_cfg.survivor_count, 4); // default 4 Survivors + 1 EXE
+        // A tap does not skip the studio logo any more.
         g.tick(&tap(10.0, 10.0));
-        assert_eq!(g.scene, Scene::Menu);
+        assert_eq!(g.scene, Scene::Logo);
+        g.scene = Scene::Menu;
+        g.scene_fade = 0;
 
         // Options -> System tab -> Name (phone keyboard) -> Display tab -> Quality cycle -> System tab -> LanguageSelect -> Search "turk" -> Back
         g.tick(&tap((MENU_OPTIONS_BTN.0 + 10) as f32, (MENU_OPTIONS_BTN.1 + 10) as f32));

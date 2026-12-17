@@ -240,14 +240,6 @@ pub enum LobbyAnimState {
     ToShop { tick: u16 },
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum KbTarget {
-    CreateRoomName,
-    CreateRoomPassword,
-    JoinRoomPassword,
-    RoomSearch,
-}
-
 /// A text box that the phone's own keyboard fills in.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum TextField {
@@ -267,6 +259,9 @@ pub struct TextRequest {
     pub initial: String,
     pub max_len: usize,
     pub password: bool,
+    /// Button labels in the game's own language.
+    pub ok: String,
+    pub cancel: String,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -378,7 +373,6 @@ pub enum Scene {
     OnlineLobby,
     CharLock,
     Options,
-    NameEditor,
     LanguageSelect,
     ControlsEditor,
     About,
@@ -638,14 +632,6 @@ const CHAR_PLAY_BTN: Rect = (349, 222, 120, 36);
 // Unified compact header back button
 const TOP_BACK_BTN: Rect = (8, 4, 34, 21);
 
-// In-game fallback keyboard (the phone keyboard is used when it can open).
-// Turkish Q layout, so every Turkish letter can be typed. '_' is space, '<' deletes.
-const KB_ROWS: [&str; 4] = ["1234567890", "QWERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZXCVBNMÖÇ_<"];
-const KB_KEY_W: i32 = 30;
-const KB_KEY_H: i32 = 22;
-const KB_GAP: i32 = 3;
-const KB_ROW_STEP: i32 = 25;
-
 /// Latin spelling of language names that are shown in their own script or
 /// with accents, so typing "russkiy" or "cestina" in the search still finds them.
 fn lang_latin_alias(code: &str) -> Option<&'static str> {
@@ -665,54 +651,6 @@ fn lang_latin_alias(code: &str) -> Option<&'static str> {
         "az" => "azerbaycan azerbaijani azerice",
         _ => return None,
     })
-}
-
-/// Rect of key `ci` in keyboard row `ri` (rows are centred on screen).
-/// The space key is two keys wide so its label fits.
-fn kb_key_w(ch: char) -> i32 {
-    if ch == '_' { KB_KEY_W * 2 + KB_GAP } else { KB_KEY_W }
-}
-
-fn kb_key_rect(ri: usize, ci: usize, y0: i32) -> Rect {
-    let row = KB_ROWS[ri];
-    let total_w: i32 = row.chars().map(|c| kb_key_w(c) + KB_GAP).sum::<i32>() - KB_GAP;
-    let x_off: i32 = row.chars().take(ci).map(|c| kb_key_w(c) + KB_GAP).sum();
-    let w = row.chars().nth(ci).map(kb_key_w).unwrap_or(KB_KEY_W);
-    let x0 = (SCREEN_W as i32 - total_w) / 2;
-    (x0 + x_off, y0 + ri as i32 * KB_ROW_STEP, w, KB_KEY_H)
-}
-
-/// Lower-cases a key for typing. In Turkish, I becomes ı and İ becomes i.
-fn kb_lower(ch: char, tr: bool) -> char {
-    match ch {
-        'I' if tr => 'ı',
-        'İ' => 'i',
-        _ => ch.to_lowercase().next().unwrap_or(ch),
-    }
-}
-
-/// Applies one tap on the fallback keyboard. Returns true if a key was hit.
-fn kb_tap(t: (f32, f32), y0: i32, buf: &mut String, max_len: usize, cap_first: bool, tr: bool) -> bool {
-    for (ri, row) in KB_ROWS.iter().enumerate() {
-        for (ci, ch) in row.chars().enumerate() {
-            if !hit(kb_key_rect(ri, ci, y0), t) {
-                continue;
-            }
-            if ch == '<' {
-                buf.pop();
-            } else if buf.chars().count() < max_len {
-                if ch == '_' {
-                    buf.push(' ');
-                } else if cap_first && buf.trim().is_empty() {
-                    buf.push(ch);
-                } else {
-                    buf.push(kb_lower(ch, tr));
-                }
-            }
-            return true;
-        }
-    }
-    false
 }
 
 // In-game Pause Menu & Quick Settings modal rects (item 8)
@@ -808,7 +746,6 @@ pub struct Game {
     pub lang_auto: bool,
     pub lang_idx: usize,
     pub lang_query: String,
-    pub lang_kb_open: bool,
     pub lang_page: usize,
     pub match_cfg: MatchConfig,
     pub offline_rules_page: u8,
@@ -833,7 +770,6 @@ pub struct Game {
     pub about_subtab: u8,
     pub about_preview_idx: usize,
     pub about_demo_tick: f32,
-    pub name_return_scene: Scene,
     pub music_vol: u8,
     pub sfx_vol: u8,
     pub extra_idx: usize,
@@ -866,8 +802,6 @@ pub struct Game {
     ime_open: Option<TextField>,
     pub scene_fade: u8,
     pub btn_flash: Option<(Rect, u8)>,
-    pub kb_target: Option<KbTarget>,
-    pub kb_buf: String,
     pub join_err: Option<String>,
     result_won: bool,
     result_outcome: Outcome,
@@ -1162,7 +1096,6 @@ impl Game {
             lang_auto: true,
             lang_idx,
             lang_query: String::new(),
-            lang_kb_open: false,
             lang_page: 0,
             match_cfg: MatchConfig::default(),
             offline_rules_page: 0,
@@ -1184,7 +1117,6 @@ impl Game {
             about_subtab: 0,
             about_preview_idx: 0,
             about_demo_tick: 0.0,
-            name_return_scene: Scene::Options,
             music_vol: 100,
             sfx_vol: 100,
             extra_idx: 0,
@@ -1214,8 +1146,6 @@ impl Game {
             ime_open: None,
             scene_fade: 0,
             btn_flash: None,
-            kb_target: None,
-            kb_buf: String::new(),
             join_err: None,
             result_won: false,
             result_outcome: Outcome::Playing,
@@ -1461,58 +1391,6 @@ impl Game {
         }
     }
 
-    fn draw_keyboard(&self, out: &mut Frame, y0: i32) {
-        let w = 12 * (KB_KEY_W + KB_GAP) - KB_GAP + 12;
-        let h = 3 * KB_ROW_STEP + KB_KEY_H + 12;
-        let x = (SCREEN_W as i32 - w) / 2;
-        out.ui_fill_rect(x, y0 - 6, w, h, pack(14, 6, 9, 246));
-        out.ui_rect_outline(x, y0 - 6, w, h, pack(195, 42, 56, 240));
-        self.draw_kb_keys(out, y0);
-    }
-
-    fn draw_kb_keys(&self, out: &mut Frame, y0: i32) {
-        let is_tr = self.is_tr();
-        for (ri, row) in KB_ROWS.iter().enumerate() {
-            for (ci, ch) in row.chars().enumerate() {
-                let r = kb_key_rect(ri, ci, y0);
-                let lbl = match ch {
-                    '<' => if is_tr { "Sil" } else { "Del" }.to_string(),
-                    '_' => if is_tr { "Boşluk" } else { "Space" }.to_string(),
-                    _ => ch.to_string(),
-                };
-                let fill = if ch == '<' { pack(125, 22, 34, 244) } else { pack(36, 12, 19, 244) };
-                draw_btn(out, &self.hd_font, r, &lbl, fill, pack(205, 52, 70, 250), 0xFFFFEEF0);
-            }
-        }
-    }
-
-    fn draw_modal_keyboard(&self, out: &mut Frame, title: &str, masked: bool) {
-        let is_tr = self.is_tr();
-        out.ui_fill_rect(0, 0, SCREEN_W as i32, SCREEN_H as i32, pack(4, 1, 3, 198));
-        crate::ui_pack::UiPack::draw_crimson_panel(out, (36, 34, 408, 222), pack(225, 52, 70, 255));
-        self.hd_font.draw_in_rect(out, title, (46, 38, 388, 16), 9.5, TextAlign::Center, 0xFFFFFFFF);
-        out.ui_fill_rect(48, 57, 384, 24, pack(12, 4, 7, 250));
-        out.ui_rect_outline(48, 57, 384, 24, pack(95, 228, 255, 240));
-        let shown = if masked {
-            let stars: String = "*".repeat(self.kb_buf.len());
-            if self.kb_buf.is_empty() {
-                if is_tr { "Şifre yazın...".into() } else { "Enter password...".into() }
-            } else {
-                format!("{stars}_")
-            }
-        } else {
-            format!("{}_", self.kb_buf)
-        };
-        self.hd_font.draw_in_rect(out, &shown, (54, 59, 372, 20), 10.0, TextAlign::Center, 0xFFFFFFFF);
-        if let Some(ref err) = self.join_err {
-            self.hd_font.draw_in_rect(out, err, (48, 82, 384, 12), 7.2, TextAlign::Center, pack(255, 92, 108, 255));
-        }
-        self.draw_kb_keys(out, 96);
-        draw_btn(out, &self.hd_font, (48, 220, 120, 26), if is_tr { "İptal" } else { "Cancel" }, pack(78, 16, 26, 245), pack(220, 56, 72, 255), 0xFFFFFFFF);
-        draw_btn(out, &self.hd_font, (178, 220, 120, 26), if is_tr { "Temizle" } else { "Clear" }, pack(44, 14, 22, 245), pack(185, 48, 66, 250), 0xFFFFD8DE);
-        draw_btn(out, &self.hd_font, (308, 220, 124, 26), if is_tr { "Tamam" } else { "OK" }, pack(22, 112, 62, 248), pack(95, 245, 155, 255), 0xFFFFFFFF);
-    }
-
     fn goto(&mut self, next: Scene) {
         // Short fade from black on every screen change (see render()).
         // Coming from the logo the fade is longer so the menu eases in.
@@ -1522,7 +1400,6 @@ impl Game {
         }
         self.scene = next;
         self.btn_flash = None;
-        self.kb_target = None;
         self.rebind_slot = None;
     }
 
@@ -1530,11 +1407,12 @@ impl Game {
         self.btn_flash = Some((r, 8));
     }
 
-    /// Asks the phone's keyboard for text. Returns false when there is no
-    /// system keyboard, so the caller falls back to the in-game one.
-    fn ask_text(&mut self, field: TextField, initial: String) -> bool {
-        if !self.system_ime || self.ime_open.is_some() {
-            return self.system_ime && self.ime_open.is_some();
+    /// Asks the phone's own keyboard for text. The game has no keyboard of
+    /// its own: the platform takes the request and answers through
+    /// `finish_text_input`.
+    fn ask_text(&mut self, field: TextField, initial: String) {
+        if self.ime_open.is_some() {
+            return;
         }
         let is_tr = self.is_tr();
         let (title, max_len, password) = match field {
@@ -1545,43 +1423,33 @@ impl Game {
             TextField::LangSearch => (if is_tr { "Dil ara" } else { "Search languages" }, 12, false),
             TextField::RoomSearch => (if is_tr { "Oda ara" } else { "Search rooms" }, 20, false),
         };
-        self.text_request = Some(TextRequest { field, title: title.to_string(), initial, max_len, password });
-        self.ime_open = Some(field);
-        true
+        let (ok, cancel) = if is_tr { ("Tamam", "Vazgeç") } else { ("OK", "Cancel") };
+        self.text_request = Some(TextRequest {
+            field,
+            title: title.to_string(),
+            initial,
+            max_len,
+            password,
+            ok: ok.to_string(),
+            cancel: cancel.to_string(),
+        });
     }
 
     /// The platform takes the pending keyboard request, if any.
     pub fn take_text_request(&mut self) -> Option<TextRequest> {
-        self.text_request.take()
+        let req = self.text_request.take();
+        if let Some(ref r) = req {
+            self.ime_open = Some(r.field);
+        }
+        req
     }
 
-    /// The system keyboard could not open: use the in-game one from now on.
-    pub fn text_input_unavailable(&mut self, field: TextField) {
+    /// The phone keyboard could not open this time. Nothing is typed;
+    /// a short note says so and the next tap tries again.
+    pub fn text_input_unavailable(&mut self, _field: TextField) {
         self.ime_open = None;
-        self.system_ime = false;
-        match field {
-            TextField::RoomName => {
-                self.kb_buf = self.online.create_room_name.clone();
-                self.kb_target = Some(KbTarget::CreateRoomName);
-            }
-            TextField::RoomPassword => {
-                self.kb_buf = self.online.create_password.clone();
-                self.kb_target = Some(KbTarget::CreateRoomPassword);
-            }
-            TextField::JoinPassword => {
-                self.kb_buf.clear();
-                self.kb_target = Some(KbTarget::JoinRoomPassword);
-            }
-            TextField::PlayerName => {
-                self.name_return_scene = Scene::Options;
-                self.goto(Scene::NameEditor);
-            }
-            TextField::LangSearch => self.lang_kb_open = true,
-            TextField::RoomSearch => {
-                self.kb_buf = self.online.search.clone();
-                self.kb_target = Some(KbTarget::RoomSearch);
-            }
-        }
+        let msg = if self.is_tr() { "Klavye açılamadı, tekrar dokunun" } else { "Keyboard could not open, tap again" };
+        self.join_err = Some(msg.to_string());
     }
 
     /// Text from the system keyboard; `None` when the player cancelled.
@@ -1947,110 +1815,6 @@ impl Game {
             }
             Scene::ServerBrowser => {
                 self.sound.music("mus_menu");
-                if self.kb_target == Some(KbTarget::RoomSearch) {
-                    if back_edge {
-                        self.click();
-                        self.kb_target = None;
-                        return;
-                    }
-                    if let Some(t) = tap {
-                        if hit((48, 220, 120, 26), t) {
-                            self.click();
-                            self.kb_target = None;
-                        } else if hit((178, 220, 120, 26), t) {
-                            self.select_sfx();
-                            self.kb_buf.clear();
-                        } else if hit((308, 220, 124, 26), t) {
-                            self.click();
-                            self.online.search = self.kb_buf.trim().to_string();
-                            self.online.selected_room = 0;
-                            self.kb_target = None;
-                        } else if kb_tap(t, 96, &mut self.kb_buf, 20, true, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
-                            self.select_sfx();
-                        }
-                    }
-                    return;
-                }
-                if self.kb_target == Some(KbTarget::JoinRoomPassword) {
-                    if back_edge {
-                        self.click();
-                        self.kb_target = None;
-                        self.join_err = None;
-                        return;
-                    }
-                    if let Some(kname) = c.raw_key_pressed {
-                        if kname == "ENTER" {
-                            let is_tr = self.is_tr();
-                            match self.online.join_filtered_room_checked(
-                                self.online.selected_room,
-                                &self.kb_buf,
-                                &self.player_name,
-                                self.progress.equipped_icon,
-                                self.progress.equipped_pet,
-                                0,
-                                is_tr,
-                            ) {
-                                Ok(()) => {
-                                    self.kb_target = None;
-                                    self.kb_buf.clear();
-                                    self.join_err = None;
-                                    self.click();
-                                    self.play_lobby_music();
-                                    self.goto(Scene::OnlineLobby);
-                                }
-                                Err(e) => {
-                                    self.join_err = Some(e.to_string());
-                                    self.select_sfx();
-                                }
-                            }
-                            return;
-                        } else if kname.len() == 1 && self.kb_buf.len() < 16 {
-                            let ch = kname.chars().next().unwrap().to_ascii_lowercase();
-                            self.kb_buf.push(ch);
-                            self.select_sfx();
-                            return;
-                        }
-                    }
-                    if let Some(t) = tap {
-                        if hit((48, 220, 120, 26), t) {
-                            self.click();
-                            self.kb_target = None;
-                            self.join_err = None;
-                        } else if hit((178, 220, 120, 26), t) {
-                            self.select_sfx();
-                            self.kb_buf.clear();
-                            self.join_err = None;
-                        } else if hit((308, 220, 124, 26), t) {
-                            let is_tr = self.is_tr();
-                            match self.online.join_filtered_room_checked(
-                                self.online.selected_room,
-                                &self.kb_buf,
-                                &self.player_name,
-                                self.progress.equipped_icon,
-                                self.progress.equipped_pet,
-                                0,
-                                is_tr,
-                            ) {
-                                Ok(()) => {
-                                    self.kb_target = None;
-                                    self.kb_buf.clear();
-                                    self.join_err = None;
-                                    self.click();
-                                    self.play_lobby_music();
-                                    self.goto(Scene::OnlineLobby);
-                                }
-                                Err(e) => {
-                                    self.join_err = Some(e.to_string());
-                                    self.select_sfx();
-                                }
-                            }
-                        } else if kb_tap(t, 96, &mut self.kb_buf, 16, false, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
-                            self.select_sfx();
-                            self.join_err = None;
-                        }
-                    }
-                    return;
-                }
                 if back_edge {
                     self.click();
                     self.join_err = None;
@@ -2065,10 +1829,7 @@ impl Game {
                     } else if hit(SRV_SEARCH, t) {
                         self.select_sfx();
                         self.join_err = None;
-                        if !self.ask_text(TextField::RoomSearch, self.online.search.clone()) {
-                            self.kb_buf = self.online.search.clone();
-                            self.kb_target = Some(KbTarget::RoomSearch);
-                        }
+                        self.ask_text(TextField::RoomSearch, self.online.search.clone());
                     } else if !self.online.search.is_empty() && hit(srv_search_clear(), t) {
                         self.select_sfx();
                         self.online.search.clear();
@@ -2105,10 +1866,7 @@ impl Game {
                         if needs_pw {
                             self.click();
                             self.join_err = None;
-                            if !self.ask_text(TextField::JoinPassword, String::new()) {
-                                self.kb_buf.clear();
-                                self.kb_target = Some(KbTarget::JoinRoomPassword);
-                            }
+                            self.ask_text(TextField::JoinPassword, String::new());
                         } else if self
                             .online
                             .join_filtered_room_checked(
@@ -2143,40 +1901,6 @@ impl Game {
             }
             Scene::CreateRoom => {
                 self.sound.music("mus_menu");
-                if let Some(target) = self.kb_target {
-                    if back_edge {
-                        self.click();
-                        self.kb_target = None;
-                        return;
-                    }
-                    let is_name = target == KbTarget::CreateRoomName;
-                    if let Some(t) = tap {
-                        if hit((48, 220, 120, 26), t) {
-                            self.click();
-                            self.kb_target = None;
-                        } else if hit((178, 220, 120, 26), t) {
-                            self.select_sfx();
-                            self.kb_buf.clear();
-                        } else if hit((308, 220, 124, 26), t) {
-                            self.click();
-                            if is_name {
-                                let trimmed = self.kb_buf.trim();
-                                if !trimmed.is_empty() {
-                                    self.online.create_room_name = trimmed.to_string();
-                                }
-                            } else {
-                                self.online.create_password = self.kb_buf.clone();
-                                if !self.online.create_password.is_empty() {
-                                    self.online.create_private = true;
-                                }
-                            }
-                            self.kb_target = None;
-                        } else if kb_tap(t, 96, &mut self.kb_buf, 16, is_name, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
-                            self.select_sfx();
-                        }
-                    }
-                    return;
-                }
                 if back_edge {
                     self.click();
                     self.goto(Scene::ServerBrowser);
@@ -2192,10 +1916,7 @@ impl Game {
                     } else if hit(CR_NAME_BTN, t) {
                         self.select_sfx();
                         self.join_err = None;
-                        if !self.ask_text(TextField::RoomName, self.online.create_room_name.clone()) {
-                            self.kb_buf = self.online.create_room_name.clone();
-                            self.kb_target = Some(KbTarget::CreateRoomName);
-                        }
+                        self.ask_text(TextField::RoomName, self.online.create_room_name.clone());
                     } else if hit(CR_NAME_PRESET_BTN, t) {
                         self.select_sfx();
                         self.online.create_name_idx = (self.online.create_name_idx + 1) % ROOM_PRESET_NAMES.len();
@@ -2218,18 +1939,12 @@ impl Game {
                         self.online.create_private = i == 1;
                         if i == 1 && self.online.create_password.is_empty() {
                             // A locked room needs its password straight away.
-                            if !self.ask_text(TextField::RoomPassword, String::new()) {
-                                self.kb_buf.clear();
-                                self.kb_target = Some(KbTarget::CreateRoomPassword);
-                            }
+                            self.ask_text(TextField::RoomPassword, String::new());
                         }
                     } else if locked && hit(CR_PASS_BTN, t) {
                         self.select_sfx();
                         self.join_err = None;
-                        if !self.ask_text(TextField::RoomPassword, self.online.create_password.clone()) {
-                            self.kb_buf = self.online.create_password.clone();
-                            self.kb_target = Some(KbTarget::CreateRoomPassword);
-                        }
+                        self.ask_text(TextField::RoomPassword, self.online.create_password.clone());
                     } else if hit(CR_MAP_PREV, t) {
                         self.select_sfx();
                         self.online.create_map_idx = (self.online.create_map_idx + n_maps - 1) % n_maps;
@@ -2249,10 +1964,7 @@ impl Game {
                         if locked && self.online.create_password.is_empty() {
                             // Ask for the password rather than make an open room.
                             self.select_sfx();
-                            if !self.ask_text(TextField::RoomPassword, String::new()) {
-                                self.kb_buf.clear();
-                                self.kb_target = Some(KbTarget::CreateRoomPassword);
-                            }
+                            self.ask_text(TextField::RoomPassword, String::new());
                             return;
                         }
                         let is_tr = self.is_tr();
@@ -2674,14 +2386,10 @@ impl Game {
                                 if hit(OPT_LANG_BTN, t) {
                                     self.click();
                                     self.lang_page = 0;
-                                    self.lang_kb_open = false;
                                     self.goto(Scene::LanguageSelect);
                                 } else if hit(OPT_NAME_ROW, t) {
                                     self.click();
-                                    if !self.ask_text(TextField::PlayerName, self.player_name.clone()) {
-                                        self.name_return_scene = Scene::Options;
-                                        self.goto(Scene::NameEditor);
-                                    }
+                                    self.ask_text(TextField::PlayerName, self.player_name.clone());
                                 } else if hit(OPT_SYS_RESET_DATA, t) {
                                     self.select_sfx();
                                     self.player_name = "Player".to_string();
@@ -2691,31 +2399,6 @@ impl Game {
                                 }
                             }
                         }
-                    }
-                }
-            }
-            Scene::NameEditor => {
-                self.sound.music("mus_menu");
-                if back_edge {
-                    self.click();
-                    if self.player_name.trim().is_empty() {
-                        self.player_name = "Player".to_string();
-                    }
-                    self.save_settings();
-                    self.goto(self.name_return_scene);
-                    return;
-                }
-                if let Some(t) = tap {
-                    if hit(TOP_BACK_BTN, t) || hit((180, 224, 120, 28), t) {
-                        self.click();
-                        if self.player_name.trim().is_empty() {
-                            self.player_name = "Player".to_string();
-                        }
-                        self.save_settings();
-                        self.goto(self.name_return_scene);
-                    } else if kb_tap(t, 108, &mut self.player_name, 14, true, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
-                        self.select_sfx();
-                        self.save_settings();
                     }
                 }
             }
@@ -2729,7 +2412,6 @@ impl Game {
                 if let Some(t) = tap {
                     if hit(TOP_BACK_BTN, t) || hit(LANG_CLOSE_BTN, t) {
                         self.click();
-                        self.lang_kb_open = false;
                         self.goto(Scene::Options);
                     } else if hit(LANG_AUTO_BTN, t) {
                         self.lang_auto = true;
@@ -2738,26 +2420,19 @@ impl Game {
                         self.click();
                     } else if hit(LANG_SEARCH_BAR, t) {
                         self.select_sfx();
-                        if !self.ask_text(TextField::LangSearch, self.lang_query.clone()) {
-                            self.lang_kb_open = !self.lang_kb_open;
-                        }
+                        self.ask_text(TextField::LangSearch, self.lang_query.clone());
                     } else if hit(LANG_CLEAR_BTN, t) {
                         self.lang_query.clear();
                         self.lang_page = 0;
                         self.select_sfx();
-                    } else if self.lang_kb_open && t.1 >= 154.0 {
-                        if kb_tap(t, 160, &mut self.lang_query, 12, false, LANGUAGES[self.lang_idx % LANGUAGES.len()].code == "tr") {
-                            self.lang_page = 0;
-                            self.select_sfx();
-                        }
                     } else {
                         let list = self.filtered_langs();
-                        let per_page = if self.lang_kb_open { 4usize } else { 10usize };
+                        let per_page = 10usize;
                         let pages = ((list.len() + per_page - 1) / per_page).max(1);
-                        if !self.lang_kb_open && hit(LANG_PREV_PAGE, t) && pages > 1 {
+                        if hit(LANG_PREV_PAGE, t) && pages > 1 {
                             self.select_sfx();
                             self.lang_page = (self.lang_page + pages - 1) % pages;
-                        } else if !self.lang_kb_open && hit(LANG_NEXT_PAGE, t) && pages > 1 {
+                        } else if hit(LANG_NEXT_PAGE, t) && pages > 1 {
                             self.select_sfx();
                             self.lang_page = (self.lang_page + 1) % pages;
                         } else {
@@ -2770,7 +2445,6 @@ impl Game {
                                 if hit(r, t) {
                                     self.lang_auto = false;
                                     self.lang_idx = li;
-                                    self.lang_kb_open = false;
                                     self.save_settings();
                                     self.click();
                                     break;
@@ -3998,11 +3672,6 @@ impl Game {
                     f.draw_in_rect(out, e, (12, 224, 456, 12), t::T_SMALL, TextAlign::Center, t::PRIMARY_HI);
                 }
 
-                if self.kb_target == Some(KbTarget::JoinRoomPassword) {
-                    self.draw_modal_keyboard(out, if is_tr { "Oda Şifresini Girin" } else { "Enter Room Password" }, true);
-                } else if self.kb_target == Some(KbTarget::RoomSearch) {
-                    self.draw_modal_keyboard(out, if is_tr { "Oda Ara" } else { "Search Rooms" }, false);
-                }
             }
             Scene::CreateRoom => {
                 use crate::ui::theme as t;
@@ -4073,17 +3742,6 @@ impl Game {
                 f.draw_in_rect(out, &srv, (248, 216, 220, 14), t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
                 t::button(out, f, CR_LAUNCH_BTN, if is_tr { "Odayı Kur" } else { "Create Room" }, t::Btn::Primary);
 
-                if let Some(target) = self.kb_target {
-                    let masked = target == KbTarget::CreateRoomPassword;
-                    let title = if masked {
-                        if is_tr { "Oda Şifresi Belirle" } else { "Set Room Password" }
-                    } else if is_tr {
-                        "Oda Adını Yaz"
-                    } else {
-                        "Enter Room Name"
-                    };
-                    self.draw_modal_keyboard(out, title, masked);
-                }
             }
             Scene::OnlineLobby => {
                 use crate::ui::theme as t;
@@ -4603,18 +4261,6 @@ impl Game {
                     draw_btn(out, &self.hd_font, (190, 224, 100, 22), if is_tr { "İptal" } else { "Cancel" }, pack(115, 22, 34, 248), pack(245, 78, 92, 255), 0xFFFFFFFF);
                 }
             }
-            Scene::NameEditor => {
-                use crate::ui_pack::UiPack;
-                let is_tr = self.is_tr();
-                self.draw_crimson_bg(out, 122);
-                self.draw_fs_header(out, if is_tr { "OYUNCU İSMİNİ DÜZENLE" } else { "EDIT PLAYER NAME" }, None);
-                UiPack::draw_crimson_panel(out, (12, 36, 456, 226), pack(195, 44, 62, 240));
-                out.ui_fill_rect(60, 50, 360, 34, pack(12, 4, 7, 250));
-                out.ui_rect_outline(60, 50, 360, 34, pack(95, 228, 255, 250));
-                self.hd_font.draw_in_rect(out, &format!("{}_", self.player_name), (68, 54, 344, 26), 13.0, TextAlign::Center, 0xFFFFFFFF);
-                self.draw_keyboard(out, 108);
-                draw_btn(out, &self.hd_font, (180, 224, 120, 28), if is_tr { "Kaydet" } else { "Save" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
-            }
             Scene::LanguageSelect => {
                 use crate::ui_pack::UiPack;
                 let is_tr = self.is_tr();
@@ -4630,7 +4276,7 @@ impl Game {
                 out.ui_fill_rect(LANG_SEARCH_BAR.0, LANG_SEARCH_BAR.1, LANG_SEARCH_BAR.2, LANG_SEARCH_BAR.3, pack(14, 5, 9, 248));
                 out.ui_rect_outline(
                     LANG_SEARCH_BAR.0, LANG_SEARCH_BAR.1, LANG_SEARCH_BAR.2, LANG_SEARCH_BAR.3,
-                    if self.lang_kb_open { pack(95, 228, 255, 255) } else { pack(165, 42, 58, 235) },
+                    pack(165, 42, 58, 235),
                 );
                 let qtxt = if self.lang_query.is_empty() {
                     if is_tr { "Dil aramak için dokunun...".to_string() } else { "Tap to search language...".to_string() }
@@ -4659,7 +4305,7 @@ impl Game {
                 }
 
                 let list = self.filtered_langs();
-                let per_page = if self.lang_kb_open { 4usize } else { 10usize };
+                let per_page = 10usize;
                 let pages = ((list.len() + per_page - 1) / per_page).max(1);
                 let start = self.lang_page.min(pages - 1) * per_page;
                 for slot in 0..per_page {
@@ -4675,13 +4321,9 @@ impl Game {
                     self.hd_font.draw_in_rect(out, lp.name, (r.0 + 26, r.1 + 2, r.2 - 30, r.3 - 4), 8.0, TextAlign::Left, 0xFFFFFFFF);
                 }
 
-                if self.lang_kb_open {
-                    self.draw_keyboard(out, 160);
-                } else {
-                    draw_btn(out, &self.hd_font, LANG_PREV_PAGE, "<", pack(96, 18, 30, 244), pack(225, 58, 74, 250), 0xFFFFFFFF);
-                    self.hd_font.draw_in_rect(out, &format!("{}/{}", self.lang_page.min(pages - 1) + 1, pages), (180, 234, 120, 20), 8.8, TextAlign::Center, pack(185, 238, 255, 255));
-                    draw_btn(out, &self.hd_font, LANG_NEXT_PAGE, ">", pack(96, 18, 30, 244), pack(225, 58, 74, 250), 0xFFFFFFFF);
-                }
+                draw_btn(out, &self.hd_font, LANG_PREV_PAGE, "<", pack(96, 18, 30, 244), pack(225, 58, 74, 250), 0xFFFFFFFF);
+                self.hd_font.draw_in_rect(out, &format!("{}/{}", self.lang_page.min(pages - 1) + 1, pages), (180, 234, 120, 20), 8.8, TextAlign::Center, pack(185, 238, 255, 255));
+                draw_btn(out, &self.hd_font, LANG_NEXT_PAGE, ">", pack(96, 18, 30, 244), pack(225, 58, 74, 250), 0xFFFFFFFF);
                 let _ = UiPack::blit_full;
             }
             Scene::ControlsEditor => {
@@ -6050,15 +5692,18 @@ mod tests {
         g.tick(&tap(10.0, 10.0));
         assert_eq!(g.scene, Scene::Menu);
 
-        // Options -> System tab -> NameEditor -> Back -> Display tab -> Quality cycle -> System tab -> LanguageSelect -> Search "turk" -> Back
+        // Options -> System tab -> Name (phone keyboard) -> Display tab -> Quality cycle -> System tab -> LanguageSelect -> Search "turk" -> Back
         g.tick(&tap((MENU_OPTIONS_BTN.0 + 10) as f32, (MENU_OPTIONS_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Options);
         g.tick(&tap((OPT_TAB_SYS.0 + 10) as f32, (OPT_TAB_SYS.1 + 10) as f32));
         assert_eq!(g.opt_tab, 3);
+        // The name row asks the phone keyboard; the game has none of its own.
         g.tick(&tap((OPT_NAME_ROW.0 + 10) as f32, (OPT_NAME_ROW.1 + 10) as f32));
-        assert_eq!(g.scene, Scene::NameEditor);
-        g.tick(&tap((TOP_BACK_BTN.0 + 15) as f32, (TOP_BACK_BTN.1 + 15) as f32));
         assert_eq!(g.scene, Scene::Options);
+        let req = g.take_text_request().expect("name row must ask the phone keyboard");
+        assert_eq!(req.field, TextField::PlayerName);
+        g.finish_text_input(TextField::PlayerName, Some("Astral".into()));
+        assert_eq!(g.player_name, "Astral");
         g.tick(&tap((OPT_TAB_VIDEO.0 + 10) as f32, (OPT_TAB_VIDEO.1 + 10) as f32));
         assert_eq!(g.opt_tab, 1);
         let q0 = g.graphics_quality;
@@ -6123,7 +5768,7 @@ mod tests {
         let mut f = Frame::new();
         for scene in [
             Scene::Logo, Scene::Menu, Scene::ModeSelect, Scene::OfflineSetup,
-            Scene::Options, Scene::NameEditor, Scene::LanguageSelect, Scene::ControlsEditor,
+            Scene::Options, Scene::LanguageSelect, Scene::ControlsEditor,
             Scene::About, Scene::Maps, Scene::Chars, Scene::Results,
         ] {
             g.scene = scene;
@@ -6710,11 +6355,13 @@ mod tests {
         g.render(&mut f);
         let _ = std::fs::write(format!("{out_dir}/u15_08_lang_modal.png"), f.to_png());
 
-        // Return to Options & verify Name row opens NameEditor
+        // Return to Options & verify the Name row asks the phone keyboard
         g.scene = Scene::Options;
         g.opt_tab = 3;
         g.tick(&tap((OPT_NAME_ROW.0 + 40) as f32, (OPT_NAME_ROW.1 + 12) as f32));
-        assert_eq!(g.scene, Scene::NameEditor, "OPT_NAME_ROW must open NameEditor!");
+        assert_eq!(g.scene, Scene::Options);
+        assert_eq!(g.take_text_request().map(|r| r.field), Some(TextField::PlayerName));
+        g.finish_text_input(TextField::PlayerName, None);
 
         // 6. Verify 4-Tab Info Hub ([14]-[38])
         g.scene = Scene::About;
@@ -6895,10 +6542,6 @@ mod tests {
         g.render(&mut f);
         let _ = std::fs::write(format!("{out_dir}/u16_14_controls_editor.png"), f.to_png());
 
-        g.scene = Scene::NameEditor;
-        g.render(&mut f);
-        let _ = std::fs::write(format!("{out_dir}/u16_15_name_editor.png"), f.to_png());
-
         // 16, 17, 18, 19: About (Info no mini, Mechanics smooth Remake no bar, Chars, Notes Update 16)
         g.scene = Scene::About;
         g.about_tab = 0;
@@ -7070,12 +6713,8 @@ mod tests {
         assert_eq!(g.scene, Scene::CreateRoom);
         // Choosing "with password" asks for it straight away: "1234".
         g.tick(&tap((CR_VIS.0 + CR_VIS.2 - 40) as f32, (CR_VIS.1 + 10) as f32));
-        assert_eq!(g.kb_target, Some(KbTarget::CreateRoomPassword));
-        for ci in 0..4 {
-            let k = kb_key_rect(0, ci, 96);
-            g.tick(&tap((k.0 + k.2 / 2) as f32, (k.1 + k.3 / 2) as f32));
-        }
-        g.tick(&tap(360.0, 232.0)); // OK
+        assert_eq!(g.take_text_request().map(|r| r.field), Some(TextField::RoomPassword));
+        g.finish_text_input(TextField::RoomPassword, Some("1234".into()));
         assert_eq!(g.online.create_password, "1234");
         assert!(g.online.create_private);
         assert!(g.online.create_allow_spectator);
@@ -7107,17 +6746,13 @@ mod tests {
 
         // Join password prompt: wrong password -> rejected; "1234" -> enters OnlineLobby!
         g.tick(&tap((SRV_JOIN_BTN.0 + 40) as f32, (SRV_JOIN_BTN.1 + 12) as f32));
-        assert_eq!(g.kb_target, Some(KbTarget::JoinRoomPassword));
-        g.tick(&tap(367.0, 106.0)); // '9' (wrong)
-        g.tick(&tap(360.0, 232.0)); // OK
+        assert_eq!(g.take_text_request().map(|r| r.field), Some(TextField::JoinPassword));
+        g.finish_text_input(TextField::JoinPassword, Some("9".into()));
         assert!(g.join_err.is_some(), "Wrong room password must set join_err");
         assert_eq!(g.scene, Scene::ServerBrowser);
-        g.tick(&tap(230.0, 232.0)); // Clear
-        for ci in 0..4 {
-            let k = kb_key_rect(0, ci, 96);
-            g.tick(&tap((k.0 + k.2 / 2) as f32, (k.1 + k.3 / 2) as f32));
-        }
-        g.tick(&tap(360.0, 232.0)); // OK
+        g.tick(&tap((SRV_JOIN_BTN.0 + 40) as f32, (SRV_JOIN_BTN.1 + 12) as f32));
+        assert_eq!(g.take_text_request().map(|r| r.field), Some(TextField::JoinPassword));
+        g.finish_text_input(TextField::JoinPassword, Some("1234".into()));
         assert_eq!(g.scene, Scene::OnlineLobby);
         assert!(g.join_err.is_none());
 

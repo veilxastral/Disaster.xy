@@ -240,7 +240,6 @@ fn main() {
             ("02_main_menu", Scene::Menu),
             ("03_mode_select", Scene::ModeSelect),
             ("04_offline_setup", Scene::OfflineSetup),
-            ("10_name_editor", Scene::NameEditor),
             ("13_maps", Scene::Maps),
         ];
         for (n, sc) in simple {
@@ -258,9 +257,6 @@ fn main() {
         c.shot(&mut g, &mut f, &format!("{}/05_server_browser", d));
         g.scene = Scene::CreateRoom;
         c.shot(&mut g, &mut f, &format!("{}/06_create_room", d));
-        g.kb_target = Some(disaster_game::game::KbTarget::CreateRoomName);
-        c.shot(&mut g, &mut f, &format!("{}/06b_create_room_keyboard", d));
-        g.kb_target = None;
         let name = g.player_name.clone();
         // Join the first open room with a free place (the first listed one may be full or locked).
         let open_pos = g
@@ -329,9 +325,6 @@ fn main() {
             c.shot(&mut g, &mut f, &format!("{}/11_languages_p{}", d, p + 1));
         }
         g.lang_page = 0;
-        g.lang_kb_open = true;
-        c.shot(&mut g, &mut f, &format!("{}/11_languages_search_keyboard", d));
-        g.lang_kb_open = false;
         g.lang_idx = lang;
         // about: 4 tabs, how-to sub-tabs, character info for every char
         g.scene = Scene::About;

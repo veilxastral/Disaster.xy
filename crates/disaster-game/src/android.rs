@@ -790,7 +790,16 @@ mod ime {
     }
 
     /// Opens the dialog. False when the Java side is missing or failed.
-    pub fn show(vm: *mut c_void, activity: *mut c_void, title: &str, initial: &str, max_len: usize, password: bool) -> bool {
+    pub fn show(
+        vm: *mut c_void,
+        activity: *mut c_void,
+        title: &str,
+        initial: &str,
+        max_len: usize,
+        password: bool,
+        ok: &str,
+        cancel: &str,
+    ) -> bool {
         unsafe {
             if activity.is_null() {
                 return false;
@@ -799,17 +808,21 @@ mod ime {
                 Some(e) => e,
                 None => return false,
             };
-            let mid = match method(env, activity, "showTextInput", "(Ljava/lang/String;Ljava/lang/String;IZ)V") {
+            let mid = match method(env, activity, "showTextInput", "(Ljava/lang/String;Ljava/lang/String;IZLjava/lang/String;Ljava/lang/String;)V") {
                 Some(m) => m,
                 None => return false,
             };
             let jt = new_string(env, title);
             let ji = new_string(env, initial);
+            let jo = new_string(env, ok);
+            let jc = new_string(env, cancel);
             let args = [
                 JValue { l: jt },
                 JValue { l: ji },
                 JValue { i: max_len as i32 },
                 JValue { z: password as u8 },
+                JValue { l: jo },
+                JValue { l: jc },
             ];
             let call: unsafe extern "system" fn(Env, *mut c_void, *mut c_void, *const JValue) =
                 std::mem::transmute(f(env, CALL_VOID_METHOD_A));
@@ -818,6 +831,8 @@ mod ime {
             let del: unsafe extern "system" fn(Env, *mut c_void) = std::mem::transmute(f(env, DELETE_LOCAL_REF));
             if !jt.is_null() { del(env, jt); }
             if !ji.is_null() { del(env, ji); }
+            if !jo.is_null() { del(env, jo); }
+            if !jc.is_null() { del(env, jc); }
             !failed
         }
     }
@@ -1080,10 +1095,10 @@ fn android_main(app: AndroidApp) {
             match ime_waiting {
                 None => {
                     if let Some(req) = game.take_text_request() {
-                        if ime::show(vm, act, &req.title, &req.initial, req.max_len, req.password) {
+                        if ime::show(vm, act, &req.title, &req.initial, req.max_len, req.password, &req.ok, &req.cancel) {
                             ime_waiting = Some(req.field);
                         } else {
-                            log::warn!("system keyboard unavailable, using the in-game one");
+                            log::warn!("system keyboard could not open");
                             game.text_input_unavailable(req.field);
                         }
                     }

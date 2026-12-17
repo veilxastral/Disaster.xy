@@ -21,11 +21,20 @@ CHARS = ["tails", "knux", "egg", "amy", "cream", "sally", "exe", "chaos", "exell
 GROUND = ("idle", "walk", "run", "lookup", "lookdown", "balancing")
 lines, issues = [], 0
 
+_atlas = {}
+
+
+def atlas(fi):
+    if fi not in _atlas:
+        _atlas[fi] = Image.open(os.path.join(root, files[fi])).convert("RGBA")
+    return _atlas[fi]
+
+
 def frame_img(sp, fr):
     can = Image.new("RGBA", (sp["width"], sp["height"]))
     spill = False
     for part in fr:
-        im = Image.open(os.path.join(root, files[part["file"]])).convert("RGBA")
+        im = atlas(part["file"]).crop((part.get("sx", 0), part.get("sy", 0), part.get("sx", 0) + part["w"], part.get("sy", 0) + part["h"]))
         if part["dx"] < 0 or part["dy"] < 0 or part["dx"] + im.width > sp["width"] or part["dy"] + im.height > sp["height"]:
             spill = True
         can.alpha_composite(im, (max(0, part["dx"]), max(0, part["dy"])))

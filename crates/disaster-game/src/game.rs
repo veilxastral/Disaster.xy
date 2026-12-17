@@ -4816,7 +4816,7 @@ impl Game {
                         TextAlign::Center,
                         pack(255, 232, 236, 255),
                     );
-                    UiPack::blit_fit_rect(out, &self.ui.eaquel_logo, (242, 60, 104, 48));
+                    UiPack::blit_fit_rect(out, &self.ui.game_icon, (270, 60, 48, 48));
 
                     let info_rows: [(&Option<Image>, &str, &str); 4] = if is_tr {
                         [
@@ -6745,7 +6745,7 @@ mod tests {
         assert!(g.ui.tpl_shop.is_some(), "ui_tpl_shop.png must load");
         assert!(g.ui.shop_tab_on.is_some(), "ui_shop_tab_on.png must load");
         assert!(g.ui.char_slot_sel.is_some(), "ui_char_slot_sel.png must load");
-        assert!(g.ui.eaquel_logo.is_some(), "ui_eaquel_logo.png must load");
+        assert!(g.ui.game_icon.is_some(), "game_icon.png must load");
         assert!(g.ui.ico_mode_online.is_some() && g.ui.ico_mode_offline.is_some(), "mode icons must load");
         assert_eq!(g.ui.ach_icons.len(), 55, "55 achievement icon slots");
         assert_eq!(g.ui.shop_icons.len(), 20, "20 shop icon slots");

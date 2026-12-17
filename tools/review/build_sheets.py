@@ -39,39 +39,55 @@ def anim_dirs(root):
 
 
 def sprite_sheets():
+    """Every sprite, frame by frame, rebuilt from its atlas, grouped by the
+    folder the atlas sits in."""
+    import json
     sp = os.path.join(assets, "sprites")
-    groups = []
-    for top in sorted(os.listdir(sp)):
-        p = os.path.join(sp, top)
-        if not os.path.isdir(p):
+    man = json.load(open(os.path.join(sp, "sprite_manifest.json")))
+    files, sprites = man["files"], man["sprites"]
+    cache = {}
+
+    def atlas(fi):
+        if fi not in cache:
+            cache.clear()
+            cache[fi] = Image.open(os.path.join(sp, files[fi])).convert("RGBA")
+        return cache[fi]
+
+    by_group = {}
+    for name in sorted(sprites):
+        s = sprites[name]
+        first = next((p for fr in s["frames"] for p in fr), None)
+        if first is None:
             continue
-        subs = [os.path.join(p, s) for s in sorted(os.listdir(p)) if os.path.isdir(os.path.join(p, s))]
-        # character / map folders become their own group
-        if subs and all(anim_dirs(s) and not frames_in(s) for s in subs) and top in ("Exes", "Survivors", "Maps", "User_Interface"):
-            groups += [(f"{top}_{os.path.basename(s)}", s) for s in subs]
-        else:
-            groups.append((top, p))
+        folder = os.path.dirname(files[first["file"]])
+        parts = folder.split(os.sep)
+        gname = "_".join(parts[:2]) if parts[0] in ("Exes", "Survivors", "Maps", "User_Interface") and len(parts) > 1 else parts[0]
+        by_group.setdefault(gname, []).append(name)
     os.makedirs(os.path.join(rev, "sprites"), exist_ok=True)
     total = 0
-    for gname, gdir in groups:
+    for gname in sorted(by_group):
         rows = []
-        for ad in anim_dirs(gdir):
-            fr = frames_in(ad)
+        for name in by_group[gname]:
+            s = sprites[name]
             ims = []
-            for f in fr:
-                try:
-                    ims.append(Image.open(f).convert("RGBA"))
-                except Exception:
-                    ims.append(Image.new("RGBA", (16, 16), (255, 0, 255, 255)))
+            for fr in s["frames"]:
+                can = Image.new("RGBA", (max(1, s["width"]), max(1, s["height"])))
+                for p in fr:
+                    sx, sy = p.get("sx", 0), p.get("sy", 0)
+                    try:
+                        im = atlas(p["file"]).crop((sx, sy, sx + p["w"], sy + p["h"]))
+                        can.alpha_composite(im, (max(0, p["dx"]), max(0, p["dy"])))
+                    except Exception:
+                        pass
+                ims.append(can)
             total += len(ims)
             mh = max(i.height for i in ims)
             mw = max(i.width for i in ims)
             sc = max(1, min(3, 72 // max(mh, 1))) if mh < 72 else 1
-            if mh > 160:  # big UI art: shrink
+            if mh > 160:  # big art: shrink
                 sc = 160 / mh
             ims = [i.resize((max(1, round(i.width * sc)), max(1, round(i.height * sc))), Image.NEAREST) for i in ims]
-            label = os.path.relpath(ad, gdir) if ad != gdir else os.path.basename(ad)
-            rows.append((f"{label}  ({len(fr)} kare, {mw}x{mh})", ims))
+            rows.append((f"{name}  ({len(ims)} kare, {mw}x{mh})", ims))
         # paginate
         maxw, pages, cur, curh = 2400, [], [], 0
         laid = []
@@ -109,7 +125,7 @@ def sprite_sheets():
                     yy += lh + 6
                 y += h
             can.convert("RGB").save(os.path.join(rev, "sprites", f"{gname}_p{pi + 1}.png"), optimize=True)
-    print("sprite frames on sheets:", total, "groups:", len(groups))
+    print("sprite frames on sheets:", total, "groups:", len(by_group))
 
 
 def sequences():

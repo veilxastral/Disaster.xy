@@ -25,7 +25,13 @@ impl AssetIo for FsIo {
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct Piece {
+    /// The sprite's atlas image.
     pub file: usize,
+    /// Where this piece sits inside the atlas.
+    #[serde(default)]
+    pub sx: i32,
+    #[serde(default)]
+    pub sy: i32,
     pub w: i32,
     pub h: i32,
     pub dx: i32,
@@ -141,7 +147,7 @@ impl SpriteBank {
             if dx > out.w as f32 || dy > out.h as f32 || dx + pw.abs() < 0.0 || dy + ph.abs() < 0.0 {
                 continue;
             }
-            out.blit(&img, &Blit { sx: 0, sy: 0, sw: p.w, sh: p.h, dx, dy, xs, ys, alpha, tint });
+            out.blit(&img, &Blit { sx: p.sx, sy: p.sy, sw: p.w, sh: p.h, dx, dy, xs, ys, alpha, tint });
         }
         true
     }
@@ -185,7 +191,7 @@ impl SpriteBank {
             if dx > out.w as f32 || dy > out.h as f32 || dx + pw.abs() < 0.0 || dy + ph.abs() < 0.0 {
                 continue;
             }
-            out.blit_skinned(&img, &Blit { sx: 0, sy: 0, sw: p.w, sh: p.h, dx, dy, xs, ys, alpha, tint }, skin);
+            out.blit_skinned(&img, &Blit { sx: p.sx, sy: p.sy, sw: p.w, sh: p.h, dx, dy, xs, ys, alpha, tint }, skin);
         }
         true
     }
@@ -228,7 +234,7 @@ impl SpriteBank {
             let src_w = (((nx1 - nx0) / xs).ceil() as i32).min(p.w - src_x).max(0);
             let src_h = (((ny1 - ny0) / ys).ceil() as i32).min(p.h - src_y).max(0);
             if src_w > 0 && src_h > 0 {
-                out.blit(&img, &Blit { sx: src_x, sy: src_y, sw: src_w, sh: src_h, dx: nx0, dy: ny0, xs, ys, alpha, tint });
+                out.blit(&img, &Blit { sx: p.sx + src_x, sy: p.sy + src_y, sw: src_w, sh: src_h, dx: nx0, dy: ny0, xs, ys, alpha, tint });
             }
         }
         true

@@ -15,7 +15,7 @@ pub struct UiPack {
     // Reusable chrome & logos
     pub shop_tab_on: Option<Image>,
     pub char_slot_sel: Option<Image>,
-    pub eaquel_logo: Option<Image>,
+    pub game_icon: Option<Image>,
     pub ico_mode_online: Option<Image>,
     pub ico_mode_offline: Option<Image>,
     // Options tab icons (off / on)
@@ -58,7 +58,7 @@ impl UiPack {
             tpl_shop: load_opt(io, "ui/ui_tpl_shop.png"),
             shop_tab_on: load_opt(io, "ui/ui_shop_tab_on.png"),
             char_slot_sel: load_opt(io, "ui/ui_char_slot_sel.png"),
-            eaquel_logo: load_opt(io, "ui/ui_eaquel_logo.png"),
+            game_icon: load_opt(io, "ui/game_icon.png"),
             ico_mode_online: load_opt(io, "ui/ico_mode_online.png"),
             ico_mode_offline: load_opt(io, "ui/ico_mode_offline.png"),
             ico_opt_off: [

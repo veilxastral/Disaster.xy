@@ -1,6 +1,7 @@
 pub mod actor;
 pub mod assets;
 pub mod audio;
+pub mod char_info;
 pub mod characters;
 pub mod game;
 pub mod gfx;

@@ -369,6 +369,11 @@ fn main() {
             g.chosen = *k;
             g.char_scroll = i.saturating_sub(5);
             c.shot(&mut g, &mut f, &format!("{}/17_chars_{:02}", d, i));
+            g.char_info_open = true;
+            g.char_info_t = 14;
+            c.shot(&mut g, &mut f, &format!("{}/17_chars_{:02}_info", d, i));
+            g.char_info_open = false;
+            g.char_info_t = 0;
         }
         g.chosen_idx = 0;
         g.chosen = LOBBY_CHARS[0];

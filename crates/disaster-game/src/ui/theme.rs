@@ -66,7 +66,7 @@ fn chans(c: u32) -> (i32, i32, i32, u32) {
 }
 
 #[inline]
-fn with_alpha(c: u32, a: u32) -> u32 {
+pub fn with_alpha(c: u32, a: u32) -> u32 {
     (c & 0x00FF_FFFF) | (a.min(255) << 24)
 }
 

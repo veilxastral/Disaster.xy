@@ -4830,7 +4830,7 @@ impl Level {
                         };
                         (prog, p.cd_c <= 0 && clones_out < 2)
                     } else if p.kind == Kind::Exetior {
-                        let prog = 1.0 - (p.cd_c.clamp(0, 600) as f32 / 600.0);
+                        let prog = 1.0 - (p.cd_c.clamp(0, 2520) as f32 / 2520.0);
                         (prog, p.cd_c <= 0)
                     } else {
                         let prog = if p.invis > 0 { 1.0 } else { (p.invis.min(0) as f32) / -1200.0 };

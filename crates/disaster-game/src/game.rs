@@ -662,10 +662,44 @@ pub const ABOUT_PREV_BTN: Rect = (122, 79, 24, 20);
 pub const ABOUT_NEXT_BTN: Rect = (442, 79, 24, 20);
 
 // Character Select
-const CHAR_LEFT_BTN: Rect = (148, 120, 20, 32);
-const CHAR_RIGHT_BTN: Rect = (452, 120, 20, 32);
-const CHAR_ROLE_BTN: Rect = (196, 229, 150, 28);
-const CHAR_PLAY_BTN: Rect = (349, 222, 120, 36);
+const CHAR_LEFT_BTN: Rect = (148, 104, 26, 44);
+const CHAR_RIGHT_BTN: Rect = (306, 104, 26, 44);
+/// Top right: switch between the survivors and the EXEs.
+const CHAR_SWAP_BTN: Rect = (380, 4, 92, 24);
+const CHAR_PLAY_BTN: Rect = (160, 230, 160, 32);
+/// Left middle: the chosen character's abilities. Tapping it opens the info page.
+const CHAR_ABIL_X: i32 = 8;
+const CHAR_ABIL_Y: i32 = 52;
+const CHAR_ABIL_W: i32 = 140;
+const CHAR_ABIL_ROW: i32 = 30;
+/// Right middle: the basic numbers.
+const CHAR_STATS_PANEL: Rect = (332, 52, 140, 82);
+/// The info page that slides in from the right.
+const CHAR_INFO_W: i32 = 266;
+const CHAR_INFO_ANIM: u8 = 14;
+const CHAR_DOTS_Y: i32 = 218;
+
+fn char_abil_panel(n: usize) -> Rect {
+    (CHAR_ABIL_X, CHAR_ABIL_Y, CHAR_ABIL_W, 24 + n as i32 * CHAR_ABIL_ROW + 4)
+}
+
+/// Left edge of the info page for an animation step (0 = hidden).
+fn char_info_x(t: u8) -> i32 {
+    let u = (t.min(CHAR_INFO_ANIM) as f32) / CHAR_INFO_ANIM as f32;
+    let e = u * u * (3.0 - 2.0 * u);
+    SCREEN_W as i32 - (CHAR_INFO_W as f32 * e).round() as i32
+}
+
+fn char_info_close_btn(x: i32) -> Rect {
+    (x + CHAR_INFO_W - 38, 6, 30, 24)
+}
+
+/// Tap target for the n-th of `count` dots under the character.
+fn char_dot_rect(i: usize, count: usize) -> Rect {
+    let step = 14;
+    let x0 = 240 - (count as i32 * step) / 2;
+    (x0 + i as i32 * step, CHAR_DOTS_Y - 6, step, 12)
+}
 // Unified compact header back button
 const TOP_BACK_BTN: Rect = (8, 4, 34, 21);
 
@@ -816,6 +850,9 @@ pub struct Game {
     pub map_page: usize,
     pub chosen_idx: usize,
     pub char_scroll: usize,
+    /// Character info page on the selection screen.
+    pub char_info_open: bool,
+    pub char_info_t: u8,
     pub chosen: Kind,
     pub level: Option<Level>,
     prev: Controls,
@@ -1166,6 +1203,8 @@ impl Game {
             map_page: 4,
             chosen_idx: 0,
             char_scroll: 0,
+            char_info_open: false,
+            char_info_t: 0,
             chosen: Kind::Tails,
             level: None,
             prev: Controls::default(),
@@ -2865,49 +2904,55 @@ impl Game {
             }
             Scene::Chars => {
                 self.sound.music("mus_lobby");
+                self.char_info_t = if self.char_info_open {
+                    (self.char_info_t + 1).min(CHAR_INFO_ANIM)
+                } else {
+                    self.char_info_t.saturating_sub(1)
+                };
                 if back_edge {
                     self.click();
-                    self.goto(self.setup_scene());
+                    if self.char_info_open {
+                        self.char_info_open = false;
+                    } else {
+                        self.goto(self.setup_scene());
+                    }
                     return;
                 }
                 let (lo, hi) = if self.chosen_idx < 6 { (0usize, 6usize) } else { (6usize, LOBBY_CHARS.len()) };
                 let count = hi - lo;
                 if let Some(t) = tap {
+                    if self.char_info_open {
+                        // The page covers the right side; its X or any tap left of it closes it.
+                        let px = char_info_x(CHAR_INFO_ANIM);
+                        if hit(char_info_close_btn(px), t) || t.0 < px as f32 {
+                            self.click();
+                            self.char_info_open = false;
+                        }
+                        return;
+                    }
+                    let pick = |g: &mut Self, idx: usize| {
+                        g.chosen_idx = idx;
+                        g.chosen = LOBBY_CHARS[idx];
+                        g.bank.evict_except(&["menus"]);
+                    };
                     if hit(TOP_BACK_BTN, t) || hit((6, 6, 48, 42), t) {
                         self.click();
                         self.goto(self.setup_scene());
-                    } else if let Some(side) = crate::ui::theme::segment_hit(CHAR_ROLE_BTN, 2, t) {
-                        // Left half: survivors, right half: EXE. Tapping the side already chosen does nothing.
-                        if (side == 1) == (self.chosen_idx >= 6) {
-                            return;
-                        }
+                    } else if hit(CHAR_SWAP_BTN, t) {
                         self.select_sfx();
-                        self.chosen_idx = if self.chosen_idx < 6 { 6 } else { 0 };
-                        self.char_scroll = 0;
-                        self.chosen = LOBBY_CHARS[self.chosen_idx];
-                        self.bank.evict_except(&["menus"]);
+                        let idx = if self.chosen_idx < 6 { 6 } else { 0 };
+                        pick(self, idx);
                     } else if hit(CHAR_LEFT_BTN, t) {
                         self.select_sfx();
-                        self.chosen_idx = if self.chosen_idx <= lo { hi - 1 } else { self.chosen_idx - 1 };
-                        let rel = self.chosen_idx - lo;
-                        if rel < self.char_scroll {
-                            self.char_scroll = rel;
-                        } else if rel >= self.char_scroll + 5 {
-                            self.char_scroll = rel.saturating_sub(4);
-                        }
-                        self.chosen = LOBBY_CHARS[self.chosen_idx];
-                        self.bank.evict_except(&["menus"]);
+                        let idx = if self.chosen_idx <= lo { hi - 1 } else { self.chosen_idx - 1 };
+                        pick(self, idx);
                     } else if hit(CHAR_RIGHT_BTN, t) {
                         self.select_sfx();
-                        self.chosen_idx = if self.chosen_idx + 1 >= hi { lo } else { self.chosen_idx + 1 };
-                        let rel = self.chosen_idx - lo;
-                        if rel < self.char_scroll {
-                            self.char_scroll = rel;
-                        } else if rel >= self.char_scroll + 5 {
-                            self.char_scroll = rel.saturating_sub(4);
-                        }
-                        self.chosen = LOBBY_CHARS[self.chosen_idx];
-                        self.bank.evict_except(&["menus"]);
+                        let idx = if self.chosen_idx + 1 >= hi { lo } else { self.chosen_idx + 1 };
+                        pick(self, idx);
+                    } else if hit(char_abil_panel(crate::char_info::abilities(self.chosen).len()), t) {
+                        self.click();
+                        self.char_info_open = true;
                     } else if hit(CHAR_PLAY_BTN, t) {
                         self.click();
                         if let Some(room) = self.rooms.get(self.selected_map_idx).cloned() {
@@ -2915,20 +2960,12 @@ impl Game {
                             self.start_level(&room, kind);
                         }
                     } else {
-                        // Direct tap on ANY of the 5 vertical character cards
-                        let max_scroll = count.saturating_sub(5);
-                        let scroll = self.char_scroll.min(max_scroll);
-                        for slot in 0..5usize {
-                            let idx = lo + scroll + slot;
-                            if idx >= hi {
-                                break;
-                            }
-                            let card: Rect = (171 + slot as i32 * 56, 91, 53, 98);
-                            if hit(card, t) {
-                                self.select_sfx();
-                                self.chosen_idx = idx;
-                                self.chosen = LOBBY_CHARS[idx];
-                                self.bank.evict_except(&["menus"]);
+                        for i in 0..count {
+                            if hit(char_dot_rect(i, count), t) {
+                                if lo + i != self.chosen_idx {
+                                    self.select_sfx();
+                                    pick(self, lo + i);
+                                }
                                 break;
                             }
                         }
@@ -5167,115 +5204,139 @@ impl Game {
                 }
             }
             Scene::Chars => {
-                use crate::ui_pack::UiPack;
+                use crate::ui::theme as t;
                 let is_exe = self.chosen_idx >= 6;
                 let is_tr = self.is_tr();
-                if !UiPack::blit_full(out, &self.ui.tpl_chars) {
-                    self.draw_crimson_bg(out, 112);
-                }
+                let f = &self.hd_font;
+                let k = self.chosen;
+                let accent = if is_exe { exe_accent_color(k) } else { pack(90, 220, 150, 255) };
+                self.draw_crimson_bg(out, 120);
 
-                // Built-in top-right Red Ring balance pill (`x=402..470, y=10..34`)
-                self.hd_font.draw_in_rect(
-                    out,
-                    &format!("{}", self.progress.mercoins),
-                    (426, 12, 42, 18),
-                    9.5,
-                    TextAlign::Center,
-                    pack(255, 232, 128, 255),
-                );
-
-                // Left Spotlight Podium Panel (`(12, 54..145, 258)`)
-                let title_col = if is_exe { pack(255, 102, 118, 255) } else { pack(128, 255, 175, 255) };
-                let cname = kind_title(self.chosen);
-                self.hd_font.draw_in_rect(out, cname, (18, 56, 120, 16), 10.5, TextAlign::Center, title_col);
-
-                let role_lbl = if is_exe {
-                    if is_tr { "CELLAT" } else { "EXECUTIONER" }
-                } else if is_tr {
-                    "KURTULAN"
-                } else {
-                    "SURVIVOR"
+                // Name and role, top centre.
+                f.draw_in_rect(out, kind_title(k), (120, 5, 240, 18), t::T_TITLE, TextAlign::Center, t::TEXT);
+                let role = match (is_exe, is_tr) {
+                    (true, true) => "Cellat",
+                    (true, false) => "Executioner",
+                    (false, true) => "Kurtulan",
+                    (false, false) => "Survivor",
                 };
-                self.hd_font.draw_in_rect(out, role_lbl, (34, 73, 88, 13), crate::ui::theme::T_SMALL, TextAlign::Center, crate::ui::theme::TEXT_DIM);
+                f.draw_in_rect(out, &t::upper(role, is_tr), (120, 24, 240, 12), t::T_SMALL, TextAlign::Center, accent);
 
-                let art = showcase_sprite(self.chosen);
-                let af = self.bank.anim_frame(art, self.frame_no as f32, 1.0);
-                self.bank.draw_fit_box(out, art, af, 22, 92, 112, 126, 1.0, 0xFFFFFFFF);
+                t::button(out, f, TOP_BACK_BTN, "<", t::Btn::Secondary);
 
-                // Ability summary card above the 5 vertical cards (`x=171..448, y=54..84`)
-                let (ab1, ab2) = char_ability_summary(self.lang_idx, self.chosen);
-                out.ui_fill_rect(171, 54, 277, 30, pack(20, 7, 12, 236));
-                out.ui_rect_outline(171, 54, 277, 30, if is_exe { exe_accent_color(self.chosen) } else { pack(205, 48, 64, 235) });
-                self.hd_font.draw_in_rect(out, ab1, (175, 56, 269, 13), 8.2, TextAlign::Center, 0xFFFFFFFF);
-                self.hd_font.draw_in_rect(out, ab2, (175, 69, 269, 13), 7.5, TextAlign::Center, pack(255, 218, 130, 255));
-
-                // 5 Vertical Crimson Character Cards (`x = 171 + slot * 56, y = 91`)
-                let (lo, hi) = if self.chosen_idx < 6 { (0usize, 6usize) } else { (6usize, LOBBY_CHARS.len()) };
-                let count = hi - lo;
-                let max_scroll = count.saturating_sub(5);
-                let scroll = self.char_scroll.min(max_scroll);
-                for slot in 0..5usize {
-                    let idx = lo + scroll + slot;
-                    if idx >= hi {
-                        break;
-                    }
-                    let k = LOBBY_CHARS[idx];
-                    let sx = 171 + slot as i32 * 56;
-                    let selected = idx == self.chosen_idx;
-                    if selected {
-                        UiPack::blit_at(out, &self.ui.char_slot_sel, (sx - 2) as f32, 89.0);
-                    }
-                    // Same flat head for every character: no glow on the EXEs.
-                    self.draw_char_icon(out, k, idx, (sx + 5, 100, 42, 44));
-                    let short_nm = match k {
-                        // "Sonic.EXE" is cut off at this size; the EXE tab already says what he is.
-                        Kind::Exe => "Sonic",
-                        Kind::Egg => "Eggman",
-                        Kind::Knux => "Knuckles",
-                        _ => kind_title(k),
-                    };
-                    // Shrink a long name to fit rather than cut it.
-                    let nw = self.hd_font.measure_logical(short_nm, 7.2);
-                    let nsize = if nw > 44.0 { (7.2 * 44.0 / nw).max(5.6) } else { 7.2 };
-                    self.hd_font.draw_in_rect(
-                        out, short_nm, (sx + 2, 155, 48, 13), nsize, TextAlign::Center,
-                        if selected { pack(255, 236, 130, 255) } else { 0xFFFFF0F2 },
-                    );
-                    // The whole card is the button; this chip only shows which one is chosen.
-                    {
-                        use crate::ui::theme as t;
-                        let chip: Rect = (sx + 4, 173, 45, 16);
-                        if selected {
-                            t::button(out, &self.hd_font, chip, if is_tr { "Seçili" } else { "Chosen" }, t::Btn::Primary);
-                        } else {
-                            out.ui_fill_rect_raw(chip.0, chip.1, chip.2, chip.3, t::SURFACE);
-                        }
-                    }
-                }
-
-                let role_btn_lbl = if is_exe {
-                    if is_tr { "ROL: EXE" } else { "ROLE: EXE" }
-                } else if is_tr {
-                    "KURTULAN"
-                } else {
-                    "SURVIVOR"
-                };
-                let _ = role_btn_lbl;
+                // Swap survivors / EXE: two arrows and the side it switches to.
                 {
-                    use crate::ui::theme as t;
-                    // Role is a real two-way switch, not a label.
-                    t::segmented(
-                        out,
-                        &self.hd_font,
-                        CHAR_ROLE_BTN,
-                        &if is_tr { ["Kurtulan", "EXE"] } else { ["Survivor", "EXE"] },
-                        is_exe as usize,
-                    );
-                    t::button(out, &self.hd_font, CHAR_PLAY_BTN, if is_tr { "OYNA" } else { "PLAY" }, t::Btn::Primary);
+                    let r = CHAR_SWAP_BTN;
+                    t::button(out, f, r, "", t::Btn::Secondary);
+                    let (ix, iy) = (r.0 + 9, r.1 + 7);
+                    let c = t::TEXT;
+                    out.ui_fill_rect_raw(ix, iy + 1, 11, 2, c);
+                    for i in 0..4 {
+                        out.ui_fill_rect_raw(ix + 10 + i, iy - 1 + i, 1, 6 - 2 * i, c);
+                    }
+                    out.ui_fill_rect_raw(ix + 3, iy + 8, 11, 2, c);
+                    for i in 0..4 {
+                        out.ui_fill_rect_raw(ix + 3 - i, iy + 6 + i, 1, 6 - 2 * i, c);
+                    }
+                    let to = match (is_exe, is_tr) {
+                        (true, true) => "Kurtulan",
+                        (true, false) => "Survivor",
+                        (false, _) => "EXE",
+                    };
+                    f.draw_in_rect(out, to, (r.0 + 26, r.1, r.2 - 30, r.3), t::T_BODY, TextAlign::Center, t::TEXT);
                 }
+
+                // The character, head to toe, in the middle.
+                out.ui_fill_circle(240, 128, 78, t::with_alpha(accent, 22));
+                out.ui_fill_circle(240, 128, 58, t::with_alpha(accent, 18));
+                out.ui_fill_rect_raw(188, 206, 104, 4, t::rgba(0, 0, 0, 110));
+                out.ui_fill_rect_raw(200, 210, 80, 3, t::rgba(0, 0, 0, 80));
+                let art = showcase_sprite(k);
+                let af = self.bank.anim_frame(art, self.frame_no as f32, 1.0);
+                self.bank.draw_fit_box(out, art, af, 172, 36, 136, 178, 1.0, 0xFFFFFFFF);
+                t::button(out, f, CHAR_LEFT_BTN, "<", t::Btn::Secondary);
+                t::button(out, f, CHAR_RIGHT_BTN, ">", t::Btn::Secondary);
+
+                // One dot per character on this side.
+                let (lo, hi) = if is_exe { (6usize, LOBBY_CHARS.len()) } else { (0usize, 6usize) };
+                let count = hi - lo;
+                for i in 0..count {
+                    let d = char_dot_rect(i, count);
+                    let (cx, cy) = (d.0 + d.2 / 2, CHAR_DOTS_Y);
+                    if lo + i == self.chosen_idx {
+                        out.ui_fill_circle(cx, cy, 4, accent);
+                    } else {
+                        out.ui_fill_circle(cx, cy, 3, t::rgba(255, 255, 255, 70));
+                    }
+                }
+
+                // Abilities, left middle. The whole card opens the info page.
+                let abil = crate::char_info::abilities(k);
+                let ap = char_abil_panel(abil.len());
+                t::panel(out, ap);
+                f.draw_in_rect(out, &t::upper(if is_tr { "Yetenekler" } else { "Abilities" }, is_tr), (ap.0 + 8, ap.1 + 5, 100, 12), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                out.ui_fill_circle(ap.0 + ap.2 - 13, ap.1 + 11, 8, t::PRIMARY);
+                f.draw_in_rect(out, ">", (ap.0 + ap.2 - 21, ap.1 + 4, 16, 14), t::T_BODY, TextAlign::Center, t::TEXT);
+                for (i, a) in abil.iter().enumerate() {
+                    let y = ap.1 + 24 + i as i32 * CHAR_ABIL_ROW;
+                    out.ui_fill_rect_raw(ap.0 + 6, y, 38, 24, t::rgba(0, 0, 0, 90));
+                    self.bank.draw_fit_box(out, a.icon, 0, ap.0 + 6, y, 38, 24, 1.0, 0xFFFFFFFF);
+                    let name = if is_tr { a.name.0 } else { a.name.1 };
+                    f.draw_in_rect(out, name, (ap.0 + 48, y + 1, ap.2 - 52, 12), t::T_BODY, TextAlign::Left, t::TEXT);
+                    let tl = crate::char_info::timing_line(a, is_tr);
+                    f.draw_in_rect(out, &tl, (ap.0 + 48, y + 13, ap.2 - 52, 10), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                }
+
+                // Numbers, right middle.
+                {
+                    let r = CHAR_STATS_PANEL;
+                    t::panel(out, r);
+                    let rows = crate::char_info::stat_rows(k, is_tr);
+                    for (i, (lbl, val)) in rows.iter().enumerate() {
+                        let y = r.1 + 6 + i as i32 * 18;
+                        let short = val.split(" (").next().unwrap_or(val);
+                        f.draw_in_rect(out, lbl, (r.0 + 8, y, 80, 14), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                        f.draw_in_rect(out, short, (r.0 + 70, y, r.2 - 78, 14), t::T_BODY, TextAlign::Right, t::TEXT);
+                    }
+                }
+
+                t::button(out, f, CHAR_PLAY_BTN, if is_tr { "Oyunu Başlat" } else { "Start Game" }, t::Btn::Primary);
 
                 if let Some(e) = &self.last_error {
-                    self.hd_font.draw_in_rect(out, &format!("Err {}", e), (171, 198, 276, 16), 7.5, TextAlign::Left, 0xFF4040FF);
+                    f.draw_in_rect(out, &format!("Err {}", e), (8, 250, 150, 14), 7.5, TextAlign::Left, 0xFF4040FF);
+                }
+
+                // Info page sliding in from the right.
+                if self.char_info_t > 0 {
+                    let px = char_info_x(self.char_info_t);
+                    let fade = (self.char_info_t as u32 * 150 / CHAR_INFO_ANIM as u32) as u8;
+                    out.ui_fill_rect_raw(0, 0, px, SCREEN_H as i32, t::rgba(0, 0, 0, fade));
+                    out.ui_fill_rect_raw(px, 0, CHAR_INFO_W, SCREEN_H as i32, t::rgba(16, 7, 11, 246));
+                    out.ui_fill_rect_raw(px, 0, 2, SCREEN_H as i32, accent);
+                    let x = px + 14;
+                    f.draw_in_rect(out, kind_title(k), (x, 7, 190, 18), t::T_TITLE, TextAlign::Left, t::TEXT);
+                    f.draw_in_rect(out, &t::upper(role, is_tr), (x, 25, 190, 12), t::T_SMALL, TextAlign::Left, accent);
+                    t::button(out, f, char_info_close_btn(px), "X", t::Btn::Secondary);
+
+                    let rows = crate::char_info::stat_rows(k, is_tr);
+                    for (i, (lbl, val)) in rows.iter().enumerate() {
+                        let y = 44 + i as i32 * 15;
+                        f.draw_in_rect(out, lbl, (x, y, 100, 13), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                        f.draw_in_rect(out, val, (x + 92, y, CHAR_INFO_W - 120, 13), t::T_BODY, TextAlign::Right, t::TEXT);
+                    }
+                    out.ui_fill_rect_raw(x, 107, CHAR_INFO_W - 28, 1, t::LINE_STRONG);
+                    f.draw_in_rect(out, &t::upper(if is_tr { "Yetenekler" } else { "Abilities" }, is_tr), (x, 111, 160, 12), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                    for (i, a) in abil.iter().enumerate() {
+                        let y = 126 + i as i32 * 44;
+                        out.ui_fill_rect_raw(x, y, 38, 20, t::rgba(0, 0, 0, 90));
+                        self.bank.draw_fit_box(out, a.icon, 0, x, y, 38, 20, 1.0, 0xFFFFFFFF);
+                        let name = if is_tr { a.name.0 } else { a.name.1 };
+                        f.draw_in_rect(out, name, (x + 44, y, CHAR_INFO_W - 72, 11), t::T_BODY, TextAlign::Left, t::TEXT);
+                        let tl = crate::char_info::timing_line(a, is_tr);
+                        f.draw_in_rect(out, &tl, (x + 44, y + 11, CHAR_INFO_W - 72, 10), t::T_SMALL, TextAlign::Left, t::ACCENT);
+                        let desc = if is_tr { a.desc.0 } else { a.desc.1 };
+                        f.draw_wrapped(out, desc, (x, y + 22, CHAR_INFO_W - 28, 20), t::T_SMALL, 1.5, TextAlign::Left, t::TEXT_DIM);
+                    }
                 }
             }
             Scene::Play => {
@@ -5852,6 +5913,49 @@ mod tests {
         assert_eq!(g.scene, Scene::Chars);
         g.tick(&tap((CHAR_PLAY_BTN.0 + 20) as f32, (CHAR_PLAY_BTN.1 + 10) as f32));
         assert_eq!(g.scene, Scene::Play, "{:?}", g.last_error);
+    }
+
+    #[test]
+    fn character_select_swap_dots_and_info_page() {
+        let mut g = game();
+        g.scene = Scene::Chars;
+        g.chosen_idx = 0;
+        g.chosen = LOBBY_CHARS[0];
+        let mid = |r: Rect| ((r.0 + r.2 / 2) as f32, (r.1 + r.3 / 2) as f32);
+        // Swap goes to the EXEs and back.
+        let (x, y) = mid(CHAR_SWAP_BTN);
+        g.tick(&tap(x, y));
+        assert!(g.chosen.is_exe());
+        assert_eq!(g.chosen_idx, 6);
+        g.tick(&tap(x, y));
+        assert_eq!(g.chosen_idx, 0);
+        // Arrows wrap inside the side.
+        let (x, y) = mid(CHAR_LEFT_BTN);
+        g.tick(&tap(x, y));
+        assert_eq!(g.chosen_idx, 5);
+        // Dots pick a character directly.
+        let (x, y) = mid(char_dot_rect(2, 6));
+        g.tick(&tap(x, y));
+        assert_eq!(g.chosen_idx, 2);
+        assert_eq!(g.chosen, LOBBY_CHARS[2]);
+        // The ability card opens the info page; a tap left of it closes it.
+        let (x, y) = mid(char_abil_panel(crate::char_info::abilities(g.chosen).len()));
+        g.tick(&tap(x, y));
+        assert!(g.char_info_open);
+        for _ in 0..CHAR_INFO_ANIM {
+            g.tick(&Controls::default());
+        }
+        let mut f = Frame::new();
+        g.render(&mut f);
+        // While the page is open, Start does nothing and the back key only closes the page.
+        let (x, y) = mid(CHAR_SWAP_BTN);
+        g.tick(&tap(x, y));
+        assert!(!g.chosen.is_exe(), "taps on the open page must not reach the screen under it");
+        assert!(g.char_info_open);
+        let (x, y) = mid(CHAR_LEFT_BTN);
+        g.tick(&tap(x, y));
+        assert!(!g.char_info_open);
+        assert_eq!(g.scene, Scene::Chars);
     }
 
     #[test]

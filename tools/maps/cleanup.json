@@ -222,5 +222,54 @@
   "x": 3992.0,
   "y": 684.0,
   "why": "Uyarı tabelası: arkasında tuzak yok, hiçbir şey düşmüyor"
+ },
+ {
+  "room": "room_act9",
+  "object": "obj_act9_bodies",
+  "x": 1459.0,
+  "y": 877.0,
+  "why": "Act 9: yerde yatan karakter cesetleri"
+ },
+ {
+  "room": "room_act9",
+  "object": "obj_act9_bodies",
+  "x": 1492.0,
+  "y": 855.0,
+  "why": "Act 9: yerde yatan karakter cesetleri"
+ },
+ {
+  "room": "room_act9",
+  "object": "obj_act9_bodies",
+  "x": 1536.0,
+  "y": 840.0,
+  "why": "Act 9: yerde yatan karakter cesetleri"
+ },
+ {
+  "room": "room_act9",
+  "object": "obj_act9_bodies",
+  "x": 1579.0,
+  "y": 856.0,
+  "why": "Act 9: yerde yatan karakter cesetleri"
+ },
+ {
+  "room": "room_act9",
+  "object": "obj_act9_bodies",
+  "x": 1611.0,
+  "y": 877.0,
+  "why": "Act 9: yerde yatan karakter cesetleri"
+ },
+ {
+  "room": "room_act9",
+  "object": "obj_act9_bodies",
+  "x": 1537.0,
+  "y": 899.0,
+  "why": "Act 9: yerde yatan karakter cesetleri"
+ },
+ {
+  "room": "room_weedzone",
+  "object": "obj_weed_selfinsert",
+  "x": 3968.0,
+  "y": 950.0,
+  "why": "Weed Zone: çalının içinde oturan yabancı karakter (orijinal yapımcının kendi karakteri)"
  }
 ]

@@ -144,6 +144,11 @@ fn seq(g: &mut Game, f: &mut Frame, out: &Path, name: &str, n: usize, every: usi
 fn full_map(g: &mut Game, out: &Path, name: &str) -> Option<(usize, usize, usize)> {
     let lvl = g.level.as_mut()?;
     lvl.show_hud = false;
+    // the map alone: players and bots are moved out of the picture
+    for a in lvl.actors.iter_mut() {
+        a.p.x = -100000.0;
+        a.p.y = -100000.0;
+    }
     let (w, h) = (lvl.width.ceil().max(480.0) as usize, lvl.height.ceil().max(270.0) as usize);
     let mut big = Frame::new_sized(w, h);
     let mut tile = Frame::new();

@@ -59,6 +59,7 @@ jobs:
           for d in review menus_tr menus_en ingame maps; do [ -d out/$d ] && cp -r out/$d pub/; done
           cp out/SUMMARY.txt out/*.log pub/ 2>/dev/null || true
           cp out/maps_full/SIZES.txt pub/map_sizes.txt 2>/dev/null || true
+          python3 tools/maps/map_review.py out pub 2>&1 | tail -40 || true
           cd pub
           git init -q -b ui-review
           git config user.name "github-actions[bot]"

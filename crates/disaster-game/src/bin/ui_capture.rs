@@ -2,7 +2,8 @@
 //! character selection, the in-game HUD and pause overlays, the results screen,
 //! every map and the main menu in all languages. Used by CI to review the UI.
 //! Usage: ui_capture <assets_dir> <out_dir>
-use disaster_game::assets::FsIo;
+use disaster_game::assets::{AssetIo, FsIo};
+use std::cell::Cell;
 use disaster_game::characters::Kind;
 use disaster_game::game::{Controls, Game, Scene, LOBBY_CHARS};
 use disaster_game::gfx::Frame;
@@ -10,6 +11,75 @@ use disaster_game::progress::{ShopCategory, ACHIEVEMENTS, SHOP_ITEMS};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+
+/// One proposed map removal from tools/maps/cleanup.json.
+struct Cut {
+    room: String,
+    object: String,
+    x: f64,
+    y: f64,
+    drop: usize,
+}
+
+/// Reads assets from disk. While `filter` is on, room files come back with the
+/// proposed removals taken out, so the same map can be rendered before and after.
+struct ReviewIo {
+    fs: FsIo,
+    cuts: Vec<Cut>,
+    filter: Cell<bool>,
+}
+
+impl AssetIo for ReviewIo {
+    fn read(&self, path: &str) -> Result<Vec<u8>, String> {
+        let bytes = self.fs.read(path)?;
+        if !self.filter.get() || !path.starts_with("world/rooms/") {
+            return Ok(bytes);
+        }
+        let mut v: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        let room = v["name"].as_str().unwrap_or("").to_string();
+        let cuts: Vec<&Cut> = self.cuts.iter().filter(|c| c.room == room).collect();
+        if cuts.is_empty() {
+            return Ok(bytes);
+        }
+        let mut left: Vec<usize> = cuts.iter().map(|c| c.drop).collect();
+        if let Some(layers) = v["layers"].as_array_mut() {
+            for l in layers.iter_mut() {
+                if let Some(inst) = l["instances"].as_array_mut() {
+                    inst.retain(|i| {
+                        let o = i["object"].as_str().unwrap_or("");
+                        let (x, y) = (i["x"].as_f64().unwrap_or(0.0), i["y"].as_f64().unwrap_or(0.0));
+                        for (k, c) in cuts.iter().enumerate() {
+                            if left[k] > 0 && c.object == o && (c.x - x).abs() < 0.5 && (c.y - y).abs() < 0.5 {
+                                left[k] -= 1;
+                                return false;
+                            }
+                        }
+                        true
+                    });
+                }
+            }
+        }
+        serde_json::to_vec(&v).map_err(|e| e.to_string())
+    }
+}
+
+fn load_cuts(path: &Path) -> Vec<Cut> {
+    let Ok(b) = std::fs::read(path) else { return vec![] };
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(&b) else { return vec![] };
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .map(|c| Cut {
+                    room: c["room"].as_str().unwrap_or("").to_string(),
+                    object: c["object"].as_str().unwrap_or("").to_string(),
+                    x: c["x"].as_f64().unwrap_or(0.0),
+                    y: c["y"].as_f64().unwrap_or(0.0),
+                    drop: c["drop"].as_u64().unwrap_or(1000) as usize,
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
 
 struct Cap {
     out: PathBuf,
@@ -120,7 +190,12 @@ fn main() {
     let assets = PathBuf::from(args.get(1).expect("assets dir"));
     let out = PathBuf::from(args.get(2).expect("out dir"));
     std::fs::create_dir_all(&out).unwrap();
-    let mut g = Game::new(Rc::new(FsIo(assets))).expect("game");
+    let io = Rc::new(ReviewIo {
+        cuts: load_cuts(Path::new("tools/maps/cleanup.json")),
+        fs: FsIo(assets),
+        filter: Cell::new(false),
+    });
+    let mut g = Game::new(io.clone()).expect("game");
     let mut f = Frame::new();
     let mut c = Cap { out: out.clone(), ok: 0, failed: vec![] };
     // boot: logo animation and the transition into the main menu, every 2nd tick
@@ -359,6 +434,20 @@ fn main() {
         }
     }
     std::fs::write(out.join("maps_full/SIZES.txt"), map_log).ok();
+
+    // the same maps with the proposed removals taken out (tools/maps/cleanup.json)
+    let mut cut_rooms: Vec<String> = io.cuts.iter().map(|c| c.room.clone()).collect();
+    cut_rooms.sort();
+    cut_rooms.dedup();
+    io.filter.set(true);
+    for r in cut_rooms.iter().filter(|r| rooms.contains(r)) {
+        g.start_level(r, Kind::Tails);
+        ticks(&mut g, 30);
+        if full_map(&mut g, &out, &format!("maps_full_after/{}", r)).is_some() {
+            println!("ok cleaned map {}", r);
+        }
+    }
+    io.filter.set(false);
 
     // animation sequences: menus, lobby GIFs, transitions, gameplay
     g.lang_idx = 1;

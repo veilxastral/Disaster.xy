@@ -625,11 +625,22 @@ pub const OPT_RESET_BTN: Rect = (290, 232, 84, 24);
 pub const OPT_SAVE_BTN: Rect = (382, 232, 84, 24);
 
 // Controls Editor top bar
-pub const EDIT_SIZE_MINUS: Rect = (126, 23, 44, 18);
-pub const EDIT_SIZE_PLUS: Rect = (174, 23, 44, 18);
-pub const EDIT_ALPHA_MINUS: Rect = (228, 23, 46, 18);
-pub const EDIT_ALPHA_PLUS: Rect = (278, 23, 46, 18);
-pub const EDIT_RESET_BTN: Rect = (340, 10, 62, 26);
+/// Size and opacity sliders in the controls editor header: press anywhere
+/// on one and drag left or right.
+pub const EDIT_SIZE_SLIDER: Rect = (124, 2, 104, 40);
+pub const EDIT_ALPHA_SLIDER: Rect = (234, 2, 104, 40);
+pub const EDIT_RESET_BTN: Rect = (344, 10, 58, 26);
+
+/// Where the bar of an editor slider runs, inside its rect.
+fn edit_slider_bar(r: Rect) -> (i32, i32) {
+    (r.0 + 8, r.2 - 16)
+}
+
+/// The 0..1 position of `x` along an editor slider's bar.
+pub fn edit_slider_frac(r: Rect, x: f32) -> f32 {
+    let (bx, bw) = edit_slider_bar(r);
+    ((x - bx as f32) / bw.max(1) as f32).clamp(0.0, 1.0)
+}
 pub const EDIT_SAVE_BTN: Rect = (408, 10, 62, 26);
 
 // Full-screen Language Select
@@ -783,6 +794,8 @@ pub struct Game {
     pub rebind_slot: Option<usize>,
     pub edit_selected: Option<u8>,
     pub edit_dragging: bool,
+    /// The header slider being dragged: 0 size, 1 opacity.
+    pub edit_slider: Option<u8>,
     pub emoji_menu_open: bool,
     /// In-game pause overlay: 0 = playing, 1 = Pause Menu, 2 = Quick Settings.
     pub pause_menu: u8,
@@ -1135,6 +1148,7 @@ impl Game {
             rebind_slot: None,
             edit_selected: Some(0),
             edit_dragging: false,
+            edit_slider: None,
             emoji_menu_open: false,
             pause_menu: 0,
             return_to_pause: false,
@@ -1419,6 +1433,26 @@ impl Game {
             Some(3) => self.layout.btn_c = clamp_control_pos(3, self.layout.btn_c, self.layout.c_scale),
             _ => {}
         }
+    }
+
+    /// A header slider of the controls editor: name and value on top, a
+    /// wide bar with a round knob under them.
+    fn draw_edit_slider(&self, out: &mut Frame, r: Rect, label: &str, value: &str, frac: f32, cyan: bool) {
+        use crate::ui::theme as t;
+        let acc = if cyan { t::INFO } else { t::PRIMARY };
+        let held = self.edit_slider == Some(if cyan { 0 } else { 1 });
+        self.hd_font.draw_in_rect(out, label, (r.0 + 4, r.1 + 3, r.2 - 44, 13), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
+        self.hd_font.draw_in_rect(out, value, (r.0 + r.2 - 44, r.1 + 3, 40, 13), t::T_SMALL, TextAlign::Right, t::TEXT);
+        let (bx, bw) = edit_slider_bar(r);
+        let cy = r.1 + 27;
+        out.ui_fill_rect_raw(bx, cy - 2, bw, 4, t::rgba(70, 62, 72, 255));
+        let fw = (bw as f32 * frac.clamp(0.0, 1.0)).round() as i32;
+        if fw > 0 {
+            out.ui_fill_rect_raw(bx, cy - 2, fw, 4, acc);
+        }
+        let kr = if held { 8 } else { 7 };
+        out.ui_fill_circle(bx + fw, cy, kr, t::TEXT);
+        out.ui_fill_circle(bx + fw, cy, 3, acc);
     }
 
     fn goto(&mut self, next: Scene) {
@@ -2528,36 +2562,14 @@ impl Game {
                         self.edit_dragging = false;
                         self.save_settings();
                         return;
-                    } else if hit(EDIT_SIZE_MINUS, t) {
-                        if let Some(sc) = self.selected_scale_mut() {
-                            *sc = (*sc - 0.1).max(0.6);
-                        }
-                        self.clamp_selected_control();
-                        self.save_settings();
+                    } else if hit(EDIT_SIZE_SLIDER, t) {
+                        self.edit_slider = Some(0);
+                        self.edit_dragging = false;
                         self.select_sfx();
-                        return;
-                    } else if hit(EDIT_SIZE_PLUS, t) {
-                        if let Some(sc) = self.selected_scale_mut() {
-                            *sc = (*sc + 0.1).min(1.6);
-                        }
-                        self.clamp_selected_control();
-                        self.save_settings();
+                    } else if hit(EDIT_ALPHA_SLIDER, t) {
+                        self.edit_slider = Some(1);
+                        self.edit_dragging = false;
                         self.select_sfx();
-                        return;
-                    } else if hit(EDIT_ALPHA_MINUS, t) {
-                        if let Some(al) = self.selected_alpha_mut() {
-                            *al = al.saturating_sub(10).max(30);
-                        }
-                        self.save_settings();
-                        self.select_sfx();
-                        return;
-                    } else if hit(EDIT_ALPHA_PLUS, t) {
-                        if let Some(al) = self.selected_alpha_mut() {
-                            *al = (*al + 10).min(100);
-                        }
-                        self.save_settings();
-                        self.select_sfx();
-                        return;
                     } else if t.1 > 46.0 {
                         if near(self.layout.move_pos, 46.0 * self.layout.move_scale, t) {
                             self.edit_selected = Some(0);
@@ -2577,6 +2589,27 @@ impl Game {
                             self.select_sfx();
                         }
                     }
+                }
+                // A held slider follows the finger; letting go saves.
+                if let Some(which) = self.edit_slider {
+                    if let Some(p) = c.pointer {
+                        if which == 0 {
+                            let v = 0.6 + edit_slider_frac(EDIT_SIZE_SLIDER, p.0);
+                            if let Some(sc) = self.selected_scale_mut() {
+                                *sc = ((v * 20.0).round() / 20.0).clamp(0.6, 1.6);
+                            }
+                            self.clamp_selected_control();
+                        } else {
+                            let v = 30.0 + 70.0 * edit_slider_frac(EDIT_ALPHA_SLIDER, p.0);
+                            if let Some(al) = self.selected_alpha_mut() {
+                                *al = (((v / 5.0).round() * 5.0) as u8).clamp(30, 100);
+                            }
+                        }
+                    } else {
+                        self.edit_slider = None;
+                        self.save_settings();
+                    }
+                    return;
                 }
                 if let Some(p) = c.pointer {
                     if self.edit_dragging {
@@ -4388,11 +4421,8 @@ impl Game {
                 let sz_frac = ((self.selected_scale() - 0.6) / 1.0).clamp(0.0, 1.0);
                 let al_frac = (self.selected_alpha().saturating_sub(30) as f32 / 70.0).clamp(0.0, 1.0);
 
-                self.hd_font.draw_in_rect(out, if is_tr { "BOYUT" } else { "SIZE" }, (126, 6, 92, 12), 7.2, TextAlign::Center, pack(160, 244, 255, 255));
-                UiPack::draw_led_slider(out, &self.hd_font, 126, 22, 92, sz_frac, &self.pct(pct), true);
-
-                self.hd_font.draw_in_rect(out, if is_tr { "ŞEFFAFLIK" } else { "OPACITY" }, (228, 6, 96, 12), 7.2, TextAlign::Center, pack(255, 198, 206, 255));
-                UiPack::draw_led_slider(out, &self.hd_font, 228, 22, 96, al_frac, &self.pct(self.selected_alpha()), false);
+                self.draw_edit_slider(out, EDIT_SIZE_SLIDER, if is_tr { "Boyut" } else { "Size" }, &self.pct(pct), sz_frac, true);
+                self.draw_edit_slider(out, EDIT_ALPHA_SLIDER, if is_tr { "Şeffaflık" } else { "Opacity" }, &self.pct(self.selected_alpha()), al_frac, false);
 
                 draw_btn(out, &self.hd_font, EDIT_RESET_BTN, if is_tr { "Sıfırla" } else { "Reset" }, pack(112, 22, 34, 248), pack(245, 78, 92, 255), 0xFFFFFFFF);
                 draw_btn(out, &self.hd_font, EDIT_SAVE_BTN, if is_tr { "Kaydet" } else { "Save" }, pack(24, 114, 66, 248), pack(105, 248, 160, 255), 0xFFFFFFFF);
@@ -5713,6 +5743,31 @@ mod tests {
 
     fn tap(x: f32, y: f32) -> Controls {
         Controls { tap: Some((x, y)), pointer: Some((x, y)), ..Default::default() }
+    }
+
+    #[test]
+    fn controls_editor_sliders_follow_the_finger() {
+        let mut g = game();
+        g.scene = Scene::ControlsEditor;
+        g.edit_selected = Some(1);
+        let (bx, bw) = edit_slider_bar(EDIT_SIZE_SLIDER);
+        let y = (EDIT_SIZE_SLIDER.1 + 27) as f32;
+        // press at the right end: biggest size
+        g.tick(&tap((bx + bw) as f32, y));
+        assert!((g.layout.a_scale - 1.6).abs() < 0.01, "{}", g.layout.a_scale);
+        // keep holding and slide to the middle
+        g.tick(&Controls { pointer: Some(((bx + bw / 2) as f32, y)), ..Default::default() });
+        assert!((g.layout.a_scale - 1.1).abs() < 0.03, "{}", g.layout.a_scale);
+        // let go: the slider stops following
+        g.tick(&Controls::default());
+        assert_eq!(g.edit_slider, None);
+        let (ax, aw) = edit_slider_bar(EDIT_ALPHA_SLIDER);
+        g.tick(&tap(ax as f32, (EDIT_ALPHA_SLIDER.1 + 27) as f32));
+        assert_eq!(g.layout.a_alpha, 30);
+        g.tick(&Controls { pointer: Some(((ax + aw) as f32, 200.0)), ..Default::default() });
+        assert_eq!(g.layout.a_alpha, 100);
+        g.tick(&Controls::default());
+        assert_eq!(g.scene, Scene::ControlsEditor);
     }
 
     #[test]

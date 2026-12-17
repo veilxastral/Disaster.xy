@@ -1157,18 +1157,18 @@ impl Game {
         let ui = crate::ui_pack::UiPack::load(&*io);
         let rooms = playable_rooms(&*io);
         let load_ui = |p: &str| io.read(p).ok().and_then(|b| Image::decode_png(&b).ok());
-        let orig_icon = load_ui("ui/orig_icon.png");
-        let bg_crimson_chains = load_ui("ui/bg_crimson_chains.png");
-        let icon_trophy = load_ui("ui/icon_trophy.png");
-        let icon_gear = load_ui("ui/icon_gear.png");
-        let icon_info = load_ui("ui/icon_info.png");
-        let icon_refresh = load_ui("ui/icon_refresh.png");
-        let icon_search = load_ui("ui/icon_search.png");
-        let icon_eye = load_ui("ui/icon_eye.png");
-        let icon_lock = load_ui("ui/icon_lock.png");
-        let icon_bot = load_ui("ui/icon_bot.png");
-        let heads: Vec<Option<Image>> = (0..LOBBY_CHARS.len()).map(|i| load_ui(&format!("ui/heads/head_{:02}.png", i))).collect();
-        let redring_strip = load_ui("ui/redring_strip.png");
+        let orig_icon = load_ui("sprites/ui/orig_icon.png");
+        let bg_crimson_chains = load_ui("sprites/ui/bg_crimson_chains.png");
+        let icon_trophy = load_ui("sprites/ui/icon_trophy.png");
+        let icon_gear = load_ui("sprites/ui/icon_gear.png");
+        let icon_info = load_ui("sprites/ui/icon_info.png");
+        let icon_refresh = load_ui("sprites/ui/icon_refresh.png");
+        let icon_search = load_ui("sprites/ui/icon_search.png");
+        let icon_eye = load_ui("sprites/ui/icon_eye.png");
+        let icon_lock = load_ui("sprites/ui/icon_lock.png");
+        let icon_bot = load_ui("sprites/ui/icon_bot.png");
+        let heads: Vec<Option<Image>> = (0..LOBBY_CHARS.len()).map(|i| load_ui(&format!("sprites/ui/heads/head_{:02}.png", i))).collect();
+        let redring_strip = load_ui("sprites/ui/redring_strip.png");
         let lang_idx = i18n::detect_system_language();
         Ok(Game {
             bank,
@@ -1744,7 +1744,7 @@ impl Game {
             let mut cache = self.map_previews.borrow_mut();
             let img = cache.entry(room_idx).or_insert_with(|| {
                 let room = self.rooms.get(room_idx)?;
-                let b = self.io.read(&format!("ui/map_preview/{}.png", room)).ok()?;
+                let b = self.io.read(&format!("sprites/ui/map_preview/{}.png", room)).ok()?;
                 Image::decode_png(&b).ok()
             });
             if let Some(im) = img.as_ref() {
@@ -1787,7 +1787,7 @@ impl Game {
     }
 
     fn blit_lobby_gif_frame(&self, out: &mut Frame, folder: &str, idx: usize) -> bool {
-        let path = format!("ui/{folder}/f_{idx:02}.png");
+        let path = format!("sprites/ui/{folder}/f_{idx:02}.png");
         let mut cache = self.lobby_frame_cache.borrow_mut();
         if cache.0 != path {
             let img = self.io.read(&path).ok().and_then(|b| Image::decode_png(&b).ok());
@@ -3467,7 +3467,7 @@ impl Game {
             if cache.0 != idx {
                 let img = self
                     .io
-                    .read(&format!("ui/bg_menu/f_{idx:02}.png"))
+                    .read(&format!("sprites/ui/bg_menu/f_{idx:02}.png"))
                     .ok()
                     .and_then(|b| Image::decode_png(&b).ok());
                 if img.is_some() || cache.1.is_none() {
@@ -7138,7 +7138,7 @@ mod tests {
         assert!(g.ui.ico_mode_online.is_some() && g.ui.ico_mode_offline.is_some(), "Mode icons must load");
         for (dir, count) in [("lobby_idle", 30), ("lobby_play", 30), ("lobby_shop", 23)] {
             for idx in 0..count {
-                let p = root.join(format!("ui/{dir}/f_{idx:02}.png"));
+                let p = root.join(format!("sprites/ui/{dir}/f_{idx:02}.png"));
                 assert!(p.exists(), "Missing lobby GIF frame {:?}", p);
             }
         }
@@ -7152,7 +7152,7 @@ mod tests {
         let _ = std::fs::write(format!("{out_dir}/u17_01_lobby_idle.png"), f.to_png());
 
         // The idle lobby never turns into the EXE on its own.
-        assert!(!root.join("ui/lobby_exe").exists(), "the idle EXE flash is gone");
+        assert!(!root.join("sprites/ui/lobby_exe").exists(), "the idle EXE flash is gone");
 
         // Top-left profile card is display-only (inert on tap)
         g.tick(&tap((MENU_PROFILE_BTN.0 + 20) as f32, (MENU_PROFILE_BTN.1 + 12) as f32));

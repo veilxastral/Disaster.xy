@@ -688,7 +688,7 @@ pub struct HdFont {
 
 impl HdFont {
     pub fn load(io: &dyn AssetIo) -> Result<HdFont, String> {
-        let meta: HdFontFile = serde_json::from_slice(&io.read("ui/fnt_ui_hd.json")?).map_err(|e| e.to_string())?;
+        let meta: HdFontFile = serde_json::from_slice(&io.read("sprites/ui/fnt_ui_hd.json")?).map_err(|e| e.to_string())?;
         let img = Image::decode_png(&io.read(&meta.texture)?)?;
         let mut glyphs = HashMap::with_capacity(meta.glyphs.len());
         for (k, g) in meta.glyphs {

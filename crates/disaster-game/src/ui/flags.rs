@@ -20,7 +20,7 @@ impl FlagBank {
         let us = out.ui_scale();
         let mut map = self.cache.borrow_mut();
         let entry = map.entry(code.to_string()).or_insert_with(|| {
-            let path = format!("ui/flags/{}.png", code);
+            let path = format!("sprites/ui/flags/{}.png", code);
             self.io.read(&path).ok().and_then(|b| Image::decode_png(&b).ok())
         });
         if let Some(img) = entry {
@@ -48,7 +48,7 @@ impl FlagBank {
         let us = out.ui_scale();
         let mut map = self.cache.borrow_mut();
         let entry = map.entry(code.to_string()).or_insert_with(|| {
-            let path = format!("ui/flags/{}.png", code);
+            let path = format!("sprites/ui/flags/{}.png", code);
             self.io.read(&path).ok().and_then(|b| Image::decode_png(&b).ok())
         });
         if let Some(img) = entry {

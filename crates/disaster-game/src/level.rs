@@ -1062,7 +1062,7 @@ impl Level {
         let mut shard_imgs = Vec::new();
         if room.name == "room_ravinemist" {
             for idx in 0..8usize {
-                if let Ok(bytes) = io.read(&format!("ui/shards/shard_{}.png", idx)) {
+                if let Ok(bytes) = io.read(&format!("sprites/ui/shards/shard_{}.png", idx)) {
                     if let Ok(img) = crate::gfx::Image::decode_png(&bytes) {
                         shard_imgs.push(img);
                     }

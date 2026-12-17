@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = "/home/antigravity/disaster2d-rs"
 SRC_DIR = os.path.join(ROOT, "crates/disaster-game/src")
-OUT_DIR = os.path.join(ROOT, "assets/ui")
+OUT_DIR = os.path.join(ROOT, "assets/sprites/ui")
 TTF_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FALLBACK_TTF = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 SCRATCH_PREVIEW = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a7d7f11-9815-4be2-b2d7-87d63b38e7d6/scratch/hd_font_preview.png"
@@ -116,7 +116,7 @@ def main():
 
     atlas.save(os.path.join(OUT_DIR, "fnt_ui_hd.png"), optimize=True)
     meta = {
-        "texture": "ui/fnt_ui_hd.png",
+        "texture": "sprites/ui/fnt_ui_hd.png",
         "base_px": BASE_PX,
         "ascent": ascent,
         "descent": descent,

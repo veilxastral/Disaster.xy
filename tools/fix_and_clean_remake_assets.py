@@ -14,7 +14,7 @@ ROOT = "/home/antigravity/disaster2d-rs"
 ASSETS = os.path.join(ROOT, "assets")
 SPR_DIR = os.path.join(ASSETS, "sprites")
 AUD_DIR = os.path.join(ASSETS, "audio")
-UI_DIR = os.path.join(ASSETS, "ui")
+UI_DIR = os.path.join(ASSETS, "sprites", "ui")
 WORLD_DIR = os.path.join(ASSETS, "world")
 DROID = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/6a7d7f11-9815-4be2-b2d7-87d63b38e7d6/scratch/v110/extracted/assets/game.droid"
 

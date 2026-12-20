@@ -11,7 +11,7 @@ use crate::characters::Kind;
 use crate::gfx::{pack, Blit, Frame, GraphicsQuality, Image, SCREEN_H, SCREEN_W, UI_H, UI_W};
 use crate::i18n::{self, char_ability_summary, select_word, Key, LANGUAGES};
 use crate::level::{playable_rooms, Level, MatchConfig, Outcome};
-use crate::online::{CharLock, OnlineState, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS, QUICK_CHAT_EN, QUICK_CHAT_TR, READY_COUNTDOWN, ROOM_PRESET_NAMES, ONLINE_ROUND_SECS, TICKS_PER_SEC, LOCK_OUTRO};
+use crate::online::{CharLock, OnlineState, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS, SPECTATOR_SLOTS, ONLINE_BOT_DIFFICULTY, QUICK_CHAT_EN, QUICK_CHAT_TR, READY_COUNTDOWN, ROOM_PRESET_NAMES, ONLINE_ROUND_SECS, TICKS_PER_SEC, LOCK_OUTRO};
 use crate::ui::flags::FlagBank;
 use crate::ui::{
     drag_slider_frac, draw_btn, draw_drag_slider_row, draw_toggle_row, hit, Rect,
@@ -492,14 +492,11 @@ pub const SHOP_CONFIRM_NO: Rect = (142, 156, 94, 28);
 pub const SHOP_CONFIRM_YES: Rect = (244, 156, 94, 28);
 pub const SHOP_NEXT_BTN: Rect = (404, 236, 62, 22);
 
-// Online rooms: region and refresh in a toolbar, the room list, then
-// Create and Join along the bottom.
-pub const SRV_SEARCH: Rect = (12, 36, 170, 26);
-/// Filters: each one, when on, shows only rooms that have space, have no
-/// password, or are still waiting in the lobby.
-pub const SRV_FILTER_FULL: Rect = (186, 36, 82, 26);
-pub const SRV_FILTER_LOCKED: Rect = (272, 36, 82, 26);
-pub const SRV_FILTER_MATCH: Rect = (358, 36, 76, 26);
+// Online rooms: three things along the top (search, the lock box that
+// shows only rooms without a password, refresh), the room list, then
+// Create and Join along the bottom. Full rooms are never listed.
+pub const SRV_SEARCH: Rect = (12, 36, 322, 26);
+pub const SRV_LOCK_BOX: Rect = (338, 36, 96, 26);
 pub const SRV_REFRESH_BTN: Rect = (438, 36, 30, 26);
 fn srv_search_clear() -> Rect {
     (SRV_SEARCH.0 + SRV_SEARCH.2 - 26, SRV_SEARCH.1, 26, SRV_SEARCH.3)
@@ -522,36 +519,32 @@ const RES_AGAIN_BTN: Rect = (272, 238, 64, 21);
 const RES_CHARS_BTN: Rect = (340, 238, 66, 21);
 const RES_MENU_BTN: Rect = (410, 238, 60, 21);
 
-// Create Room works like the offline match setup: the map fills the screen
-// with arrows on it, Room Settings and Create along the bottom. The settings
-// open in a box over the map: name, size and who can join on the left, the
-// rules on the right.
-pub const CR_MAP_PREV: Rect = OFFLINE_MAP_PREV;
-pub const CR_MAP_NEXT: Rect = OFFLINE_MAP_NEXT;
-pub const CR_SETTINGS_BTN: Rect = OFFLINE_SETTINGS_BTN;
-pub const CR_LAUNCH_BTN: Rect = OFFLINE_START_BTN;
-pub const CR_CFG_PANEL: Rect = (40, 20, 400, 232);
-pub const CR_NAME_BTN: Rect = (52, 58, 150, 24);
-pub const CR_NAME_PRESET_BTN: Rect = (206, 58, 30, 24);
-pub const CR_MAXP_ROW: Rect = (52, 90, 184, 26);
-pub const CR_MAXP: Rect = (140, 92, 96, 22);
-pub const CR_VIS: Rect = (52, 136, 184, 24);
-pub const CR_PASS_BTN: Rect = (52, 166, 184, 24);
-pub const CR_RULE_SPEC: Rect = (252, 58, 176, 24);
-pub const CR_RULE_DM: Rect = (252, 86, 176, 24);
-pub const CR_RULE_RR: Rect = (252, 114, 176, 24);
-pub const CR_CFG_OK: Rect = (180, 214, 120, 28);
+// Create Room holds the room's settings only: name, size and who can join
+// on the left, the rules on the right, Create at the bottom. The map is
+// chosen inside the room.
+pub const CR_LAUNCH_BTN: Rect = (160, 232, 160, 30);
+pub const CR_CFG_PANEL: Rect = (40, 34, 400, 172);
+pub const CR_NAME_BTN: Rect = (52, 64, 150, 24);
+pub const CR_NAME_PRESET_BTN: Rect = (206, 64, 30, 24);
+pub const CR_MAXP_ROW: Rect = (52, 96, 184, 26);
+pub const CR_MAXP: Rect = (140, 98, 96, 22);
+pub const CR_VIS: Rect = (52, 142, 184, 24);
+pub const CR_PASS_BTN: Rect = (52, 172, 184, 24);
+pub const CR_RULE_DM: Rect = (252, 64, 176, 24);
+pub const CR_RULE_RR: Rect = (252, 92, 176, 24);
 
 // The room: map, chat and quick messages on the left with bots and the
 // spectator switch under them; the player list and Ready on the right.
-pub const LOB_MAP_ART: Rect = (12, 36, 224, 66);
+pub const LOB_MAP_ART: Rect = (12, 36, 224, 58);
 pub const LOB_CHAT: Rect = (12, 124, 224, 76);
 pub const LOB_BOTS: Rect = (12, 238, 136, 26);
 pub const LOB_SPEC_BTN: Rect = (152, 238, 84, 26);
+/// Without the bot stepper (not the host) the watch button takes the row.
+pub const LOB_SPEC_BTN_WIDE: Rect = (12, 238, 224, 26);
 pub const LOB_READY_BTN: Rect = (248, 238, 220, 26);
 /// The host switches the room's map with these, on the map banner.
-pub const LOB_MAP_PREV: Rect = (16, 52, 24, 34);
-pub const LOB_MAP_NEXT: Rect = (208, 52, 24, 34);
+pub const LOB_MAP_PREV: Rect = (16, 48, 24, 34);
+pub const LOB_MAP_NEXT: Rect = (208, 48, 24, 34);
 /// The box that opens on a tap on another player.
 pub const LOB_MENU_PANEL: Rect = (150, 54, 180, 162);
 fn lob_menu_btn(i: usize) -> Rect {
@@ -577,9 +570,25 @@ fn lob_menu_actions(is_host: bool) -> &'static [LobAct] {
 fn lob_chip_rect(i: usize) -> Rect {
     (12 + i as i32 * 57, 206, 53, 24)
 }
-/// One row of the player list.
+/// One row of the player list (eight rows).
 fn lob_slot_rect(i: usize) -> Rect {
-    (248, 50 + i as i32 * 24, 220, 22)
+    (248, 49 + i as i32 * 19, 220, 18)
+}
+/// One of the two watcher places under the player list.
+fn lob_watch_rect(i: usize) -> Rect {
+    (248 + i as i32 * 112, 203, 108, 16)
+}
+/// The other person (slot index) whose row or watcher place was tapped.
+fn lob_hit(o: &OnlineState, t: (f32, f32)) -> Option<usize> {
+    let (players, watchers) = lob_rows(o);
+    let p = players.iter().enumerate().find(|(row, _)| hit(lob_slot_rect(*row), t)).map(|(_, &si)| si);
+    p.or_else(|| watchers.iter().enumerate().find(|(i, _)| hit(lob_watch_rect(*i), t)).map(|(_, &si)| si)).filter(|&si| si != 0)
+}
+/// Slot indexes of the players and of the watchers, in list order.
+fn lob_rows(o: &OnlineState) -> (Vec<usize>, Vec<usize>) {
+    let players = (0..o.slots.len()).filter(|&i| !o.slots[i].is_spectator).collect();
+    let watchers = (0..o.slots.len()).filter(|&i| o.slots[i].is_spectator).collect();
+    (players, watchers)
 }
 
 // Character select: who picks what on the left, the team's characters on
@@ -598,6 +607,12 @@ pub const SPEC_PREV_BTN: Rect = (120, 214, 28, 24);
 pub const SPEC_NEXT_BTN: Rect = (332, 214, 28, 24);
 /// Online: leave the match you are watching for the room; the match goes on.
 pub const SPEC_ROOM_BTN: Rect = (368, 214, 104, 24);
+/// Online, just died: choose to watch the rest or go back to the room.
+pub const DEATH_PANEL: Rect = (120, 78, 240, 104);
+pub const DEATH_WATCH_BTN: Rect = (132, 136, 104, 30);
+pub const DEATH_ROOM_BTN: Rect = (244, 136, 104, 30);
+/// Ticks after death before the choice shows (demonized survivors rise first).
+const DEATH_CHOICE_DELAY: u32 = 100;
 
 // Full-screen Mode Select cards
 // Offline first: it is the full game. Online is the preview.
@@ -894,8 +909,6 @@ pub struct Game {
     /// Character info page on the selection screen.
     pub char_info_open: bool,
     pub char_info_t: u8,
-    /// Create Room: the settings box is open.
-    pub cr_cfg_open: bool,
     /// Room: the player whose actions box is open.
     pub lob_menu: Option<usize>,
     pub chosen: Kind,
@@ -926,6 +939,10 @@ pub struct Game {
     pub scene_fade_len: u8,
     pub btn_flash: Option<(Rect, u8)>,
     pub join_err: Option<String>,
+    /// Online: ticks since the local survivor died (0 while alive).
+    pub death_ticks: u32,
+    /// Online: the "watch or back to the room" choice was answered this match.
+    pub death_choice_done: bool,
     result_won: bool,
     result_outcome: Outcome,
     result_time_secs: usize,
@@ -1250,7 +1267,6 @@ impl Game {
             char_scroll: 0,
             char_info_open: false,
             char_info_t: 0,
-            cr_cfg_open: false,
             lob_menu: None,
             chosen: Kind::Tails,
             level: None,
@@ -1276,6 +1292,8 @@ impl Game {
             scene_fade_len: SCENE_FADE_TICKS,
             btn_flash: None,
             join_err: None,
+            death_ticks: 0,
+            death_choice_done: false,
             result_won: false,
             result_outcome: Outcome::Playing,
             result_time_secs: 0,
@@ -1410,6 +1428,8 @@ impl Game {
         match Level::new_configured(&*self.io, room, kind, self.match_cfg, self.seed) {
             Ok(mut l) => {
                 l.show_hud = true;
+                self.death_ticks = 0;
+                self.death_choice_done = false;
                 l.equipped_pet = self.progress.equipped_pet;
                 l.equipped_aura = self.progress.equipped_aura;
                 l.graphics_quality = self.graphics_quality;
@@ -2001,19 +2021,9 @@ impl Game {
                         self.select_sfx();
                         self.online.search.clear();
                         self.online.selected_room = 0;
-                    } else if hit(SRV_FILTER_FULL, t) {
-                        self.select_sfx();
-                        self.online.hide_full = !self.online.hide_full;
-                        self.online.selected_room = 0;
-                        self.join_err = None;
-                    } else if hit(SRV_FILTER_LOCKED, t) {
+                    } else if hit(SRV_LOCK_BOX, t) {
                         self.select_sfx();
                         self.online.hide_locked = !self.online.hide_locked;
-                        self.online.selected_room = 0;
-                        self.join_err = None;
-                    } else if hit(SRV_FILTER_MATCH, t) {
-                        self.select_sfx();
-                        self.online.hide_in_match = !self.online.hide_in_match;
                         self.online.selected_room = 0;
                         self.join_err = None;
                     } else if hit(SRV_REFRESH_BTN, t) {
@@ -2027,7 +2037,6 @@ impl Game {
                         self.flash_rect(SRV_CREATE_BTN);
                         self.online.create_room_name = if self.is_tr() { format!("{} Odası", self.player_name) } else { format!("{}'s Room", self.player_name) };
                         self.join_err = None;
-                        self.cr_cfg_open = false;
                         self.goto(Scene::CreateRoom);
                     } else if hit(SRV_JOIN_BTN, t) {
                         let is_tr = self.is_tr();
@@ -2076,75 +2085,53 @@ impl Game {
                 self.sound.music("mus_menu");
                 if back_edge {
                     self.click();
-                    if self.cr_cfg_open {
-                        self.cr_cfg_open = false;
-                    } else {
-                        self.goto(Scene::ServerBrowser);
-                    }
+                    self.join_err = None;
+                    self.goto(Scene::ServerBrowser);
                     return;
                 }
                 if let Some(t) = tap {
                     use crate::ui::theme as th;
                     let n_maps = self.rooms.len().max(1);
                     let locked = self.online.create_private;
-                    if self.cr_cfg_open {
-                        // Only the box answers while it is open.
-                        if hit(CR_NAME_BTN, t) {
-                            self.select_sfx();
-                            self.join_err = None;
-                            self.ask_text(TextField::RoomName, self.online.create_room_name.clone());
-                        } else if hit(CR_NAME_PRESET_BTN, t) {
-                            self.select_sfx();
-                            self.online.create_name_idx = (self.online.create_name_idx + 1) % ROOM_PRESET_NAMES.len();
-                            self.online.create_room_name = ROOM_PRESET_NAMES[self.online.create_name_idx].to_string();
-                        } else if hit(th::stepper_minus(CR_MAXP), t) {
-                            if self.online.create_max_players > MIN_ROOM_PLAYERS {
-                                self.select_sfx();
-                                self.online.create_max_players -= 1;
-                            }
-                        } else if hit(th::stepper_plus(CR_MAXP), t) {
-                            if self.online.create_max_players < MAX_ROOM_PLAYERS {
-                                self.select_sfx();
-                                self.online.create_max_players += 1;
-                            }
-                        } else if let Some(i) = th::segment_hit(CR_VIS, 2, t) {
-                            self.select_sfx();
-                            self.online.create_private = i == 1;
-                            if i == 1 && self.online.create_password.is_empty() {
-                                // A locked room needs its password straight away.
-                                self.ask_text(TextField::RoomPassword, String::new());
-                            }
-                        } else if locked && hit(CR_PASS_BTN, t) {
-                            self.select_sfx();
-                            self.join_err = None;
-                            self.ask_text(TextField::RoomPassword, self.online.create_password.clone());
-                        } else if hit(CR_RULE_SPEC, t) {
-                            self.select_sfx();
-                            self.online.create_allow_spectator = !self.online.create_allow_spectator;
-                        } else if hit(CR_RULE_DM, t) {
-                            self.select_sfx();
-                            self.online.create_demonization = !self.online.create_demonization;
-                        } else if hit(CR_RULE_RR, t) {
-                            self.select_sfx();
-                            self.online.create_red_rings = !self.online.create_red_rings;
-                        } else if hit(CR_CFG_OK, t) {
-                            self.click();
-                            self.cr_cfg_open = false;
-                        }
-                        return;
-                    }
                     if hit(TOP_BACK_BTN, t) {
                         self.click();
                         self.goto(Scene::ServerBrowser);
-                    } else if hit(CR_MAP_PREV, t) {
+                    } else if hit(CR_NAME_BTN, t) {
                         self.select_sfx();
-                        self.online.create_map_idx = (self.online.create_map_idx + n_maps - 1) % n_maps;
-                    } else if hit(CR_MAP_NEXT, t) {
+                        self.join_err = None;
+                        self.ask_text(TextField::RoomName, self.online.create_room_name.clone());
+                    } else if hit(CR_NAME_PRESET_BTN, t) {
                         self.select_sfx();
-                        self.online.create_map_idx = (self.online.create_map_idx + 1) % n_maps;
-                    } else if hit(CR_SETTINGS_BTN, t) {
-                        self.click();
-                        self.cr_cfg_open = true;
+                        self.online.create_name_idx = (self.online.create_name_idx + 1) % ROOM_PRESET_NAMES.len();
+                        self.online.create_room_name = ROOM_PRESET_NAMES[self.online.create_name_idx].to_string();
+                        self.join_err = None;
+                    } else if hit(th::stepper_minus(CR_MAXP), t) {
+                        if self.online.create_max_players > MIN_ROOM_PLAYERS {
+                            self.select_sfx();
+                            self.online.create_max_players -= 1;
+                        }
+                    } else if hit(th::stepper_plus(CR_MAXP), t) {
+                        if self.online.create_max_players < MAX_ROOM_PLAYERS {
+                            self.select_sfx();
+                            self.online.create_max_players += 1;
+                        }
+                    } else if let Some(i) = th::segment_hit(CR_VIS, 2, t) {
+                        self.select_sfx();
+                        self.online.create_private = i == 1;
+                        if i == 1 && self.online.create_password.is_empty() {
+                            // A locked room needs its password straight away.
+                            self.ask_text(TextField::RoomPassword, String::new());
+                        }
+                    } else if locked && hit(CR_PASS_BTN, t) {
+                        self.select_sfx();
+                        self.join_err = None;
+                        self.ask_text(TextField::RoomPassword, self.online.create_password.clone());
+                    } else if hit(CR_RULE_DM, t) {
+                        self.select_sfx();
+                        self.online.create_demonization = !self.online.create_demonization;
+                    } else if hit(CR_RULE_RR, t) {
+                        self.select_sfx();
+                        self.online.create_red_rings = !self.online.create_red_rings;
                     } else if hit(CR_LAUNCH_BTN, t) {
                         if locked && self.online.create_password.is_empty() {
                             // Ask for the password rather than make an open room.
@@ -2153,7 +2140,16 @@ impl Game {
                             return;
                         }
                         let is_tr = self.is_tr();
-                        self.online.create_map_idx %= n_maps;
+                        let taken: Vec<String> = self.online.rooms.iter().map(|r| r.name.clone()).collect();
+                        let taken_ref: Vec<&str> = taken.iter().map(|s| s.as_str()).collect();
+                        if let Err((tr, en)) = crate::online::check_room_name(&self.online.create_room_name, &taken_ref) {
+                            // The same check the server makes; say why and stay here.
+                            self.select_sfx();
+                            self.join_err = Some(if is_tr { tr } else { en }.to_string());
+                            return;
+                        }
+                        // The room starts on the map last played; the host changes it inside.
+                        self.online.create_map_idx = self.selected_map_idx % n_maps;
                         self.online.enter_created_room(
                             &self.player_name,
                             self.progress.equipped_icon,
@@ -2165,6 +2161,7 @@ impl Game {
                         self.selected_map_idx = self.online.active_map_idx.min(n_maps - 1);
                         self.map_page = self.selected_map_idx / 3;
                         self.lob_menu = None;
+                        self.join_err = None;
                         self.click();
                         self.flash_rect(CR_LAUNCH_BTN);
                         self.play_lobby_music();
@@ -2287,7 +2284,7 @@ impl Game {
                         if self.online.remove_bot() {
                             self.select_sfx();
                         }
-                    } else if hit(LOB_SPEC_BTN, t) {
+                    } else if hit(if is_host { LOB_SPEC_BTN } else { LOB_SPEC_BTN_WIDE }, t) {
                         if self.online.toggle_spectate() {
                             self.select_sfx();
                         }
@@ -2305,7 +2302,7 @@ impl Game {
                                 s0.ready = !s0.ready;
                             }
                         }
-                    } else if let Some(si) = (1..self.online.slots.len()).find(|&i| hit(lob_slot_rect(i), t)) {
+                    } else if let Some(si) = lob_hit(&self.online, t) {
                         self.select_sfx();
                         self.lob_menu = Some(si);
                     } else {
@@ -3214,6 +3211,30 @@ impl Game {
                     return;
                 }
 
+                // Online, just died: watch the rest, or go back to the room.
+                // The match keeps running under the choice; taps go to the choice only.
+                let tap = if self.online.in_online_match {
+                    let dead_now = self.level.as_ref().map(|l| l.watching() && !l.autopilot && l.outcome == Outcome::Playing).unwrap_or(false);
+                    self.death_ticks = if dead_now { self.death_ticks.saturating_add(1) } else { 0 };
+                    if self.death_choice_pending() {
+                        if let Some(t) = tap {
+                            if hit(DEATH_WATCH_BTN, t) {
+                                self.click();
+                                self.death_choice_done = true;
+                            } else if hit(DEATH_ROOM_BTN, t) {
+                                self.click();
+                                self.death_choice_done = true;
+                                self.goto(Scene::OnlineLobby);
+                                return;
+                            }
+                        }
+                        None
+                    } else {
+                        tap
+                    }
+                } else {
+                    tap
+                };
                 // Online and only watching: go back to the room; the match goes on there.
                 if self.online.in_online_match {
                     if let (Some(l), Some(t)) = (self.level.as_ref(), tap) {
@@ -3828,7 +3849,7 @@ impl Game {
                 let reg = self.online.region();
                 self.draw_fs_header(out, if is_tr { "ÇEVRİMİÇİ ODALAR" } else { "ONLINE ROOMS" }, None);
 
-                // Toolbar: search, two filters, refresh.
+                // Toolbar: search, the lock box, refresh.
                 let sr = SRV_SEARCH;
                 out.ui_fill_rect_raw(sr.0, sr.1, sr.2, sr.3, t::SURFACE);
                 out.ui_rect_outline_raw(sr.0, sr.1, sr.2, sr.3, if self.online.search.is_empty() { t::LINE } else { t::LINE_STRONG });
@@ -3845,10 +3866,31 @@ impl Game {
                         out.ui_fill_rect_raw(cx + 3 - i, cy - 3 + i, 1, 1, t::TEXT_DIM);
                     }
                 }
-                let chip = |on: bool| if on { t::Btn::Selected } else { t::Btn::Secondary };
-                t::button(out, f, SRV_FILTER_FULL, if is_tr { "Yer var" } else { "Has space" }, chip(self.online.hide_full));
-                t::button(out, f, SRV_FILTER_LOCKED, if is_tr { "Şifresiz" } else { "No password" }, chip(self.online.hide_locked));
-                t::button(out, f, SRV_FILTER_MATCH, if is_tr { "Lobide" } else { "In lobby" }, chip(self.online.hide_in_match));
+                // Lock icon with a tick box: when ticked, only rooms without a password.
+                {
+                    let lb = SRV_LOCK_BOX;
+                    let on = self.online.hide_locked;
+                    out.ui_fill_rect_raw(lb.0, lb.1, lb.2, lb.3, if on { t::SURFACE_HI } else { t::SURFACE });
+                    out.ui_rect_outline_raw(lb.0, lb.1, lb.2, lb.3, if on { t::LINE_STRONG } else { t::LINE });
+                    Self::draw_ui_icon(out, &self.icon_lock, lb.0 + 13, lb.1 + lb.3 / 2, 12);
+                    // The lock is crossed out: "without a lock".
+                    for i in 0..13 {
+                        out.ui_fill_rect_raw(lb.0 + 7 + i, lb.1 + 19 - i, 2, 2, t::PRIMARY_HI);
+                    }
+                    f.draw_in_rect(out, if is_tr { "Şifresiz" } else { "Open" }, (lb.0 + 24, lb.1, lb.2 - 48, lb.3), t::T_SMALL, TextAlign::Left, t::TEXT);
+                    let (bx, by, bs) = (lb.0 + lb.2 - 21, lb.1 + (lb.3 - 14) / 2, 14);
+                    out.ui_fill_rect_raw(bx, by, bs, bs, if on { t::PRIMARY } else { t::rgba(0, 0, 0, 120) });
+                    out.ui_rect_outline_raw(bx, by, bs, bs, if on { t::PRIMARY_HI } else { t::LINE_STRONG });
+                    if on {
+                        // Tick mark.
+                        for i in 0..3 {
+                            out.ui_fill_rect_raw(bx + 3 + i, by + 7 + i, 2, 2, t::TEXT);
+                        }
+                        for i in 0..6 {
+                            out.ui_fill_rect_raw(bx + 5 + i, by + 9 - i, 2, 2, t::TEXT);
+                        }
+                    }
+                }
                 let rr = SRV_REFRESH_BTN;
                 t::button(out, f, rr, "", t::Btn::Secondary);
                 Self::draw_ui_icon(out, &self.icon_refresh, rr.0 + rr.2 / 2, rr.1 + rr.3 / 2, 14);
@@ -3874,7 +3916,7 @@ impl Game {
                     let (head, sub) = if total_rooms > 0 {
                         (
                             if is_tr { "Aramana uyan oda yok" } else { "No rooms match" },
-                            if is_tr { "Aramayı ya da filtreleri değiştir." } else { "Change the search or the filters." },
+                            if is_tr { "Aramayı ya da şifresiz kutusunu değiştir." } else { "Change the search or the lock box." },
                         )
                     } else {
                         (
@@ -3892,6 +3934,7 @@ impl Game {
                     for (idx, (_, rm)) in filtered.iter().skip(first).take(SRV_ROWS).enumerate() {
                         let r = srv_row_rect(idx);
                         let sel = first + idx == self.online.selected_room;
+                        // Every player place taken: only a watcher place is left.
                         let full = rm.players >= rm.max_players;
                         out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, if sel { t::SURFACE_HI } else { t::rgba(14, 11, 15, 220) });
                         if sel {
@@ -3920,7 +3963,7 @@ impl Game {
                             };
                             (lbl, t::ACCENT, t::rgba(255, 200, 84, 26))
                         } else if full {
-                            (if is_tr { "Dolu" } else { "Full" }, t::TEXT_DIM, t::rgba(255, 255, 255, 18))
+                            (if is_tr { "İzleyici yeri" } else { "Watch only" }, t::INFO, t::rgba(120, 170, 255, 22))
                         } else {
                             (if is_tr { "Lobide" } else { "In lobby" }, t::POSITIVE, t::rgba(62, 190, 116, 28))
                         };
@@ -3949,7 +3992,7 @@ impl Game {
                     }
                 }
 
-                let can_join = self.online.selected_filtered_room().map(|r| r.players < r.max_players).unwrap_or(false);
+                let can_join = self.online.selected_filtered_room().map(|r| !crate::online::room_is_full(r)).unwrap_or(false);
                 t::button(
                     out,
                     f,
@@ -3968,89 +4011,56 @@ impl Game {
                 use crate::ui_pack::UiPack;
                 let is_tr = self.is_tr();
                 let f = &self.hd_font;
-                // Same as the offline setup: the map fills the screen.
-                let n_maps = self.rooms.len().max(1);
-                let map_idx = self.online.create_map_idx % n_maps;
-                self.draw_map_picture(out, map_idx, OFFLINE_MAP_ART);
-                for i in 0..12i32 {
-                    out.ui_fill_rect_raw(0, i * 3, SCREEN_W as i32, 3, t::rgba(4, 2, 4, (190 - i * 15) as u8));
-                }
-                let name = self.rooms.get(map_idx).map(|s| crate::level::map_display_name(s)).unwrap_or_default();
-                f.draw_in_rect(out, &t::upper(&name, is_tr), (60, 6, 360, 20), t::T_TITLE, TextAlign::Center, t::TEXT);
-                f.draw_in_rect(out, &format!("{}/{}", map_idx + 1, n_maps), (400, 8, 72, 16), t::T_SMALL, TextAlign::Right, t::TEXT_DIM);
-                f.draw_in_rect(out, &t::upper(if is_tr { "Online oda" } else { "Online room" }, is_tr), (60, 25, 360, 12), t::T_SMALL, TextAlign::Center, t::INFO);
-                out.ui_fill_rect_raw(0, 212, SCREEN_W as i32, 58, t::rgba(4, 2, 4, 150));
-                // What the room will be, in one line above the buttons.
+                self.draw_crimson_bg(out, 118);
+                self.draw_fs_header(out, if is_tr { "ODA KUR" } else { "CREATE ROOM" }, None);
                 let o = &self.online;
-                let access = if o.create_private {
-                    if is_tr { "Şifreli" } else { "Locked" }
-                } else if is_tr {
-                    "Herkese açık"
+                UiPack::draw_crimson_panel(out, CR_CFG_PANEL, pack(225, 52, 70, 255));
+                // Left column: name, size, who can join.
+                t::caption(out, f, (CR_NAME_BTN.0, CR_NAME_BTN.1 - 13, 180, 12), &t::upper(if is_tr { "Oda adı" } else { "Room name" }, is_tr));
+                t::field(out, f, CR_NAME_BTN, &o.create_room_name, false);
+                t::button(out, f, CR_NAME_PRESET_BTN, "", t::Btn::Secondary);
+                Self::draw_ui_icon(out, &self.icon_refresh, CR_NAME_PRESET_BTN.0 + CR_NAME_PRESET_BTN.2 / 2, CR_NAME_PRESET_BTN.1 + CR_NAME_PRESET_BTN.3 / 2, 13);
+                t::row(out, f, CR_MAXP_ROW, if is_tr { "Oyuncu" } else { "Players" }, 80);
+                t::stepper(out, f, CR_MAXP, &o.create_max_players.to_string());
+                t::caption(out, f, (CR_VIS.0, CR_VIS.1 - 13, 180, 12), &t::upper(if is_tr { "Kimler katılabilir" } else { "Who can join" }, is_tr));
+                t::segmented(out, f, CR_VIS, &if is_tr { ["Herkes", "Şifreyle"] } else { ["Anyone", "Password"] }, o.create_private as usize);
+                if o.create_private {
+                    let pr = CR_PASS_BTN;
+                    if o.create_password.is_empty() {
+                        t::field(out, f, pr, if is_tr { "Şifre belirle" } else { "Set a password" }, true);
+                    } else {
+                        t::field(out, f, pr, &"•".repeat(o.create_password.chars().count()), false);
+                    }
+                    Self::draw_ui_icon(out, &self.icon_lock, pr.0 + pr.2 - 13, pr.1 + pr.3 / 2, 11);
                 } else {
-                    "Open"
-                };
-                let summary = if is_tr {
-                    format!("{}  ·  {} oyuncu  ·  {}", o.create_room_name, o.create_max_players, access)
+                    f.draw_in_rect(out, if is_tr { "Oda listede herkese açık görünür." } else { "Anyone in the list can join." }, CR_PASS_BTN, t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
+                }
+                // Right column: rules, then what every room has.
+                t::caption(out, f, (CR_RULE_DM.0, CR_RULE_DM.1 - 13, 170, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
+                UiPack::draw_checkbox(out, f, CR_RULE_DM, o.create_demonization, if is_tr { "Şeytanlaşma" } else { "Demonization" });
+                UiPack::draw_checkbox(out, f, CR_RULE_RR, o.create_red_rings, if is_tr { "Kırmızı yüzükler" } else { "Red rings" });
+                let lines = if is_tr {
+                    [
+                        format!("Tur süresi {} dk", ONLINE_ROUND_SECS / 60),
+                        format!("Botlar: {}", difficulty_title(ONLINE_BOT_DIFFICULTY, true)),
+                        format!("+{} izleyici yeri", SPECTATOR_SLOTS),
+                        format!("Harita odada seçilir · Sunucu: {}", o.region().name_tr),
+                    ]
                 } else {
-                    format!("{}  ·  {} players  ·  {}", o.create_room_name, o.create_max_players, access)
+                    [
+                        format!("Rounds last {} min", ONLINE_ROUND_SECS / 60),
+                        format!("Bots: {}", difficulty_title(ONLINE_BOT_DIFFICULTY, false)),
+                        format!("+{} places to watch", SPECTATOR_SLOTS),
+                        format!("Map chosen in the room · Server: {}", o.region().name_en),
+                    ]
                 };
-                f.draw_in_rect(out, &summary, (20, 214, 440, 14), t::T_SMALL, TextAlign::Center, t::TEXT_DIM);
+                for (i, l) in lines.iter().enumerate() {
+                    f.draw_in_rect(out, l, (252, 124 + i as i32 * 16, 180, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
+                }
                 t::button(out, f, TOP_BACK_BTN, "<", t::Btn::Secondary);
-                t::button(out, f, CR_MAP_PREV, "<", t::Btn::Secondary);
-                t::button(out, f, CR_MAP_NEXT, ">", t::Btn::Secondary);
-                t::button(out, f, CR_SETTINGS_BTN, if is_tr { "Oda Ayarları" } else { "Room Settings" }, t::Btn::Secondary);
                 t::button(out, f, CR_LAUNCH_BTN, if is_tr { "Odayı Kur" } else { "Create Room" }, t::Btn::Primary);
-
-                if self.cr_cfg_open {
-                    out.ui_fill_rect_raw(0, 0, SCREEN_W as i32, SCREEN_H as i32, t::rgba(0, 0, 0, 185));
-                    UiPack::draw_crimson_panel(out, CR_CFG_PANEL, pack(225, 52, 70, 255));
-                    let p = CR_CFG_PANEL;
-                    f.draw_in_rect(out, &t::upper(if is_tr { "Oda ayarları" } else { "Room settings" }, is_tr), (p.0, p.1 + 6, p.2, 18), t::T_HEAD, TextAlign::Center, t::TEXT);
-                    // Left column: name, size, who can join.
-                    t::caption(out, f, (CR_NAME_BTN.0, CR_NAME_BTN.1 - 13, 180, 12), &t::upper(if is_tr { "Oda adı" } else { "Room name" }, is_tr));
-                    t::field(out, f, CR_NAME_BTN, &o.create_room_name, false);
-                    t::button(out, f, CR_NAME_PRESET_BTN, "", t::Btn::Secondary);
-                    Self::draw_ui_icon(out, &self.icon_refresh, CR_NAME_PRESET_BTN.0 + CR_NAME_PRESET_BTN.2 / 2, CR_NAME_PRESET_BTN.1 + CR_NAME_PRESET_BTN.3 / 2, 13);
-                    t::row(out, f, CR_MAXP_ROW, if is_tr { "Oyuncu" } else { "Players" }, 80);
-                    t::stepper(out, f, CR_MAXP, &o.create_max_players.to_string());
-                    t::caption(out, f, (CR_VIS.0, CR_VIS.1 - 13, 180, 12), &t::upper(if is_tr { "Kimler katılabilir" } else { "Who can join" }, is_tr));
-                    t::segmented(out, f, CR_VIS, &if is_tr { ["Herkes", "Şifreyle"] } else { ["Anyone", "Password"] }, o.create_private as usize);
-                    if o.create_private {
-                        let pr = CR_PASS_BTN;
-                        if o.create_password.is_empty() {
-                            t::field(out, f, pr, if is_tr { "Şifre belirle" } else { "Set a password" }, true);
-                        } else {
-                            t::field(out, f, pr, &"•".repeat(o.create_password.chars().count()), false);
-                        }
-                        Self::draw_ui_icon(out, &self.icon_lock, pr.0 + pr.2 - 13, pr.1 + pr.3 / 2, 11);
-                    } else {
-                        f.draw_in_rect(out, if is_tr { "Oda listede herkese açık görünür." } else { "Anyone in the list can join." }, CR_PASS_BTN, t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
-                    }
-                    // Right column: rules.
-                    t::caption(out, f, (CR_RULE_SPEC.0, CR_RULE_SPEC.1 - 13, 170, 12), &t::upper(if is_tr { "Kurallar" } else { "Rules" }, is_tr));
-                    let cb_rows = [
-                        (CR_RULE_SPEC, if is_tr { "İzleyiciler katılabilir" } else { "Spectators can join" }, o.create_allow_spectator),
-                        (CR_RULE_DM, if is_tr { "Şeytanlaşma" } else { "Demonization" }, o.create_demonization),
-                        (CR_RULE_RR, if is_tr { "Kırmızı yüzükler" } else { "Red rings" }, o.create_red_rings),
-                    ];
-                    for (r, lbl, on) in cb_rows {
-                        UiPack::draw_checkbox(out, f, r, on, lbl);
-                    }
-                    let fixed = if is_tr {
-                        format!("Tur süresi {} dk, değişmez.", ONLINE_ROUND_SECS / 60)
-                    } else {
-                        format!("Rounds last {} min.", ONLINE_ROUND_SECS / 60)
-                    };
-                    f.draw_in_rect(out, &fixed, (252, 146, 176, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
-                    let srv = if is_tr {
-                        format!("Sunucu: {}", o.region().name_tr)
-                    } else {
-                        format!("Server: {}", o.region().name_en)
-                    };
-                    f.draw_in_rect(out, &srv, (252, 162, 176, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
-                    let min = if is_tr { format!("Başlamak için en az {} oyuncu", MIN_ROOM_PLAYERS) } else { format!("{} players needed to start", MIN_ROOM_PLAYERS) };
-                    f.draw_in_rect(out, &min, (252, 178, 176, 14), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
-                    t::button(out, f, CR_CFG_OK, if is_tr { "Onayla" } else { "Confirm" }, t::Btn::Primary);
+                if let Some(ref e) = self.join_err {
+                    f.draw_in_rect(out, e, (40, 214, 400, 14), t::T_SMALL, TextAlign::Center, t::PRIMARY_HI);
                 }
             }
             Scene::OnlineLobby => {
@@ -4080,10 +4090,33 @@ impl Game {
                     (false, false) => "Open to all",
                 };
                 let info = if is_tr { format!("Tur {} dk  ·  {}", mins, access) } else { format!("{} min rounds  ·  {}", mins, access) };
-                f.draw_in_rect(out, &info, (12, 106, 210, 14), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
+                f.draw_in_rect(out, &info, (12, 97, 210, 13), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
                 if self.online.active_private {
-                    Self::draw_ui_icon(out, &self.icon_lock, 230, 113, 10);
+                    Self::draw_ui_icon(out, &self.icon_lock, 230, 103, 10);
                 }
+                // The rules, with the level the bots play at.
+                let on_off = |b: bool, tr: bool| match (b, tr) {
+                    (true, true) => "açık",
+                    (false, true) => "kapalı",
+                    (true, false) => "on",
+                    (false, false) => "off",
+                };
+                let rules = if is_tr {
+                    format!(
+                        "Şeytanlaşma {}  ·  Kırmızı yüzük {}  ·  Botlar {}",
+                        on_off(self.online.active_demonization, true),
+                        on_off(self.online.active_red_rings, true),
+                        difficulty_title(ONLINE_BOT_DIFFICULTY, true)
+                    )
+                } else {
+                    format!(
+                        "Demonization {}  ·  Red rings {}  ·  Bots {}",
+                        on_off(self.online.active_demonization, false),
+                        on_off(self.online.active_red_rings, false),
+                        difficulty_title(ONLINE_BOT_DIFFICULTY, false)
+                    )
+                };
+                f.draw_in_rect(out, &rules, (12, 109, 224, 13), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
 
                 // Chat and quick messages.
                 t::panel(out, LOB_CHAT);
@@ -4115,13 +4148,12 @@ impl Game {
                     let vr = (mid.0 + mid.2, LOB_BOTS.1, LOB_BOTS.2 - mid.2 * 2, LOB_BOTS.3);
                     Self::draw_ui_icon(out, &self.icon_bot, vr.0 + vr.2 / 2 - 12, vr.1 + vr.3 / 2, 13);
                     f.draw_in_rect(out, &bots.to_string(), (vr.0 + vr.2 / 2 - 2, vr.1, 20, vr.3), t::T_BODY, TextAlign::Left, t::TEXT);
-                } else {
-                    out.ui_fill_rect_raw(LOB_BOTS.0, LOB_BOTS.1, LOB_BOTS.2, LOB_BOTS.3, t::SURFACE);
-                    f.draw_in_rect(out, if is_tr { "Botları oda sahibi ekler" } else { "The host adds bots" }, LOB_BOTS, t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
                 }
-                let sr = LOB_SPEC_BTN;
+                // The watch switch; it takes the whole row when there is no bot stepper.
+                let sr = if is_host { LOB_SPEC_BTN } else { LOB_SPEC_BTN_WIDE };
                 let watching = self.online.self_spectating;
-                let spec_style = if !self.online.active_allow_spectator {
+                let possible = if watching { self.online.can_play() } else { self.online.can_watch() };
+                let spec_style = if !possible {
                     t::Btn::Disabled
                 } else if watching {
                     t::Btn::Selected
@@ -4130,20 +4162,29 @@ impl Game {
                 };
                 t::button(out, f, sr, "", spec_style);
                 Self::draw_ui_icon(out, &self.icon_eye, sr.0 + 13, sr.1 + sr.3 / 2, 12);
-                let spec_lbl = if watching {
-                    if is_tr { "İzleyicisin" } else { "Watching" }
-                } else if is_tr {
-                    "İzleyici ol"
-                } else {
-                    "Spectate"
+                let wide = !is_host;
+                let spec_lbl = match (watching, possible, wide, is_tr) {
+                    (false, true, true, true) => "İzleme moduna geç",
+                    (false, true, false, true) => "İzle",
+                    (false, false, _, true) => "İzleyici yeri dolu",
+                    (true, true, true, true) => "Oyuncu olarak katıl",
+                    (true, true, false, true) => "Oyna",
+                    (true, false, _, true) => "Oyuncu yeri dolu",
+                    (false, true, true, false) => "Switch to watching",
+                    (false, true, false, false) => "Watch",
+                    (false, false, _, false) => "No watch place",
+                    (true, true, true, false) => "Join as a player",
+                    (true, true, false, false) => "Play",
+                    (true, false, _, false) => "No player place",
                 };
                 let spec_col = if spec_style == t::Btn::Disabled { t::TEXT_MUTED } else { t::TEXT };
                 f.draw_in_rect(out, spec_lbl, (sr.0 + 22, sr.1, sr.2 - 25, sr.3), t::T_SMALL, TextAlign::Center, spec_col);
 
-                // Right: the players.
+                // Right: the players, then the two places for watchers.
                 let max_p = self.online.active_max_players.clamp(1, MAX_ROOM_PLAYERS);
                 let n_players = self.online.participants();
-                t::caption(out, f, (248, 36, 140, 12), &format!("{}  {}/{}", t::upper(if is_tr { "Oyuncular" } else { "Players" }, is_tr), self.online.slots.len(), max_p));
+                let (player_rows, watcher_rows) = lob_rows(&self.online);
+                t::caption(out, f, (248, 36, 140, 12), &format!("{}  {}/{}", t::upper(if is_tr { "Oyuncular" } else { "Players" }, is_tr), n_players, max_p));
                 let n_ready = self.online.slots.iter().filter(|s| !s.is_spectator && s.ready).count();
                 f.draw_in_rect(
                     out,
@@ -4153,45 +4194,56 @@ impl Game {
                     TextAlign::Right,
                     if n_ready == n_players && n_players >= MIN_ROOM_PLAYERS { t::POSITIVE } else { t::TEXT_MUTED },
                 );
-                for si in 0..max_p {
-                    let r = lob_slot_rect(si);
-                    match self.online.slots.get(si) {
-                        Some(sl) => {
+                for row in 0..max_p {
+                    let r = lob_slot_rect(row);
+                    match player_rows.get(row).and_then(|&si| self.online.slots.get(si).map(|sl| (si, sl))) {
+                        Some((si, sl)) => {
                             let me = si == 0;
                             out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, if me { t::SURFACE_HI } else { t::SURFACE });
                             out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, if me { t::LINE_STRONG } else { t::LINE });
-                            if sl.ready && !sl.is_spectator {
+                            if sl.ready {
                                 out.ui_fill_rect_raw(r.0, r.1, 2, r.3, t::POSITIVE);
                             }
-                            self.draw_profile_icon(out, sl.icon, (r.0 + 4, r.1 + 2, 18, 18));
-                            let mut nx = r.0 + 27;
+                            self.draw_profile_icon(out, sl.icon, (r.0 + 4, r.1 + 2, 14, 14));
+                            let mut nx = r.0 + 23;
                             if sl.is_bot {
-                                Self::draw_ui_icon(out, &self.icon_bot, nx + 5, r.1 + r.3 / 2, 10);
-                                nx += 13;
+                                Self::draw_ui_icon(out, &self.icon_bot, nx + 5, r.1 + r.3 / 2, 9);
+                                nx += 12;
                             }
-                            f.draw_in_rect(out, &sl.name, (nx, r.1, 104, r.3), t::T_BODY, TextAlign::Left, t::TEXT);
+                            f.draw_in_rect(out, &sl.name, (nx, r.1, 110, r.3), t::T_BODY, TextAlign::Left, t::TEXT);
                             if sl.is_host {
                                 // The crown sits right after the host's name.
-                                let nw = (f.measure_logical(&sl.name, t::T_BODY) as i32).min(104);
-                                UiPack::blit_fit_rect(out, &self.ui.ico_crown, (nx + nw + 4, r.1 + 6, 11, 10));
+                                let nw = (f.measure_logical(&sl.name, t::T_BODY) as i32).min(110);
+                                UiPack::blit_fit_rect(out, &self.ui.ico_crown, (nx + nw + 4, r.1 + 4, 11, 10));
                             }
                             let (st, col) = if sl.muted {
                                 (if is_tr { "Susturuldu" } else { "Muted" }, t::TEXT_MUTED)
-                            } else if sl.is_spectator {
-                                (if is_tr { "İzliyor" } else { "Watching" }, t::INFO)
                             } else if sl.ready {
                                 (if is_tr { "Hazır" } else { "Ready" }, t::POSITIVE)
                             } else {
                                 (if is_tr { "Bekliyor" } else { "Waiting" }, t::TEXT_MUTED)
                             };
-                            if sl.is_spectator {
-                                Self::draw_ui_icon(out, &self.icon_eye, r.0 + r.2 - 62, r.1 + r.3 / 2, 10);
-                            }
                             f.draw_in_rect(out, st, (r.0 + r.2 - 58, r.1, 52, r.3), t::T_SMALL, TextAlign::Right, col);
                         }
                         None => {
                             out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::rgba(255, 255, 255, 16));
                             f.draw_in_rect(out, if is_tr { "Boş yer" } else { "Open slot" }, r, t::T_SMALL, TextAlign::Center, t::TEXT_MUTED);
+                        }
+                    }
+                }
+                for wi in 0..SPECTATOR_SLOTS {
+                    let r = lob_watch_rect(wi);
+                    Self::draw_ui_icon(out, &self.icon_eye, r.0 + 9, r.1 + r.3 / 2, 9);
+                    match watcher_rows.get(wi).and_then(|&si| self.online.slots.get(si).map(|sl| (si, sl))) {
+                        Some((si, sl)) => {
+                            out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, if si == 0 { t::SURFACE_HI } else { t::SURFACE });
+                            out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::INFO);
+                            Self::draw_ui_icon(out, &self.icon_eye, r.0 + 9, r.1 + r.3 / 2, 9);
+                            f.draw_in_rect(out, &sl.name, (r.0 + 18, r.1, r.2 - 22, r.3), t::T_SMALL, TextAlign::Left, t::TEXT);
+                        }
+                        None => {
+                            out.ui_rect_outline_raw(r.0, r.1, r.2, r.3, t::rgba(255, 255, 255, 16));
+                            f.draw_in_rect(out, if is_tr { "İzleyici yeri" } else { "Watch place" }, (r.0 + 18, r.1, r.2 - 22, r.3), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
                         }
                     }
                 }
@@ -4210,7 +4262,7 @@ impl Game {
                     "Character select starts when everyone is ready".to_string()
                 };
                 let hint_col = if self.online.countdown.is_some() { t::TEXT } else { t::TEXT_MUTED };
-                f.draw_in_rect(out, &hint, (248, 220, 220, 14), t::T_SMALL, TextAlign::Center, hint_col);
+                f.draw_in_rect(out, &hint, (248, 222, 220, 13), t::T_SMALL, TextAlign::Center, hint_col);
                 let is_ready = self.online.slots.first().map(|s| s.ready).unwrap_or(false);
                 let (rl, rs) = if match_running {
                     (if is_tr { "Maçı izle" } else { "Watch the match" }, t::Btn::Primary)
@@ -5910,10 +5962,40 @@ impl Game {
         }
     }
 
+    /// Online: the local survivor died and has not yet chosen to watch or leave.
+    fn death_choice_pending(&self) -> bool {
+        self.online.in_online_match && !self.death_choice_done && self.death_ticks >= DEATH_CHOICE_DELAY
+    }
+
+    fn draw_death_choice(&self, out: &mut Frame) {
+        use crate::ui::theme as t;
+        let is_tr = self.is_tr();
+        let f = &self.hd_font;
+        out.ui_fill_rect_raw(0, 0, SCREEN_W as i32, SCREEN_H as i32, t::rgba(0, 0, 0, 120));
+        let p = DEATH_PANEL;
+        out.ui_fill_rect_raw(p.0, p.1, p.2, p.3, t::SURFACE);
+        out.ui_rect_outline_raw(p.0, p.1, p.2, p.3, t::PRIMARY_HI);
+        f.draw_in_rect(out, if is_tr { "Elendin" } else { "You're out" }, (p.0, p.1 + 10, p.2, 18), t::T_TITLE, TextAlign::Center, t::TEXT);
+        f.draw_in_rect(
+            out,
+            if is_tr { "Maç sürüyor. İzlemeye devam et ya da odaya dön." } else { "The match goes on. Keep watching or go back to the room." },
+            (p.0 + 10, p.1 + 32, p.2 - 20, 22),
+            t::T_SMALL,
+            TextAlign::Center,
+            t::TEXT_DIM,
+        );
+        t::button(out, f, DEATH_WATCH_BTN, if is_tr { "İzleyici moduna geç" } else { "Watch" }, t::Btn::Primary);
+        t::button(out, f, DEATH_ROOM_BTN, if is_tr { "Odaya dön" } else { "Back to room" }, t::Btn::Secondary);
+    }
+
     fn draw_touch_ui(&self, out: &mut Frame) {
         if self.scene == Scene::Play {
             if let Some(l) = &self.level {
                 if l.watching() && l.outcome == Outcome::Playing {
+                    if self.death_choice_pending() {
+                        self.draw_death_choice(out);
+                        return;
+                    }
                     out.draw_ingame_menu_btn(BTN_MENU_RECT.0, BTN_MENU_RECT.1, self.prev.back);
                     self.draw_spectate_bar(out, l);
                     return;
@@ -6043,6 +6125,63 @@ mod tests {
     }
 
     #[test]
+    fn online_death_offers_watch_or_back_to_room() {
+        let mut g = game();
+        g.match_cfg.survivor_count = 4;
+        let room = g.rooms[0].clone();
+        g.online.in_online_match = true;
+        let kind = g.chosen;
+        g.start_level(&room, kind);
+        g.scene = Scene::Play;
+        g.scene_fade = 0;
+        let kill = |g: &mut Game| {
+            if let Some(l) = g.level.as_mut() {
+                l.actors[0].p.is_dead = true;
+            }
+        };
+        for _ in 0..DEATH_CHOICE_DELAY + 5 {
+            kill(&mut g);
+            g.tick(&Controls::default());
+        }
+        let playing = g.level.as_ref().map(|l| l.outcome == Outcome::Playing).unwrap_or(false);
+        if playing {
+            assert!(g.death_choice_pending(), "a dead online player gets the choice");
+            g.tick(&tap_rect(DEATH_WATCH_BTN));
+            assert!(!g.death_choice_pending());
+            assert_eq!(g.scene, Scene::Play);
+            // Asked once per match.
+            for _ in 0..DEATH_CHOICE_DELAY + 5 {
+                kill(&mut g);
+                g.tick(&Controls::default());
+            }
+            assert!(!g.death_choice_pending());
+            // A new match asks again; "back to room" leaves the match running.
+            g.start_level(&room, kind);
+            g.scene = Scene::Play;
+            g.scene_fade = 0;
+            for _ in 0..DEATH_CHOICE_DELAY + 5 {
+                kill(&mut g);
+                g.tick(&Controls::default());
+            }
+            if g.death_choice_pending() {
+                g.tick(&tap_rect(DEATH_ROOM_BTN));
+                assert_eq!(g.scene, Scene::OnlineLobby);
+                assert!(g.level.is_some());
+            }
+        }
+        // Offline never asks.
+        g.online.in_online_match = false;
+        g.start_level(&room, kind);
+        g.scene = Scene::Play;
+        g.scene_fade = 0;
+        for _ in 0..DEATH_CHOICE_DELAY + 5 {
+            kill(&mut g);
+            g.tick(&Controls::default());
+        }
+        assert!(!g.death_choice_pending());
+    }
+
+    #[test]
     fn online_room_is_set_up_like_offline_and_the_host_runs_it() {
         let mut g = game();
         g.scene = Scene::ServerBrowser;
@@ -6050,21 +6189,18 @@ mod tests {
         g.tick(&tap_rect(SRV_CREATE_BTN));
         assert_eq!(g.scene, Scene::CreateRoom);
         assert_eq!(g.online.create_max_players, crate::online::DEFAULT_ROOM_PLAYERS);
-        // Map arrows change the map; the settings box holds the rest.
-        let m0 = g.online.create_map_idx;
-        g.tick(&tap_rect(CR_MAP_NEXT));
-        assert_ne!(g.online.create_map_idx, m0);
+        // Room settings only: the name starts as "<player> Odası" and the map is picked later.
+        assert!(g.online.create_room_name.contains(&g.player_name));
         // A tap on the label next to the stepper changes nothing.
-        g.tick(&tap_rect(CR_SETTINGS_BTN));
-        assert!(g.cr_cfg_open);
         g.tick(&tap((CR_MAXP_ROW.0 + 10) as f32, (CR_MAXP_ROW.1 + 12) as f32));
         assert_eq!(g.online.create_max_players, crate::online::DEFAULT_ROOM_PLAYERS);
-        let spec = g.online.create_allow_spectator;
-        g.tick(&tap_rect(CR_RULE_SPEC));
-        assert_ne!(g.online.create_allow_spectator, spec);
-        g.tick(&tap_rect(CR_RULE_SPEC));
-        g.tick(&tap_rect(CR_CFG_OK));
-        assert!(!g.cr_cfg_open);
+        // A bad name keeps you on the page with the reason.
+        let good = g.online.create_room_name.clone();
+        g.online.create_room_name = "x".into();
+        g.tick(&tap_rect(CR_LAUNCH_BTN));
+        assert_eq!(g.scene, Scene::CreateRoom);
+        assert!(g.join_err.is_some());
+        g.online.create_room_name = good;
         g.tick(&tap_rect(CR_LAUNCH_BTN));
         assert_eq!(g.scene, Scene::OnlineLobby);
         assert_eq!(g.online.active_round_secs, ONLINE_ROUND_SECS);
@@ -7209,10 +7345,7 @@ mod tests {
         g.scene = Scene::ServerBrowser;
         g.tick(&tap((SRV_CREATE_BTN.0 + 40) as f32, (SRV_CREATE_BTN.1 + 12) as f32));
         assert_eq!(g.scene, Scene::CreateRoom);
-        // The settings box opens over the map; choosing "with password"
-        // asks for it straight away: "1234".
-        g.tick(&tap((CR_SETTINGS_BTN.0 + 30) as f32, (CR_SETTINGS_BTN.1 + 10) as f32));
-        assert!(g.cr_cfg_open);
+        // Choosing "with password" asks for it straight away: "1234".
         g.tick(&tap((CR_VIS.0 + CR_VIS.2 - 40) as f32, (CR_VIS.1 + 10) as f32));
         assert_eq!(g.take_text_request().map(|r| r.field), Some(TextField::RoomPassword));
         g.finish_text_input(TextField::RoomPassword, Some("1234".into()));
@@ -7223,8 +7356,6 @@ mod tests {
         g.scene_fade = 0;
         g.render(&mut f);
         let _ = std::fs::write(format!("{out_dir}/u17_08b_create_room_settings.png"), f.to_png());
-        g.tick(&tap((CR_CFG_OK.0 + 40) as f32, (CR_CFG_OK.1 + 12) as f32));
-        assert!(!g.cr_cfg_open);
         g.render(&mut f);
         let _ = std::fs::write(format!("{out_dir}/u17_08_create_room.png"), f.to_png());
 

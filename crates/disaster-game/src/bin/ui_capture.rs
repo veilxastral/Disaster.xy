@@ -276,10 +276,10 @@ fn main() {
             g.online.create_password.clear();
             g.scene = Scene::ServerBrowser;
             c.shot(&mut g, &mut f, &format!("{}/05b_server_browser_rooms", d));
-            g.online.hide_in_match = true;
+            g.online.hide_locked = true;
             g.online.selected_room = 0;
             c.shot(&mut g, &mut f, &format!("{}/05c_server_browser_filter", d));
-            g.online.hide_in_match = false;
+            g.online.hide_locked = false;
             g.online.rooms = saved;
             g.online.selected_room = 0;
             g.online.create_room_name.clear();
@@ -287,9 +287,6 @@ fn main() {
         }
         g.scene = Scene::CreateRoom;
         c.shot(&mut g, &mut f, &format!("{}/06_create_room", d));
-        g.cr_cfg_open = true;
-        c.shot(&mut g, &mut f, &format!("{}/06b_create_room_settings", d));
-        g.cr_cfg_open = false;
         let name = g.player_name.clone();
         // Join the first open room with a free place (the first listed one may be full or locked).
         let open_pos = g

@@ -24,8 +24,17 @@ pub const ROOM_PRESET_NAMES: &[&str] = &["Eaquel Arena", "Gece Kaçışı", "Rew
 pub const QUICK_CHAT_TR: &[&str] = &["Selam!", "Hazırım!", "Hadi!", "Bol şans!"];
 pub const QUICK_CHAT_EN: &[&str] = &["Hi!", "Ready!", "Let's go!", "Good luck!"];
 
-/// One EXE and up to six survivors, each a different character.
-pub const MAX_ROOM_PLAYERS: usize = 7;
+/// Players in a match: one EXE and up to seven survivors. With only six
+/// survivor characters, the seventh survivor repeats one of them.
+pub const MAX_ROOM_PLAYERS: usize = 8;
+/// Every room also has this many places for people who only watch,
+/// whatever its player count is set to.
+pub const SPECTATOR_SLOTS: usize = 2;
+/// Bots in online rooms always play at this level.
+pub const ONLINE_BOT_DIFFICULTY: crate::actor::Difficulty = crate::actor::Difficulty::Medium;
+/// Room names: length limits a server will check too.
+pub const ROOM_NAME_MIN: usize = 3;
+pub const ROOM_NAME_MAX: usize = 24;
 pub const MIN_ROOM_PLAYERS: usize = 2;
 /// Every online round lasts this long; rooms can't change it.
 pub const ONLINE_ROUND_SECS: u32 = 180;
@@ -49,6 +58,8 @@ pub struct OnlineRoomEntry {
     pub map_idx: usize,
     pub players: usize,
     pub max_players: usize,
+    /// People only watching (at most `SPECTATOR_SLOTS`).
+    pub spectators: usize,
     pub private: bool,
     pub password: String,
     pub allow_spectator: bool,
@@ -144,8 +155,17 @@ impl CharLock {
         self.picks.iter().position(|p| *p == Some(k))
     }
 
+    /// Every character of the team is locked already. In an eight-player
+    /// room the seventh survivor then repeats one of the six.
+    pub fn team_used_up(&self, part: usize) -> bool {
+        self.team(part).iter().all(|k| self.taken_by(*k).is_some())
+    }
+
     pub fn lock(&mut self, part: usize, k: Kind) -> bool {
-        if part >= self.picks.len() || self.picks[part].is_some() || self.taken_by(k).is_some() || !self.team(part).contains(&k) {
+        if part >= self.picks.len() || self.picks[part].is_some() || !self.team(part).contains(&k) {
+            return false;
+        }
+        if self.taken_by(k).is_some() && !self.team_used_up(part) {
             return false;
         }
         self.picks[part] = Some(k);
@@ -161,9 +181,9 @@ impl CharLock {
     }
 
     fn random_free(&mut self, part: usize) -> Option<Kind> {
-        let free: Vec<Kind> = self.team(part).iter().copied().filter(|k| self.taken_by(*k).is_none()).collect();
+        let mut free: Vec<Kind> = self.team(part).iter().copied().filter(|k| self.taken_by(*k).is_none()).collect();
         if free.is_empty() {
-            return None;
+            free = self.team(part).to_vec();
         }
         let i = (self.rand() as usize) % free.len();
         Some(free[i])
@@ -187,7 +207,7 @@ impl CharLock {
             if (is_bot && self.ticks_left <= self.bot_lock_at[p]) || time_up {
                 // When the clock runs out the local player gets the one they
                 // highlighted, if it is still free.
-                let wanted = if !is_bot { self.hover.filter(|k| self.taken_by(*k).is_none() && self.team(p).contains(k)) } else { None };
+                let wanted = if !is_bot { self.hover.filter(|k| (self.taken_by(*k).is_none() || self.team_used_up(p)) && self.team(p).contains(k)) } else { None };
                 if let Some(k) = wanted.or_else(|| self.random_free(p)) {
                     if self.lock(p, k) {
                         locked += 1;
@@ -242,10 +262,8 @@ pub struct OnlineState {
     /// Index into `filtered_rooms()`.
     pub selected_room: usize,
     pub search: String,
-    pub hide_full: bool,
+    /// The lock box in the room list: show only rooms without a password.
     pub hide_locked: bool,
-    /// Show only rooms waiting in the lobby, not ones in a match.
-    pub hide_in_match: bool,
 
     pub create_name_idx: usize,
     pub create_room_name: String,
@@ -286,9 +304,7 @@ impl Default for OnlineState {
             rooms: Vec::new(),
             selected_room: 0,
             search: String::new(),
-            hide_full: false,
             hide_locked: false,
-            hide_in_match: false,
             create_name_idx: 0,
             create_room_name: "Player Odası".to_string(),
             create_password: String::new(),
@@ -320,6 +336,40 @@ impl Default for OnlineState {
     }
 }
 
+/// What a room name becomes after the checks a server makes: spaces tidied,
+/// length limits, no words from the block list, and a number added when
+/// another room already has the name. `Err` holds the reason, in Turkish
+/// and English.
+pub fn check_room_name(name: &str, taken: &[&str]) -> Result<String, (&'static str, &'static str)> {
+    let clean: String = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    let n = clean.chars().count();
+    if n < ROOM_NAME_MIN {
+        return Err(("Oda adı en az 3 harf olmalı", "Room names need at least 3 letters"));
+    }
+    if n > ROOM_NAME_MAX {
+        return Err(("Oda adı en fazla 24 harf olabilir", "Room names can have at most 24 letters"));
+    }
+    if !clean.chars().all(|c| c.is_alphanumeric() || " '._-!?#&+:".contains(c)) {
+        return Err(("Oda adında bu işaret kullanılamaz", "That sign can't be used in a room name"));
+    }
+    const BLOCKED: &[&str] = &["amk", "aq", "orospu", "sik", "piç", "göt", "yarrak", "fuck", "shit", "bitch", "nigger", "admin", "moderator"];
+    let folded = fold(&clean);
+    if folded.split(|c: char| !c.is_alphanumeric()).any(|w| BLOCKED.iter().any(|b| fold(b) == w)) {
+        return Err(("Bu oda adı kullanılamaz", "This room name can't be used"));
+    }
+    let free = |cand: &str| !taken.iter().any(|t| fold(t) == fold(cand));
+    if free(&clean) {
+        return Ok(clean);
+    }
+    for i in 2..100 {
+        let cand = format!("{} {}", clean, i);
+        if cand.chars().count() <= ROOM_NAME_MAX + 3 && free(&cand) {
+            return Ok(cand);
+        }
+    }
+    Err(("Bu adla çok fazla oda var", "Too many rooms have this name"))
+}
+
 /// Lower-case for search in Turkish and English alike.
 fn fold(s: &str) -> String {
     s.chars()
@@ -341,6 +391,11 @@ fn fold(s: &str) -> String {
         .collect()
 }
 
+/// No place left in the room, to play or to watch.
+pub fn room_is_full(r: &OnlineRoomEntry) -> bool {
+    r.players >= r.max_players && r.spectators >= SPECTATOR_SLOTS
+}
+
 impl OnlineState {
     pub fn region(&self) -> &'static RegionInfo {
         &REGIONS[self.region_idx % REGIONS.len()]
@@ -354,9 +409,9 @@ impl OnlineState {
             .iter()
             .enumerate()
             .filter(|(_, r)| r.region_code == rc)
-            .filter(|(_, r)| !(self.hide_full && r.players >= r.max_players))
+            // A room with no place left, to play or to watch, is not listed.
+            .filter(|(_, r)| !room_is_full(r))
             .filter(|(_, r)| !(self.hide_locked && r.private))
-            .filter(|(_, r)| !(self.hide_in_match && r.in_match))
             .filter(|(_, r)| q.is_empty() || fold(&r.name).contains(&q) || fold(&r.host).contains(&q) || fold(&r.code).contains(&q))
             .collect()
     }
@@ -381,17 +436,19 @@ impl OnlineState {
         let rc = self.region().code.to_string();
         let num = 1000 + ((frame_no.wrapping_mul(37) + 4821) % 8999);
         self.active_code = format!("#{}-{}", rc, num);
-        let trimmed = self.create_room_name.trim();
-        self.active_name = if !trimmed.is_empty() {
-            trimmed.to_string()
-        } else {
-            ROOM_PRESET_NAMES[self.create_name_idx % ROOM_PRESET_NAMES.len()].to_string()
-        };
+        // The name goes through the same checks the server will make.
+        let taken: Vec<String> = self.rooms.iter().filter(|r| r.code != self.active_code).map(|r| r.name.clone()).collect();
+        let taken_ref: Vec<&str> = taken.iter().map(|s| s.as_str()).collect();
+        let fallback = if is_tr { format!("{} Odası", player_name) } else { format!("{}'s Room", player_name) };
+        self.active_name = check_room_name(&self.create_room_name, &taken_ref)
+            .or_else(|_| check_room_name(&fallback, &taken_ref))
+            .unwrap_or_else(|_| ROOM_PRESET_NAMES[self.create_name_idx % ROOM_PRESET_NAMES.len()].to_string());
         self.active_max_players = self.create_max_players.clamp(MIN_ROOM_PLAYERS, MAX_ROOM_PLAYERS);
         // A locked room with no password is just an open room.
         self.active_private = self.create_private && !self.create_password.is_empty();
         self.active_password = if self.active_private { self.create_password.clone() } else { String::new() };
-        self.active_allow_spectator = self.create_allow_spectator;
+        // Every room keeps its two places for watchers.
+        self.active_allow_spectator = true;
         self.active_round_secs = ONLINE_ROUND_SECS;
         self.active_demonization = self.create_demonization;
         self.active_red_rings = self.create_red_rings;
@@ -407,8 +464,9 @@ impl OnlineState {
                 name: self.active_name.clone(),
                 host: player_name.to_string(),
                 map_idx: self.active_map_idx,
-                players: self.slots.len(),
+                players: self.participants(),
                 max_players: self.active_max_players,
+                spectators: self.spectators(),
                 private: self.active_private,
                 password: self.active_password.clone(),
                 allow_spectator: self.active_allow_spectator,
@@ -435,7 +493,7 @@ impl OnlineState {
         let Some(r) = self.filtered_rooms().get(filtered_pos).map(|(_, r)| (*r).clone()) else {
             return Err(if is_tr { "Oda bulunamadı" } else { "Room not found" });
         };
-        if r.players >= r.max_players {
+        if room_is_full(&r) {
             return Err(if is_tr { "Oda dolu" } else { "The room is full" });
         }
         if r.private && !r.password.is_empty() && password_attempt != r.password {
@@ -452,9 +510,26 @@ impl OnlineState {
         self.active_red_rings = r.red_rings;
         self.active_map_idx = r.map_idx;
         self.self_spectating = false;
-        // Everyone already in the room stands in as a bot here.
-        let others = r.players.min(self.active_max_players - 1);
+        // Everyone already in the room stands in as a bot here. With every
+        // player place taken, you come in as a watcher.
+        let as_watcher = r.players >= self.active_max_players;
+        let others = r.players.min(self.active_max_players - usize::from(!as_watcher));
         self.build_lobby_slots(player_name, icon, pet, skin, false, others, is_tr);
+        if as_watcher {
+            self.self_spectating = true;
+            if let Some(s0) = self.slots.first_mut() {
+                s0.is_spectator = true;
+                s0.ready = true;
+            }
+            self.note(if is_tr { "Oyuncu yerleri dolu, izleyici olarak katıldın.".into() } else { "Player places are full; you joined as a watcher.".into() });
+        }
+        if let Some(e) = self.rooms.iter_mut().find(|e| e.code == self.active_code) {
+            if as_watcher {
+                e.spectators += 1;
+            } else {
+                e.players += 1;
+            }
+        }
         Ok(())
     }
 
@@ -467,13 +542,36 @@ impl OnlineState {
             self.self_spectating = false;
             return false;
         }
+        if !self.self_spectating && !self.can_watch() {
+            return false;
+        }
+        if self.self_spectating && !self.can_play() {
+            return false;
+        }
         self.self_spectating = !self.self_spectating;
         if let Some(s0) = self.slots.first_mut() {
             s0.is_spectator = self.self_spectating;
             // A spectator has nothing to get ready for.
             s0.ready = self.self_spectating;
         }
+        self.countdown = None;
+        self.sync_room_meta();
         true
+    }
+
+    /// People only watching.
+    pub fn spectators(&self) -> usize {
+        self.slots.iter().filter(|s| s.is_spectator).count()
+    }
+
+    /// The local player could move to a watcher place.
+    pub fn can_watch(&self) -> bool {
+        self.active_allow_spectator && self.spectators() < SPECTATOR_SLOTS
+    }
+
+    /// The local player, now watching, could take a player place.
+    pub fn can_play(&self) -> bool {
+        self.participants() < self.active_max_players.min(MAX_ROOM_PLAYERS)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -515,7 +613,8 @@ impl OnlineState {
 
     pub fn sync_room_meta(&mut self) {
         if let Some(r) = self.rooms.iter_mut().find(|r| r.code == self.active_code) {
-            r.players = self.slots.len();
+            r.players = self.participants();
+            r.spectators = self.spectators();
             r.map_idx = self.active_map_idx;
         }
     }
@@ -523,8 +622,13 @@ impl OnlineState {
     /// Leaving the room frees the player's place in it.
     pub fn leave_room(&mut self) {
         self.countdown = None;
+        let watching = self.self_spectating;
         if let Some(r) = self.rooms.iter_mut().find(|r| r.code == self.active_code) {
-            r.players = r.players.saturating_sub(1);
+            if watching {
+                r.spectators = r.spectators.saturating_sub(1);
+            } else {
+                r.players = r.players.saturating_sub(1);
+            }
         }
     }
 
@@ -541,7 +645,7 @@ impl OnlineState {
     }
 
     pub fn add_bot(&mut self) -> bool {
-        if self.slots.len() >= self.active_max_players.min(MAX_ROOM_PLAYERS) {
+        if self.participants() >= self.active_max_players.min(MAX_ROOM_PLAYERS) {
             return false;
         }
         self.push_bot();
@@ -664,7 +768,7 @@ impl OnlineState {
     /// ring and sudden death are always part of an online match.
     pub fn apply_to_match_cfg(&self, cfg: &mut MatchConfig) {
         cfg.round_seconds = self.active_round_secs as i32;
-        cfg.difficulty = crate::actor::Difficulty::Medium;
+        cfg.difficulty = ONLINE_BOT_DIFFICULTY;
         cfg.sudden_death = true;
         cfg.escape_ring_enabled = true;
         cfg.hazards_enabled = true;
@@ -682,7 +786,7 @@ mod tests {
 
     fn room_with(bots: usize, spectate: bool) -> OnlineState {
         let mut o = OnlineState::default();
-        o.create_max_players = 7;
+        o.create_max_players = MAX_ROOM_PLAYERS;
         o.enter_created_room("Ben", 0, 0, 0, 1, true);
         for _ in 0..bots {
             assert!(o.add_bot());
@@ -705,17 +809,52 @@ mod tests {
     }
 
     #[test]
-    fn room_caps_at_seven() {
-        let mut o = room_with(6, false);
-        assert_eq!(o.slots.len(), 7);
+    fn room_caps_at_eight_players_plus_two_watchers() {
+        let mut o = room_with(7, false);
+        assert_eq!(o.slots.len(), 8);
         assert!(!o.add_bot());
+        // Watching frees a player place, which a bot can take.
+        assert!(o.toggle_spectate());
+        assert_eq!(o.spectators(), 1);
+        assert!(o.add_bot());
+        // Now every player place is taken: no way back to playing.
+        assert!(!o.toggle_spectate());
+        assert!(o.self_spectating);
         assert!(o.remove_bot());
-        assert_eq!(o.slots.iter().filter(|s| s.is_bot).last().unwrap().name, "Bot 5");
+        assert!(o.toggle_spectate());
+        assert_eq!(o.slots.iter().filter(|s| s.is_bot).last().unwrap().name, "Bot 7");
+        // The room list shows the room while a watcher place is free.
+        let r = &o.rooms[0];
+        assert_eq!((r.players, r.spectators), (8, 0));
+        assert!(!room_is_full(r));
+    }
+
+    #[test]
+    fn eight_players_lock_with_one_repeat() {
+        let o = room_with(7, false);
+        let mut lock = CharLock::start(&o.slots, 9);
+        while !lock.all_locked() {
+            lock.tick(&o.slots);
+        }
+        let survivors: Vec<Kind> = (0..lock.parts.len()).filter(|&p| p != lock.exe_part).map(|p| lock.picks[p].unwrap()).collect();
+        assert_eq!(survivors.len(), 7);
+        let distinct: std::collections::HashSet<Kind> = survivors.iter().copied().collect();
+        assert_eq!(distinct.len(), 6, "all six survivors used before any repeat");
+    }
+
+    #[test]
+    fn room_names_are_checked() {
+        assert_eq!(check_room_name("  Gece   Kaçışı ", &[]).unwrap(), "Gece Kaçışı");
+        assert!(check_room_name("ab", &[]).is_err());
+        assert!(check_room_name(&"x".repeat(30), &[]).is_err());
+        assert!(check_room_name("Selam <b>", &[]).is_err());
+        assert!(check_room_name("AMK odası", &[]).is_err());
+        assert_eq!(check_room_name("Ali Odası", &["ali odası"]).unwrap(), "Ali Odası 2");
     }
 
     #[test]
     fn every_character_is_locked_once() {
-        let o = room_with(6, false);
+        let o = room_with(5, false);
         let mut lock = CharLock::start(&o.slots, 77);
         let lp = lock.local_part().unwrap();
         let mine = lock.team(lp)[0];
@@ -771,9 +910,9 @@ mod tests {
         assert_eq!(o.filtered_rooms().len(), 1);
         assert!(!o.filtered_rooms()[0].1.private);
         o.hide_locked = false;
-        o.set_in_match(true);
-        o.hide_in_match = true;
-        assert!(o.filtered_rooms().iter().all(|(_, r)| !r.in_match));
+        // Full rooms (players and watchers) are not listed.
+        o.rooms[0].players = o.rooms[0].max_players;
+        o.rooms[0].spectators = SPECTATOR_SLOTS;
         assert_eq!(o.filtered_rooms().len(), 1);
     }
 }

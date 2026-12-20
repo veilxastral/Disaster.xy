@@ -1,0 +1,30 @@
+name: Perf bench
+
+# Times the game tick and the software render on every map with a full bot
+# lobby. Results are printed in the job log. No secrets are used.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - ".github/workflows/perf.yml"
+
+concurrency:
+  group: perf
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: perf
+      - name: Build
+        run: cargo build --release -p disaster-game --bin perf_bench
+      - name: Bench (x86, one core)
+        run: taskset -c 0 ./target/release/perf_bench assets 600

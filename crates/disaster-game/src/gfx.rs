@@ -415,7 +415,15 @@ impl Frame {
 
     /// Nearest-neighbour textured quad blit with alpha-test + blend.
     pub fn blit(&mut self, img: &Image, b: &Blit) {
-        if b.sw <= 0 || b.sh <= 0 || b.xs == 0.0 || b.ys == 0.0 {
+        self.blit_core(img, b, 0);
+    }
+
+    /// Shared nearest-neighbour blit. Source columns are looked up once per
+    /// blit (not once per pixel) and the per-pixel maths has no division, so
+    /// big map chunks stay cheap on phones (64-bit division is a library call
+    /// on 32-bit ARM).
+    fn blit_core(&mut self, img: &Image, b: &Blit, skin: u8) {
+        if b.sw <= 0 || b.sh <= 0 || b.xs == 0.0 || b.ys == 0.0 || img.w == 0 || img.h == 0 {
             return;
         }
         let dw = (b.sw as f32 * b.xs.abs()).round() as i32;
@@ -439,40 +447,66 @@ impl Frame {
         let flip_y = b.ys < 0.0;
         let (tr, tg, tb) = (b.tint & 0xFF, (b.tint >> 8) & 0xFF, (b.tint >> 16) & 0xFF);
         let use_tint = (b.tint & 0x00FFFFFF) != 0x00FFFFFF;
-        for y in cy0..cy1 {
-            let mut v = ((y - top) as i64 * b.sh as i64 / dh as i64) as i32;
-            if flip_y {
-                v = b.sh - 1 - v;
-            }
-            let srow = ((b.sy + v) as usize).min(img.h - 1) * img.w;
-            let drow = y as usize * self.w;
+        let galpha = b.alpha.min(255);
+        let plain = !use_tint && galpha >= 255 && skin == 0;
+        let iw = img.w;
+        let img_px = &img.px[..];
+        COL_LUT.with(|lut| {
+            let mut lut = lut.borrow_mut();
+            lut.clear();
             for x in cx0..cx1 {
                 let mut u = ((x - left) as i64 * b.sw as i64 / dw as i64) as i32;
                 if flip_x {
                     u = b.sw - 1 - u;
                 }
-                let sxp = ((b.sx + u) as usize).min(img.w - 1);
-                let mut s = img.px[srow + sxp];
-                let mut a = (s >> 24) & 0xFF;
-                if a == 0 {
+                lut.push(((b.sx + u).max(0) as usize).min(iw - 1) as u32);
+            }
+            let w = self.w;
+            for y in cy0..cy1 {
+                let mut v = ((y - top) as i64 * b.sh as i64 / dh as i64) as i32;
+                if flip_y {
+                    v = b.sh - 1 - v;
+                }
+                let srow = ((b.sy + v).max(0) as usize).min(img.h - 1) * iw;
+                let src = &img_px[srow..srow + iw];
+                let drow = y as usize * w + cx0 as usize;
+                let dst = &mut self.px[drow..drow + lut.len()];
+                if plain {
+                    for (d, &u) in dst.iter_mut().zip(lut.iter()) {
+                        let s = src[u as usize];
+                        let a = s >> 24;
+                        if a == 0 {
+                            continue;
+                        }
+                        *d = if a == 255 { s } else { blend(*d, s, a) };
+                    }
                     continue;
                 }
-                if use_tint {
-                    let r = ((s & 0xFF) * tr / 255) & 0xFF;
-                    let g = (((s >> 8) & 0xFF) * tg / 255) & 0xFF;
-                    let bl = (((s >> 16) & 0xFF) * tb / 255) & 0xFF;
-                    s = r | (g << 8) | (bl << 16) | (a << 24);
-                }
-                if b.alpha < 255 {
-                    a = a * b.alpha / 255;
+                for (d, &u) in dst.iter_mut().zip(lut.iter()) {
+                    let mut s = src[u as usize];
+                    let mut a = s >> 24;
                     if a == 0 {
                         continue;
                     }
+                    if skin != 0 {
+                        s = remap_skin_pixel(s, skin);
+                    }
+                    if use_tint {
+                        let r = div255((s & 0xFF) * tr);
+                        let g = div255(((s >> 8) & 0xFF) * tg);
+                        let bl = div255(((s >> 16) & 0xFF) * tb);
+                        s = r | (g << 8) | (bl << 16) | (a << 24);
+                    }
+                    if galpha < 255 {
+                        a = div255(a * galpha);
+                        if a == 0 {
+                            continue;
+                        }
+                    }
+                    *d = if a == 255 { s } else { blend(*d, s, a) };
                 }
-                let d = &mut self.px[drow + x as usize];
-                *d = if a == 255 { s } else { blend(*d, s, a) };
             }
-        }
+        });
     }
 
     /// Bilinear textured quad blit for crisp 960x540 HD typography & anti-aliased UI icons.
@@ -621,45 +655,52 @@ impl Frame {
         let flip_y = b.ys < 0.0;
         let (tr, tg, tb) = (b.tint & 0xFF, (b.tint >> 8) & 0xFF, (b.tint >> 16) & 0xFF);
         let use_tint = (b.tint & 0x00FFFFFF) != 0x00FFFFFF;
-        for y in cy0..cy1 {
-            let mut v = ((y - top) as i64 * b.sh as i64 / dh as i64) as i32;
-            if flip_y {
-                v = b.sh - 1 - v;
-            }
-            let srow = ((b.sy + v) as usize).min(img.h - 1) * img.w;
-            let drow = y as usize * self.w;
+        let iw = img.w;
+        COL_LUT.with(|lut| {
+            let mut lut = lut.borrow_mut();
+            lut.clear();
             for x in cx0..cx1 {
                 let mut u = ((x - left) as i64 * b.sw as i64 / dw as i64) as i32;
                 if flip_x {
                     u = b.sw - 1 - u;
                 }
-                let sxp = ((b.sx + u) as usize).min(img.w - 1);
-                let s = img.px[srow + sxp];
-                let mut a = (s >> 24) & 0xFF;
-                if a == 0 {
-                    continue;
+                lut.push(((b.sx + u).max(0) as usize).min(iw - 1) as u32);
+            }
+            for y in cy0..cy1 {
+                let mut v = ((y - top) as i64 * b.sh as i64 / dh as i64) as i32;
+                if flip_y {
+                    v = b.sh - 1 - v;
                 }
-                if b.alpha < 255 {
-                    a = a * b.alpha / 255;
+                let srow = ((b.sy + v).max(0) as usize).min(img.h - 1) * iw;
+                let drow = y as usize * self.w + cx0 as usize;
+                for (i, &u) in lut.iter().enumerate() {
+                    let s = img.px[srow + u as usize];
+                    let mut a = (s >> 24) & 0xFF;
                     if a == 0 {
                         continue;
                     }
+                    if b.alpha < 255 {
+                        a = div255(a * b.alpha);
+                        if a == 0 {
+                            continue;
+                        }
+                    }
+                    let mut sr = s & 0xFF;
+                    let mut sg = (s >> 8) & 0xFF;
+                    let mut sb = (s >> 16) & 0xFF;
+                    if use_tint {
+                        sr = div255(sr * tr);
+                        sg = div255(sg * tg);
+                        sb = div255(sb * tb);
+                    }
+                    let d = &mut self.px[drow + i];
+                    let dr = (*d & 0xFF) + div255(sr * a);
+                    let dg = ((*d >> 8) & 0xFF) + div255(sg * a);
+                    let db = ((*d >> 16) & 0xFF) + div255(sb * a);
+                    *d = dr.min(255) | (dg.min(255) << 8) | (db.min(255) << 16) | 0xFF000000;
                 }
-                let mut sr = s & 0xFF;
-                let mut sg = (s >> 8) & 0xFF;
-                let mut sb = (s >> 16) & 0xFF;
-                if use_tint {
-                    sr = sr * tr / 255;
-                    sg = sg * tg / 255;
-                    sb = sb * tb / 255;
-                }
-                let d = &mut self.px[drow + x as usize];
-                let dr = (*d & 0xFF) + (sr * a / 255);
-                let dg = ((*d >> 8) & 0xFF) + (sg * a / 255);
-                let db = ((*d >> 16) & 0xFF) + (sb * a / 255);
-                *d = dr.min(255) | (dg.min(255) << 8) | (db.min(255) << 16) | 0xFF000000;
             }
-        }
+        });
     }
 
     /// Invert colours (port of `post_inverse.wgsl`).
@@ -807,68 +848,7 @@ impl Frame {
 
     /// Nearest-neighbour textured quad blit with optional real-time character skin palette remap.
     pub fn blit_skinned(&mut self, img: &Image, b: &Blit, skin: u8) {
-        if skin == 0 {
-            self.blit(img, b);
-            return;
-        }
-        if b.sw <= 0 || b.sh <= 0 || b.xs == 0.0 || b.ys == 0.0 {
-            return;
-        }
-        let dw = (b.sw as f32 * b.xs.abs()).round() as i32;
-        let dh = (b.sh as f32 * b.ys.abs()).round() as i32;
-        if dw <= 0 || dh <= 0 {
-            return;
-        }
-        let dx0 = b.dx.round() as i32;
-        let dy0 = b.dy.round() as i32;
-        let (left, right) = (dx0, dx0 + dw);
-        let (top, bottom) = (dy0, dy0 + dh);
-        let cx0 = left.max(0);
-        let cx1 = right.min(self.w as i32);
-        let cy0 = top.max(0);
-        let cy1 = bottom.min(self.h as i32);
-        if cx0 >= cx1 || cy0 >= cy1 {
-            return;
-        }
-        let flip_x = b.xs < 0.0;
-        let flip_y = b.ys < 0.0;
-        let (tr, tg, tb) = (b.tint & 0xFF, (b.tint >> 8) & 0xFF, (b.tint >> 16) & 0xFF);
-        let use_tint = (b.tint & 0x00FFFFFF) != 0x00FFFFFF;
-        for y in cy0..cy1 {
-            let mut v = ((y - top) as i64 * b.sh as i64 / dh as i64) as i32;
-            if flip_y {
-                v = b.sh - 1 - v;
-            }
-            let srow = ((b.sy + v) as usize).min(img.h - 1) * img.w;
-            let drow = y as usize * self.w;
-            for x in cx0..cx1 {
-                let mut u = ((x - left) as i64 * b.sw as i64 / dw as i64) as i32;
-                if flip_x {
-                    u = b.sw - 1 - u;
-                }
-                let sxp = ((b.sx + u) as usize).min(img.w - 1);
-                let mut s = img.px[srow + sxp];
-                let mut a = (s >> 24) & 0xFF;
-                if a == 0 {
-                    continue;
-                }
-                s = remap_skin_pixel(s, skin);
-                if use_tint {
-                    let r = ((s & 0xFF) * tr / 255) & 0xFF;
-                    let g = (((s >> 8) & 0xFF) * tg / 255) & 0xFF;
-                    let bl = (((s >> 16) & 0xFF) * tb / 255) & 0xFF;
-                    s = r | (g << 8) | (bl << 16) | (a << 24);
-                }
-                if b.alpha < 255 {
-                    a = a * b.alpha / 255;
-                    if a == 0 {
-                        continue;
-                    }
-                }
-                let d = &mut self.px[drow + x as usize];
-                *d = if a == 255 { s } else { blend(*d, s, a) };
-            }
-        }
+        self.blit_core(img, b, skin);
     }
 
     /// Clean danger/hit edge overlay WITHOUT permanent dark vignette that dulls normal colors.
@@ -1012,10 +992,20 @@ impl Default for Frame {
 #[inline]
 fn blend(d: u32, s: u32, a: u32) -> u32 {
     let ia = 255 - a;
-    let r = ((s & 0xFF) * a + (d & 0xFF) * ia) / 255;
-    let g = (((s >> 8) & 0xFF) * a + ((d >> 8) & 0xFF) * ia) / 255;
-    let b = (((s >> 16) & 0xFF) * a + ((d >> 16) & 0xFF) * ia) / 255;
+    let r = div255((s & 0xFF) * a + (d & 0xFF) * ia);
+    let g = div255(((s >> 8) & 0xFF) * a + ((d >> 8) & 0xFF) * ia);
+    let b = div255(((s >> 16) & 0xFF) * a + ((d >> 16) & 0xFF) * ia);
     r | (g << 8) | (b << 16) | 0xFF000000
+}
+
+/// Exact `v / 255` for `v <= 255 * 255` without a hardware divide.
+#[inline(always)]
+pub fn div255(v: u32) -> u32 {
+    (v + 1 + (v >> 8)) >> 8
+}
+
+thread_local! {
+    static COL_LUT: std::cell::RefCell<Vec<u32>> = std::cell::RefCell::new(Vec::with_capacity(1024));
 }
 
 /// Real-time 9-palette character skin remapper (equivalent to v1.1.0 `shd_colour`).

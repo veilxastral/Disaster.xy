@@ -105,6 +105,21 @@ impl SpriteBank {
         Some(img)
     }
 
+    /// Decode every texture `name` uses now, so the first time it is drawn
+    /// in a match does not stall a frame.
+    pub fn prewarm(&self, name: &str) {
+        let Some(s) = self.sprites.get(name) else { return };
+        let mut seen: Vec<usize> = Vec::new();
+        for fr in &s.frames {
+            for p in fr {
+                if !seen.contains(&p.file) {
+                    seen.push(p.file);
+                    let _ = self.texture(p.file);
+                }
+            }
+        }
+    }
+
     /// Drop textures of non-core modules (called on room change / LowMemory to bound RAM).
     pub fn evict_except(&self, keep: &[&str]) {
         self.cache.borrow_mut().retain(|&idx, _| {

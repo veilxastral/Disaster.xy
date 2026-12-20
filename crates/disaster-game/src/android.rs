@@ -921,6 +921,7 @@ fn android_main(app: AndroidApp) {
     let mut quit = false;
     let mut resumed = true;
     let step = Duration::from_micros(16_667);
+    const MAX_CATCH_UP: u32 = 5;
     let mut next = Instant::now();
 
     let fs_flags = WindowManagerFlags::FULLSCREEN | WindowManagerFlags::KEEP_SCREEN_ON;
@@ -1057,7 +1058,9 @@ fn android_main(app: AndroidApp) {
 
         let now = Instant::now();
         let mut ticks = 0;
-        while now >= next && ticks < 2 {
+        // Catch up to MAX_CATCH_UP ticks per drawn frame, so a slow frame
+        // lowers the frame rate but never slows the game itself down.
+        while now >= next && ticks < MAX_CATCH_UP {
             let held: Vec<(f32, f32)> = touches.values().copied().collect();
             let mut c: Controls = controls_from_touches_with_sens(&held, pending_tap.take(), &game.layout, game.sensitivity_pct);
             if back_pressed {
@@ -1086,7 +1089,7 @@ fn android_main(app: AndroidApp) {
             next += step;
             ticks += 1;
         }
-        if ticks == 2 {
+        if ticks == MAX_CATCH_UP {
             next = Instant::now();
         }
         if ticks > 0 {

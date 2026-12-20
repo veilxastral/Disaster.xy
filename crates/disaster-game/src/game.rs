@@ -1409,6 +1409,7 @@ impl Game {
                     self.sound.music(&m);
                 }
                 self.bank.evict_except(&[]);
+                l.prewarm(&self.bank);
                 self.level = Some(l);
                 self.scene = Scene::Play;
                 self.btn_flash = None;

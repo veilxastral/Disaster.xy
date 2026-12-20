@@ -3711,6 +3711,17 @@ impl Level {
 
     // ------------------------------------------------------------- rendering
 
+    /// Decode the textures of every map layer and decoration up front, so
+    /// the match does not hitch the first time the camera reaches them.
+    pub fn prewarm(&self, bank: &SpriteBank) {
+        for d in &self.drawables {
+            let name = match &d.item {
+                Item::Bg { sprite, .. } | Item::Tile { sprite, .. } | Item::Spr { sprite, .. } => sprite,
+            };
+            bank.prewarm(name);
+        }
+    }
+
     pub fn render(&self, bank: &SpriteBank, font: &Font, out: &mut Frame) {
         let sh = if self.screen_shake_enabled && self.shake > 0.0 {
             ((self.tick % 4) as f32 - 1.5) * self.shake * 0.3

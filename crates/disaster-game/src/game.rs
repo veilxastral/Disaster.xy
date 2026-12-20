@@ -693,32 +693,42 @@ pub const ABOUT_PREV_BTN: Rect = (122, 79, 24, 20);
 pub const ABOUT_NEXT_BTN: Rect = (442, 79, 24, 20);
 
 // Character Select
-const CHAR_LEFT_BTN: Rect = (148, 104, 26, 44);
-const CHAR_RIGHT_BTN: Rect = (306, 104, 26, 44);
+const CHAR_LEFT_BTN: Rect = (110, 104, 26, 44);
+const CHAR_RIGHT_BTN: Rect = (344, 104, 26, 44);
+/// The full-body picture of the chosen character.
+const CHAR_ART_BOX: Rect = (140, 32, 200, 182);
 /// Top right: switch between the survivors and the EXEs.
 const CHAR_SWAP_BTN: Rect = (380, 4, 92, 24);
 const CHAR_PLAY_BTN: Rect = (160, 230, 160, 32);
-/// Left middle: the chosen character's abilities. Tapping it opens the info page.
-const CHAR_ABIL_X: i32 = 8;
-const CHAR_ABIL_Y: i32 = 52;
-const CHAR_ABIL_W: i32 = 140;
-const CHAR_ABIL_ROW: i32 = 30;
-/// Right middle: the basic numbers.
-const CHAR_STATS_PANEL: Rect = (332, 52, 140, 82);
-/// The info page that slides in from the right.
+/// Left edge: the tab with a right-pointing arrow that opens the info page.
+const CHAR_INFO_TAB: Rect = (0, 98, 34, 56);
+/// The info page that slides in from the left.
 const CHAR_INFO_W: i32 = 266;
 const CHAR_INFO_ANIM: u8 = 14;
 const CHAR_DOTS_Y: i32 = 218;
 
-fn char_abil_panel(n: usize) -> Rect {
-    (CHAR_ABIL_X, CHAR_ABIL_Y, CHAR_ABIL_W, 24 + n as i32 * CHAR_ABIL_ROW + 4)
-}
-
-/// Left edge of the info page for an animation step (0 = hidden).
+/// Left edge of the info page for an animation step (0 = hidden, off the left side).
 fn char_info_x(t: u8) -> i32 {
     let u = (t.min(CHAR_INFO_ANIM) as f32) / CHAR_INFO_ANIM as f32;
     let e = u * u * (3.0 - 2.0 * u);
-    SCREEN_W as i32 - (CHAR_INFO_W as f32 * e).round() as i32
+    -CHAR_INFO_W + (CHAR_INFO_W as f32 * e).round() as i32
+}
+
+/// Full-body picture for the character select screen (falls back to the old half-body art).
+fn full_body_sprite(k: Kind) -> &'static str {
+    match k {
+        Kind::Tails => "spr_full_tails",
+        Kind::Knux => "spr_full_knux",
+        Kind::Egg => "spr_full_egg",
+        Kind::Amy => "spr_full_amy",
+        Kind::Cream => "spr_full_cream",
+        Kind::Sally => "spr_full_sally",
+        Kind::Exe => "spr_full_exe",
+        Kind::Chaos => "spr_full_chaos",
+        Kind::Exetior => "spr_full_exetior",
+        Kind::Exeller => "spr_full_exeller",
+        Kind::Rewrite => "spr_full_rewrite",
+    }
 }
 
 fn char_info_close_btn(x: i32) -> Rect {
@@ -3069,9 +3079,9 @@ impl Game {
                 let count = hi - lo;
                 if let Some(t) = tap {
                     if self.char_info_open {
-                        // The page covers the right side; its X or any tap left of it closes it.
+                        // The page covers the left side; its X or any tap right of it closes it.
                         let px = char_info_x(CHAR_INFO_ANIM);
-                        if hit(char_info_close_btn(px), t) || t.0 < px as f32 {
+                        if hit(char_info_close_btn(px), t) || t.0 > (px + CHAR_INFO_W) as f32 {
                             self.click();
                             self.char_info_open = false;
                         }
@@ -3097,7 +3107,7 @@ impl Game {
                         self.select_sfx();
                         let idx = if self.chosen_idx + 1 >= hi { lo } else { self.chosen_idx + 1 };
                         pick(self, idx);
-                    } else if hit(char_abil_panel(crate::char_info::abilities(self.chosen).len()), t) {
+                    } else if hit(CHAR_INFO_TAB, t) {
                         self.click();
                         self.char_info_open = true;
                     } else if hit(CHAR_PLAY_BTN, t) {
@@ -5472,14 +5482,22 @@ impl Game {
                     f.draw_in_rect(out, to, (r.0 + 26, r.1, r.2 - 30, r.3), t::T_BODY, TextAlign::Center, t::TEXT);
                 }
 
-                // The character, head to toe, in the middle.
-                out.ui_fill_circle(240, 128, 78, t::with_alpha(accent, 22));
-                out.ui_fill_circle(240, 128, 58, t::with_alpha(accent, 18));
-                out.ui_fill_rect_raw(188, 206, 104, 4, t::rgba(0, 0, 0, 110));
-                out.ui_fill_rect_raw(200, 210, 80, 3, t::rgba(0, 0, 0, 80));
-                let art = showcase_sprite(k);
-                let af = self.bank.anim_frame(art, self.frame_no as f32, 1.0);
-                self.bank.draw_fit_box(out, art, af, 172, 36, 136, 178, 1.0, 0xFFFFFFFF);
+                // The character, head to toe, in the middle. A still picture
+                // until the select-screen animations arrive.
+                out.ui_fill_circle(240, 122, 86, t::with_alpha(accent, 22));
+                out.ui_fill_circle(240, 122, 64, t::with_alpha(accent, 18));
+                out.ui_fill_rect_raw(184, 208, 112, 4, t::rgba(0, 0, 0, 110));
+                out.ui_fill_rect_raw(198, 212, 84, 3, t::rgba(0, 0, 0, 80));
+                let full = full_body_sprite(k);
+                let (bx, by, bw, bh) = CHAR_ART_BOX;
+                if self.bank.has(full) {
+                    // Drawn at its own size (pre-scaled for the 960x540 menu frame), feet on the floor line.
+                    self.bank.draw_fit_box(out, full, 0, bx, by, bw, bh, 0.5, 0xFFFFFFFF);
+                } else {
+                    let art = showcase_sprite(k);
+                    let af = self.bank.anim_frame(art, self.frame_no as f32, 1.0);
+                    self.bank.draw_fit_box(out, art, af, bx, by, bw, bh, 1.0, 0xFFFFFFFF);
+                }
                 t::button(out, f, CHAR_LEFT_BTN, "<", t::Btn::Secondary);
                 t::button(out, f, CHAR_RIGHT_BTN, ">", t::Btn::Secondary);
 
@@ -5496,35 +5514,19 @@ impl Game {
                     }
                 }
 
-                // Abilities, left middle. The whole card opens the info page.
-                let abil = crate::char_info::abilities(k);
-                let ap = char_abil_panel(abil.len());
-                t::panel(out, ap);
-                f.draw_in_rect(out, &t::upper(if is_tr { "Yetenekler" } else { "Abilities" }, is_tr), (ap.0 + 8, ap.1 + 5, 100, 12), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
-                out.ui_fill_circle(ap.0 + ap.2 - 13, ap.1 + 11, 8, t::PRIMARY);
-                f.draw_in_rect(out, ">", (ap.0 + ap.2 - 21, ap.1 + 4, 16, 14), t::T_BODY, TextAlign::Center, t::TEXT);
-                for (i, a) in abil.iter().enumerate() {
-                    let y = ap.1 + 24 + i as i32 * CHAR_ABIL_ROW;
-                    out.ui_fill_rect_raw(ap.0 + 6, y, 38, 24, t::rgba(0, 0, 0, 90));
-                    self.bank.draw_fit_box(out, a.icon, 0, ap.0 + 6, y, 38, 24, 1.0, 0xFFFFFFFF);
-                    let name = if is_tr { a.name.0 } else { a.name.1 };
-                    f.draw_in_rect(out, name, (ap.0 + 48, y + 1, ap.2 - 52, 12), t::T_BODY, TextAlign::Left, t::TEXT);
-                    let tl = crate::char_info::timing_line(a, is_tr);
-                    f.draw_in_rect(out, &tl, (ap.0 + 48, y + 13, ap.2 - 52, 10), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
-                }
-
-                // Numbers, right middle.
+                // Left edge: tab with a right-pointing arrow; opens the info page.
                 {
-                    let r = CHAR_STATS_PANEL;
-                    t::panel(out, r);
-                    let rows = crate::char_info::stat_rows(k, is_tr);
-                    for (i, (lbl, val)) in rows.iter().enumerate() {
-                        let y = r.1 + 6 + i as i32 * 18;
-                        let short = val.split(" (").next().unwrap_or(val);
-                        f.draw_in_rect(out, lbl, (r.0 + 8, y, 80, 14), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
-                        f.draw_in_rect(out, short, (r.0 + 70, y, r.2 - 78, 14), t::T_BODY, TextAlign::Right, t::TEXT);
+                    let r = CHAR_INFO_TAB;
+                    out.ui_fill_rect_raw(r.0, r.1, r.2, r.3, t::rgba(28, 10, 16, 235));
+                    out.ui_fill_rect_raw(r.0 + r.2 - 2, r.1, 2, r.3, accent);
+                    let (cx, cy) = (r.0 + 13, r.1 + 18);
+                    out.ui_fill_rect_raw(cx - 6, cy - 1, 11, 3, t::TEXT);
+                    for i in 0..5 {
+                        out.ui_fill_rect_raw(cx + 2 + i, cy - 5 + i, 2, 11 - 2 * i, t::TEXT);
                     }
+                    f.draw_in_rect(out, if is_tr { "Bilgi" } else { "Info" }, (r.0, r.1 + 32, r.2 - 2, 14), t::T_SMALL, TextAlign::Center, t::TEXT_DIM);
                 }
+                let abil = crate::char_info::abilities(k);
 
                 t::button(out, f, CHAR_PLAY_BTN, if is_tr { "Oyunu Başlat" } else { "Start Game" }, t::Btn::Primary);
 
@@ -5532,13 +5534,14 @@ impl Game {
                     f.draw_in_rect(out, &format!("Err {}", e), (8, 250, 150, 14), 7.5, TextAlign::Left, 0xFF4040FF);
                 }
 
-                // Info page sliding in from the right.
+                // Info page sliding in from the left.
                 if self.char_info_t > 0 {
                     let px = char_info_x(self.char_info_t);
                     let fade = (self.char_info_t as u32 * 150 / CHAR_INFO_ANIM as u32) as u8;
-                    out.ui_fill_rect_raw(0, 0, px, SCREEN_H as i32, t::rgba(0, 0, 0, fade));
-                    out.ui_fill_rect_raw(px, 0, CHAR_INFO_W, SCREEN_H as i32, t::rgba(16, 7, 11, 255));
-                    out.ui_fill_rect_raw(px, 0, 2, SCREEN_H as i32, accent);
+                    let pr = px + CHAR_INFO_W;
+                    out.ui_fill_rect_raw(pr, 0, SCREEN_W as i32 - pr, SCREEN_H as i32, t::rgba(0, 0, 0, fade));
+                    out.ui_fill_rect_raw(px.max(0), 0, pr - px.max(0), SCREEN_H as i32, t::rgba(16, 7, 11, 255));
+                    out.ui_fill_rect_raw(pr - 2, 0, 2, SCREEN_H as i32, accent);
                     let x = px + 14;
                     f.draw_in_rect(out, kind_title(k), (x, 7, 190, 18), t::T_TITLE, TextAlign::Left, t::TEXT);
                     f.draw_in_rect(out, &t::upper(role, is_tr), (x, 25, 190, 12), t::T_SMALL, TextAlign::Left, accent);
@@ -6236,8 +6239,8 @@ mod tests {
         g.tick(&tap(x, y));
         assert_eq!(g.chosen_idx, 2);
         assert_eq!(g.chosen, LOBBY_CHARS[2]);
-        // The ability card opens the info page; a tap left of it closes it.
-        let (x, y) = mid(char_abil_panel(crate::char_info::abilities(g.chosen).len()));
+        // The arrow tab on the left opens the info page; a tap right of it closes it.
+        let (x, y) = mid(CHAR_INFO_TAB);
         g.tick(&tap(x, y));
         assert!(g.char_info_open);
         for _ in 0..CHAR_INFO_ANIM {
@@ -6245,14 +6248,15 @@ mod tests {
         }
         let mut f = Frame::new();
         g.render(&mut f);
-        // While the page is open, Start does nothing and the back key only closes the page.
-        let (x, y) = mid(CHAR_SWAP_BTN);
-        g.tick(&tap(x, y));
-        assert!(!g.chosen.is_exe(), "taps on the open page must not reach the screen under it");
-        assert!(g.char_info_open);
+        // While the page is open, taps on it do not reach the screen under it.
         let (x, y) = mid(CHAR_LEFT_BTN);
         g.tick(&tap(x, y));
+        assert_eq!(g.chosen_idx, 2, "taps on the open page must not reach the screen under it");
+        assert!(g.char_info_open);
+        let (x, y) = mid(CHAR_SWAP_BTN);
+        g.tick(&tap(x, y));
         assert!(!g.char_info_open);
+        assert!(!g.chosen.is_exe());
         assert_eq!(g.scene, Scene::Chars);
     }
 
@@ -6278,6 +6282,7 @@ mod tests {
         let g = game();
         for k in LOBBY_CHARS {
             assert!(g.bank.has(showcase_sprite(k)), "missing showcase for {:?}", k);
+            assert!(g.bank.has(full_body_sprite(k)), "missing full-body art for {:?}", k);
             for anim in ["idle", "walk", "run", "jump", "fall", "hurt", "dead", "lookup", "lookdown"] {
                 let n = k.sprite(anim, &|n| g.bank.has(n));
                 assert!(g.bank.has(&n), "{:?}/{} -> missing {}", k, anim, n);

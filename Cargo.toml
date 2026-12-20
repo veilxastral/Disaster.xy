@@ -4,6 +4,7 @@ members = [
     "crates/disaster-assets",
     "crates/disaster-core",
     "crates/disaster-game",
+    "crates/disaster-server",
 ]
 
 [profile.release]

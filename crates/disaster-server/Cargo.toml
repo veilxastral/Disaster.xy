@@ -1,0 +1,10 @@
+[package]
+name = "disaster-server"
+version = "0.1.0"
+edition = "2021"
+description = "The Disaster room server (foundation, not live yet)"
+
+[dependencies]
+disaster-game = { path = "../disaster-game" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

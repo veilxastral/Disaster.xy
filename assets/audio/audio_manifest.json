@@ -1027,8 +1027,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 2,
-   "duration": 2.577,
-   "bytes": 21704,
+   "duration": 2.04,
+   "bytes": 16440,
    "src": "mp3"
   },
   {
@@ -1346,8 +1346,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 3.309,
-   "bytes": 18927,
+   "duration": 2.69,
+   "bytes": 15996,
    "src": "wav"
   },
   {
@@ -1357,8 +1357,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 3.141,
-   "bytes": 18954,
+   "duration": 2.5,
+   "bytes": 16414,
    "src": "wav"
   },
   {
@@ -1379,8 +1379,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 3.443,
-   "bytes": 20334,
+   "duration": 2.88,
+   "bytes": 18033,
    "src": "wav"
   },
   {
@@ -1390,8 +1390,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 3.621,
-   "bytes": 22461,
+   "duration": 3.08,
+   "bytes": 20464,
    "src": "wav"
   },
   {
@@ -1423,8 +1423,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 4.123,
-   "bytes": 26061,
+   "duration": 3.78,
+   "bytes": 24377,
    "src": "wav"
   },
   {
@@ -1434,8 +1434,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 4.257,
-   "bytes": 24192,
+   "duration": 3.64,
+   "bytes": 21979,
    "src": "wav"
   },
   {
@@ -1445,8 +1445,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 3.978,
-   "bytes": 22204,
+   "duration": 3.08,
+   "bytes": 19061,
    "src": "wav"
   },
   {
@@ -1511,8 +1511,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 4.257,
-   "bytes": 25495,
+   "duration": 3.86,
+   "bytes": 24023,
    "src": "wav"
   },
   {
@@ -1522,8 +1522,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 4.145,
-   "bytes": 25407,
+   "duration": 3.83,
+   "bytes": 24100,
    "src": "wav"
   },
   {
@@ -1775,8 +1775,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 4.506,
-   "bytes": 42926,
+   "duration": 4.19,
+   "bytes": 25053,
    "src": "opus"
   },
   {
@@ -1918,8 +1918,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 1.887,
-   "bytes": 12330,
+   "duration": 1.19,
+   "bytes": 7687,
    "src": "wav"
   },
   {
@@ -1973,8 +1973,8 @@
    "stream": false,
    "volume": 1.0,
    "channels": 1,
-   "duration": 0.757,
-   "bytes": 5612,
+   "duration": 0.44,
+   "bytes": 3651,
    "src": "wav"
   },
   {

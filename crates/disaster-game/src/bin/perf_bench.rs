@@ -1,9 +1,9 @@
 //! Frame-time benchmark: plays every map with a full bot lobby and times the
 //! game tick and the software render separately. Usage: perf_bench <assets_dir>
-use disaster_game::assets::FsIo;
-use disaster_game::characters::Kind;
-use disaster_game::game::{Controls, Game};
-use disaster_game::gfx::Frame;
+use disaster::assets::FsIo;
+use disaster::characters::Kind;
+use disaster::game::{Controls, Game};
+use disaster::gfx::Frame;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Instant;

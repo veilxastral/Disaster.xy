@@ -1,9 +1,9 @@
 //! Desktop verification tool: renders screenshots of EVERY original screen and ALL 21 maps.
 //! Usage: headless <assets_dir> <out_dir>
-use disaster_game::assets::FsIo;
-use disaster_game::characters::Kind;
-use disaster_game::game::{Controls, Game, Scene};
-use disaster_game::gfx::Frame;
+use disaster::assets::FsIo;
+use disaster::characters::Kind;
+use disaster::game::{Controls, Game, Scene};
+use disaster::gfx::Frame;
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -43,7 +43,7 @@ fn main() {
         g.lang_idx = lang;
         g.about_tab = tab;
         g.chosen_idx = idx;
-        g.chosen = disaster_game::game::LOBBY_CHARS[idx];
+        g.chosen = disaster::game::LOBBY_CHARS[idx];
         g.render(&mut f);
         std::fs::write(out.join(format!("{}.png", name)), f.to_png()).unwrap();
         println!("rendered {}", name);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.disaster.xy"
+    package="com.the.disaster"
     android:versionCode="1"
     android:versionName="1.0.0">
 
@@ -9,7 +9,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
 
     <application
-        android:label="Disaster.xy"
+        android:label="The Disaster"
         android:icon="@mipmap/ic_launcher"
         android:hasCode="true"
         android:extractNativeLibs="false"
@@ -20,15 +20,15 @@
         <meta-data android:name="android.max_aspect" android:value="2.4" />
 
         <activity
-            android:name="com.disaster.xy.MainActivity"
+            android:name="com.the.disaster.MainActivity"
             android:exported="true"
-            android:label="Disaster.xy"
+            android:label="The Disaster"
             android:launchMode="singleTask"
             android:screenOrientation="sensorLandscape"
             android:resizeableActivity="true"
             android:theme="@style/Theme.DisasterFullscreen"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode|density|keyboard|navigation">
-            <meta-data android:name="android.app.lib_name" android:value="disaster_game" />
+            <meta-data android:name="android.app.lib_name" android:value="disaster" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

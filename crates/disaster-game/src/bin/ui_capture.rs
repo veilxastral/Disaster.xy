@@ -2,12 +2,12 @@
 //! character selection, the in-game HUD and pause overlays, the results screen,
 //! every map and the main menu in all languages. Used by CI to review the UI.
 //! Usage: ui_capture <assets_dir> <out_dir>
-use disaster_game::assets::{AssetIo, FsIo};
+use disaster::assets::{AssetIo, FsIo};
 use std::cell::Cell;
-use disaster_game::characters::Kind;
-use disaster_game::game::{Controls, Game, LobbyAnimState, Scene, LOBBY_CHARS, LOBBY_PLAY_TICKS, LOBBY_SHOP_TICKS};
-use disaster_game::gfx::Frame;
-use disaster_game::progress::{ShopCategory, ACHIEVEMENTS, SHOP_ITEMS};
+use disaster::characters::Kind;
+use disaster::game::{Controls, Game, LobbyAnimState, Scene, LOBBY_CHARS, LOBBY_PLAY_TICKS, LOBBY_SHOP_TICKS};
+use disaster::gfx::Frame;
+use disaster::progress::{ShopCategory, ACHIEVEMENTS, SHOP_ITEMS};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -230,7 +230,7 @@ fn main() {
 
     let ach_pages = (ACHIEVEMENTS.len() + 19) / 20;
     let shop_pages = |cat: ShopCategory| ((SHOP_ITEMS.iter().filter(|s| s.cat == cat).count() + 5) / 6).max(1);
-    let n_langs = disaster_game::i18n::LANGUAGES.len();
+    let n_langs = disaster::i18n::LANGUAGES.len();
 
     for (lang, tag) in [(1usize, "tr"), (0usize, "en")] {
         g.lang_idx = lang;
@@ -324,7 +324,7 @@ fn main() {
             g.scene = Scene::OnlineLobby;
             c.shot(&mut g, &mut f, &format!("{}/07b_online_lobby_countdown", d));
             g.online.countdown = None;
-            g.online.lock = disaster_game::online::CharLock::start(&g.online.slots, 7);
+            g.online.lock = disaster::online::CharLock::start(&g.online.slots, 7);
             for _ in 0..400 {
                 g.online.lock.tick(&g.online.slots);
             }

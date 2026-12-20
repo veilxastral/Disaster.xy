@@ -1,15 +1,19 @@
 name: Release APK
 
-# Builds a signed release APK (arm64 + armv7) from main and attaches it to a
-# GitHub release. Signing: if the repo secrets RELEASE_KEYSTORE_B64 and
-# RELEASE_KEYSTORE_PASS exist they are used (never printed); otherwise a
-# one-off key is made on the runner and thrown away after the build.
+# Builds a signed release APK of The Disaster (com.the.disaster) for four
+# ABIs (arm64-v8a, armeabi-v7a, x86, x86_64; native library libdisaster.so)
+# and attaches it to a GitHub release.
+# Signing: if the repo secrets RELEASE_KEYSTORE_B64 (base64 of The_Disaster.p12)
+# and RELEASE_KEYSTORE_PASS exist they are used (never printed), so every build
+# carries the same key and installs over the last one. Without them a one-off
+# key is made on the runner and thrown away after the build.
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/release-apk.yml"
+      # Edit this file to cut a release; workflow edits alone don't publish.
+      - ".github/release-trigger"
 
 permissions:
   contents: write
@@ -27,7 +31,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -49,22 +53,25 @@ jobs:
           echo "NDK=$NDK" >> "$GITHUB_ENV"
           echo "build-tools: $BT"; echo "platform: $PLAT"; echo "ndk: $NDK"
 
-      - name: Build native library (release)
+      - name: Build native library (release, 4 ABIs)
         run: |
           TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TC/aarch64-linux-android24-clang"
-          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$TC/armv7a-linux-androideabi24-clang"
-          export CC_aarch64_linux_android="$TC/aarch64-linux-android24-clang"
-          export CC_armv7_linux_androideabi="$TC/armv7a-linux-androideabi24-clang"
-          export AR_aarch64_linux_android="$TC/llvm-ar"
-          export AR_armv7_linux_androideabi="$TC/llvm-ar"
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
-          cargo build --release -p disaster-game --lib --target aarch64-linux-android
-          cargo build --release -p disaster-game --lib --target armv7-linux-androideabi
-          mkdir -p build/lib/arm64-v8a build/lib/armeabi-v7a
-          cp target/aarch64-linux-android/release/libdisaster_game.so build/lib/arm64-v8a/
-          cp target/armv7-linux-androideabi/release/libdisaster_game.so build/lib/armeabi-v7a/
-          "$TC/llvm-strip" build/lib/*/libdisaster_game.so
+          build() { # rust target, clang prefix, android abi
+            local T="$1" C="$2" A="$3" U
+            U=$(echo "$T" | tr 'a-z-' 'A-Z_')
+            export "CARGO_TARGET_${U}_LINKER=$TC/${C}24-clang"
+            export "CC_$(echo "$T" | tr '-' '_')=$TC/${C}24-clang"
+            export "AR_$(echo "$T" | tr '-' '_')=$TC/llvm-ar"
+            cargo build --release -p disaster-game --lib --target "$T"
+            mkdir -p "build/lib/$A"
+            cp "target/$T/release/libdisaster.so" "build/lib/$A/libdisaster.so"
+          }
+          build aarch64-linux-android   aarch64-linux-android    arm64-v8a
+          build armv7-linux-androideabi armv7a-linux-androideabi armeabi-v7a
+          build i686-linux-android      i686-linux-android       x86
+          build x86_64-linux-android    x86_64-linux-android     x86_64
+          "$TC/llvm-strip" build/lib/*/libdisaster.so
           ls -la build/lib/*
 
       - name: Compile Java
@@ -101,22 +108,24 @@ jobs:
           KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
         run: |
-          KS="$RUNNER_TEMP/release.jks"
+          KS="$RUNNER_TEMP/The_Disaster.p12"
           if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            echo "$KS_B64" | base64 -d > "$KS"
+            printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > "$KS"
             PASS="$KS_PASS"
             echo "Signing with the repo's release key."
           else
             PASS=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')
-            keytool -genkeypair -keystore "$KS" -storepass "$PASS" -keypass "$PASS" \
-              -alias disaster -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Disaster.xy" >/dev/null 2>&1
+            keytool -genkeypair -storetype PKCS12 -keystore "$KS" -storepass "$PASS" \
+              -alias the_disaster -keyalg RSA -keysize 2048 -validity 9125 \
+              -dname "CN=Eaquel, O=Eaquel_Studios, C=TR" >/dev/null 2>&1
             echo "Signing with a one-off key (no release key secret set)."
           fi
-          "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --out build/Disaster.xy-release.apk build/aligned.apk
+          export PASS   # apksigner reads it from the environment; never echoed
+          "$BT/apksigner" sign --ks "$KS" --ks-type PKCS12 --ks-pass env:PASS --key-pass env:PASS \
+            --out build/The_Disaster-release.apk build/aligned.apk
           rm -f "$KS"
-          "$BT/apksigner" verify build/Disaster.xy-release.apk
-          ls -la build/Disaster.xy-release.apk
+          "$BT/apksigner" verify build/The_Disaster-release.apk
+          ls -la build/The_Disaster-release.apk
 
       - name: Publish GitHub release
         env:
@@ -124,7 +133,7 @@ jobs:
         run: |
           TAG="v1.0.0-build${GITHUB_RUN_NUMBER}"
           SHORT=$(git rev-parse --short HEAD)
-          gh release create "$TAG" build/Disaster.xy-release.apk \
-            --title "Disaster.xy $TAG" \
+          gh release create "$TAG" build/The_Disaster-release.apk \
+            --title "The Disaster $TAG" \
             --notes "Release build from $SHORT." \
             --target "$GITHUB_SHA"

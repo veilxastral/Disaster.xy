@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Builds a signed Android 7 (API 24) – Android 17 (API 37) APK with 16 KB ELF + zipalign alignment.
-# Usage: tools/build_apk.sh [release|debug]   (ABIs via ABIS env, default: arm64-v8a armeabi-v7a)
+# Usage: tools/build_apk.sh [release|debug]   (ABIs via ABIS env, default: arm64-v8a armeabi-v7a x86 x86_64)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROFILE="${1:-release}"
-ABIS="${ABIS:-arm64-v8a armeabi-v7a}"
+ABIS="${ABIS:-arm64-v8a armeabi-v7a x86 x86_64}"
 SDK="${ANDROID_HOME:-/opt/android-sdk}"
 export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* | sort -V | tail -1)}"
 BT="$SDK/build-tools/37.0.0"
@@ -34,7 +34,7 @@ cp android/ic_launcher.png "$OUT/res/mipmap-xxhdpi/ic_launcher.png"
 
 # Compile MainActivity.java -> classes.dex for true Android 7-17 immersive fullscreen (hides nav bar!)
 mkdir -p "$OUT/classes"
-javac --release 8 -cp "$JAR" -d "$OUT/classes" android/java/com/disaster/xy/MainActivity.java
+javac --release 8 -cp "$JAR" -d "$OUT/classes" android/java/com/the/disaster/MainActivity.java
 "$BT/d8" --min-api 24 --lib "$JAR" --output "$OUT/stage" $(find "$OUT/classes" -name '*.class')
 
 # Store native libs & assets uncompressed for direct mmap + 16 KB page alignment
@@ -45,9 +45,9 @@ cp -r assets "$OUT/stage/assets"
 KS=android/debug.keystore
 if [ ! -f "$KS" ]; then
   keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias disaster \
-    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Disaster.xy,O=Eaquel Studios" >/dev/null 2>&1
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Eaquel,O=Eaquel_Studios,C=TR" >/dev/null 2>&1
 fi
-APK="$OUT/Disaster.xy-v1.0.0-API24-37.apk"
+APK="$OUT/The_Disaster-v1.0.0-API24-37.apk"
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --ks-key-alias disaster \
   --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify --verbose "$APK" | head -6

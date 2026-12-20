@@ -5070,7 +5070,7 @@ impl Game {
                             ("ORİJİNAL OYUN", "Team Exe Empire & OutLaik (Disaster 2D)"),
                             ("KARAKTERLER & SANAT", "Disaster 2D Remake ve Eaquel Studios"),
                             ("MÜZİK & SESLER", "Disaster 2D Remake müzikleri"),
-                            ("TOPLULUK & TEST", "Tüm Disaster.xy Oyuncularına Teşekkürler!"),
+                            ("TOPLULUK & TEST", "Tüm The Disaster Oyuncularına Teşekkürler!"),
                         ]
                     } else {
                         [
@@ -5078,7 +5078,7 @@ impl Game {
                             ("ORIGINAL GAME", "Team Exe Empire & OutLaik (Disaster 2D)"),
                             ("CHARACTERS & ART", "Disaster 2D Remake and Eaquel Studios"),
                             ("MUSIC & AUDIO", "Disaster 2D Remake soundtrack"),
-                            ("COMMUNITY", "Special thanks to all Disaster.xy players!"),
+                            ("COMMUNITY", "Special thanks to all The Disaster players!"),
                         ]
                     };
                     for (ci, (role, names)) in credits.iter().enumerate() {

@@ -1,4 +1,4 @@
-package com.disaster.xy;
+package com.the.disaster;
 
 import android.app.Dialog;
 import android.app.NativeActivity;

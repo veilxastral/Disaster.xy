@@ -612,10 +612,11 @@ impl OnlineState {
     }
 
     pub fn sync_room_meta(&mut self) {
+        let (players, spectators, map_idx) = (self.participants(), self.spectators(), self.active_map_idx);
         if let Some(r) = self.rooms.iter_mut().find(|r| r.code == self.active_code) {
-            r.players = self.participants();
-            r.spectators = self.spectators();
-            r.map_idx = self.active_map_idx;
+            r.players = players;
+            r.spectators = spectators;
+            r.map_idx = map_idx;
         }
     }
 

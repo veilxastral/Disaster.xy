@@ -1,0 +1,42 @@
+# Run 7 (fixed build, Turkish): online rounds as a survivor until the death choice shows
+clear
+launch
+wait 8
+tap 173 115
+wait 4
+shot mode_select
+tap 356 224
+wait 2
+tap 124 251
+wait 1.5
+tap 240 247
+wait 2
+tap 135 251
+wait 0.5
+tap 135 251
+wait 0.5
+tap 135 251
+wait 0.8
+tap 358 251
+wait 3
+shot round1_lock
+tap 326 251
+wait 2
+burst round1 36 5
+tap 184 151
+wait 1.5
+shot round1_after_choice
+burst round1_tail 6 5
+tap 304 248
+wait 3
+shot back_in_room
+tap 358 251
+wait 3
+shot round2_lock
+tap 326 251
+wait 2
+burst round2 36 5
+tap 184 151
+wait 1.5
+shot round2_after_choice
+burst round2_tail 6 5

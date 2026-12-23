@@ -6441,6 +6441,33 @@ mod tests {
     }
 
     #[test]
+    fn timed_out_results_say_survived_not_escaped() {
+        // Draws the results after a round that ran out with nobody through the ring,
+        // in Turkish and English, next to $MAP_REPORT for the review branch.
+        let mut g = game();
+        let mut f = Frame::new();
+        for code in ["tr", "en", "de"] {
+            g.lang_idx = LANGUAGES.iter().position(|l| l.code == code).unwrap();
+            g.start_level("room_greenhill", Kind::Tails);
+            {
+                let l = g.level.as_mut().unwrap();
+                for a in l.actors.iter_mut() {
+                    a.escaped = false;
+                }
+                assert_eq!(l.lang_code, code);
+            }
+            g.result_outcome = Outcome::SurvivorsWin;
+            g.result_won = true;
+            g.result_time_secs = 0;
+            g.scene = Scene::Results;
+            g.render(&mut f);
+            if let Ok(path) = std::env::var("MAP_REPORT") {
+                let _ = std::fs::write(std::path::Path::new(&path).with_file_name(format!("results_timeout_{code}.png")), f.to_png());
+            }
+        }
+    }
+
+    #[test]
     fn all_screens_render_content() {
         let mut g = game();
         g.logo_tick = 60;

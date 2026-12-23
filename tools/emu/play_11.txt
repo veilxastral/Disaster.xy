@@ -1,0 +1,76 @@
+# Run 11: online 4-player room (3 bots) so the player can die while others live: the death choice
+clear
+launch
+wait 8
+tap 173 115
+wait 4
+tap 356 224
+wait 2
+tap 124 251
+wait 1.5
+shot create_4p
+tap 240 247
+wait 2
+tap 135 251
+wait 0.8
+tap 135 251
+wait 0.8
+tap 135 251
+wait 0.8
+shot room
+note round 1
+tap 358 251
+wait 3
+shot r1_lock
+tap 326 251
+wait 2
+burst r1 40 5
+tap 184 151
+wait 1.5
+shot r1_after_choice
+burst r1_tail 4 5
+tap 304 248
+wait 3
+shot r1_back
+note round 2
+tap 358 251
+wait 3
+shot r2_lock
+tap 326 251
+wait 2
+burst r2 40 5
+tap 184 151
+wait 1.5
+shot r2_after_choice
+burst r2_tail 4 5
+tap 304 248
+wait 3
+shot r2_back
+note round 3
+tap 358 251
+wait 3
+shot r3_lock
+tap 326 251
+wait 2
+burst r3 40 5
+tap 184 151
+wait 1.5
+shot r3_after_choice
+burst r3_tail 4 5
+tap 304 248
+wait 3
+shot r3_back
+note round 4
+tap 358 251
+wait 3
+shot r4_lock
+tap 326 251
+wait 2
+burst r4 40 5
+tap 296 151
+wait 1.5
+shot r4_after_choice
+burst r4_tail 4 5
+tap 304 248
+wait 3
+shot r4_back

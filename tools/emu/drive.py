@@ -85,6 +85,8 @@ class Dev:
                 adb("shell", "am", "force-stop", PKG)
             elif c == "clear":
                 adb("shell", "pm", "clear", PKG)
+            elif c == "locale":
+                adb("shell", "setprop", "persist.sys.locale", p[1])
             elif c == "tap":
                 adb("shell", "input", "tap", *self.xy(p[1], p[2])); time.sleep(0.35)
             elif c == "hold":

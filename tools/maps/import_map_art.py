@@ -4,7 +4,8 @@
 Usage: import_map_art.py <room> <art_dir> [--apply] [--colors 256] [--preview out.jpg]
 
 <art_dir> holds harita.png, or harita_parca1.png, harita_parca2.png ... (same split
-as the Disaster_Gorsel.zip reference). Each part is scaled to its place on the map,
+as the Disaster_Gorsel.zip reference, made by export_refs.py). Desert Town can
+also have harita_ic(.png/_parcaN) for the inside of the buildings. Each part is scaled to its place on the map,
 overlaps are blended, and the result is cut with the original tiles' alpha, so
 anything the image model painted into empty (magenta) space is dropped and the
 collision still matches what you see. Inside solid ground, pixels that are still
@@ -19,6 +20,8 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 A = os.path.join(ROOT, "assets")
 OV = 64
+LIGHT = {"spr_am_tiles2", "spr_deserttown_tiles3"}
+FACADE_DEPTH = -400
 
 
 def split_ranges(W, H):
@@ -62,7 +65,8 @@ def main():
 
     r = json.load(open(f"{A}/world/rooms/{room}.json"))
     W, H = r["width"], r["height"]
-    layers = sorted(r.get("tile_layers", []), key=lambda t: -t["depth"])  # back to front
+    # Same layers as export_refs.py: light/shadow overlays and hidden layers stay as they are.
+    layers = sorted([t for t in r.get("tile_layers", []) if t.get("visible", True) and t.get("alpha", 1.0) > 0 and t["sprite"] not in LIGHT], key=lambda t: -t["depth"])
     canv = []
     for tl in layers:
         s = S[tl["sprite"]]
@@ -70,78 +74,92 @@ def main():
         for i in range(len(s["frames"])):
             c.alpha_composite(frame(tl["sprite"], i), (i * s["width"], max(0, int(tl["y_offset"]))))
         canv.append(c)
-    orig = Image.new("RGBA", (W, H))
-    for c in canv:
-        orig.alpha_composite(c)
+    import numpy as np
+    alphas = [np.array(c)[..., 3] for c in canv]
+    facade = [tl["depth"] == FACADE_DEPTH for tl in layers]
 
-    # Assemble the generated parts at native size.
+    def composite(sel):
+        o = Image.new("RGBA", (W, H))
+        for c, keep in zip(canv, sel):
+            if keep:
+                o.alpha_composite(c)
+        return np.array(o)
+
+    def owners(sel):
+        ow = np.full((H, W), -1, dtype=np.int16)
+        for li, keep in enumerate(sel):
+            if keep:
+                ow[alphas[li] > 0] = li
+        return ow
+
     rng = split_ranges(W, H)
-    names = ["harita.png"] if len(rng) == 1 else [f"harita_parca{i+1}.png" for i in range(len(rng))]
-    acc = Image.new("RGBA", (W, H))
-    for (x0, x1), n in zip(rng, names):
-        p = os.path.join(a.art_dir, n)
-        if not os.path.exists(p):
-            alt = [f for f in os.listdir(a.art_dir) if f.lower().startswith(n[:-4])]
-            if not alt:
-                sys.exit(f"missing {p}")
-            p = os.path.join(a.art_dir, alt[0])
-        im = Image.open(p).convert("RGBA").resize((x1 - x0, H), Image.LANCZOS)
-        if x0 > 0:
-            # Fade in over the overlap so the seam blends.
-            mask = Image.new("L", im.size, 255)
-            ov = min(2 * OV, im.width)
-            for x in range(ov):
-                mask.paste(int(255 * x / ov), (x, 0, x + 1, H))
-            im.putalpha(mask)
-        acc.alpha_composite(im, (x0, 0))
-    new = acc.convert("RGB")
 
-    # Magenta-ish pixels inside solid ground fall back to the original.
-    np_ok = True
-    try:
-        import numpy as np
-    except ImportError:
-        np_ok = False
-    if np_ok:
-        n_arr = np.array(new).astype(np.int16)
-        o_arr = np.array(orig)
-        alpha = o_arr[..., 3]
-        mag = (n_arr[..., 0] > 170) & (n_arr[..., 2] > 170) & (n_arr[..., 1] < 110)
-        fix = mag & (alpha > 0)
-        n_arr[fix] = o_arr[..., :3][fix]
-        out_rgb = n_arr.astype(np.uint8)
-        fixed = int(fix.sum())
-        solid = int((alpha > 0).sum())
-    else:
-        sys.exit("needs numpy")
+    def assemble(prefix):
+        names = [f"{prefix}.png"] if len(rng) == 1 else [f"{prefix}_parca{i+1}.png" for i in range(len(rng))]
+        acc = Image.new("RGBA", (W, H))
+        for (x0, x1), n in zip(rng, names):
+            p = os.path.join(a.art_dir, n)
+            if not os.path.exists(p):
+                alt = [f for f in os.listdir(a.art_dir) if f.lower().rsplit(".", 1)[0] == n[:-4]]
+                if not alt:
+                    return None
+                p = os.path.join(a.art_dir, alt[0])
+            im = Image.open(p).convert("RGBA").resize((x1 - x0, H), Image.LANCZOS)
+            if x0 > 0:
+                mask = Image.new("L", im.size, 255)
+                ov = min(2 * OV, im.width)
+                for x in range(ov):
+                    mask.paste(int(255 * x / ov), (x, 0, x + 1, H))
+                im.putalpha(mask)
+            acc.alpha_composite(im, (x0, 0))
+        return np.array(acc.convert("RGB")).astype(np.int16)
 
-    # Each layer keeps the pixels where it was the top one, with its own alpha.
-    owner = np.full((H, W), -1, dtype=np.int16)
-    alphas = []
-    for li, c in enumerate(canv):
-        al = np.array(c)[..., 3]
-        alphas.append(al)
-        owner[al > 0] = li
+    def clean(art, orig):
+        # Magenta-ish pixels inside solid ground fall back to the original.
+        mag = (art[..., 0] > 170) & (art[..., 2] > 170) & (art[..., 1] < 110)
+        fix = mag & (orig[..., 3] > 0)
+        art[fix] = orig[..., :3][fix]
+        return art.astype(np.uint8), int(fix.sum()), int((orig[..., 3] > 0).sum())
+
+    outer = assemble("harita")
+    if outer is None:
+        sys.exit("missing harita.png / harita_parcaN.png in " + a.art_dir)
+    all_sel = [True] * len(layers)
+    outer, fixed, solid = clean(outer, composite(all_sel))
+    own_out = owners(all_sel)
+    inner = None
+    if any(facade):
+        inner = assemble("harita_ic")
+        in_sel = [not f for f in facade]
+        if inner is not None:
+            inner, f2, _ = clean(inner, composite(in_sel))
+            fixed += f2
+        own_in = owners(in_sel)
+
+    # Each layer starts from its own art (so parts hidden behind another layer stay
+    # as they were) and takes the new art where it is the one you see.
     new_layers = []
     for li, c in enumerate(canv):
-        arr = np.zeros((H, W, 4), dtype=np.uint8)
-        sel = owner == li
-        arr[..., :3][sel] = out_rgb[sel]
-        arr[..., 3][sel] = alphas[li][sel]
+        arr = np.array(c).copy()
+        sel = own_out == li
+        arr[..., :3][sel] = outer[sel]
+        if inner is not None and not facade[li]:
+            s2 = own_in == li
+            arr[..., :3][s2] = inner[s2]
         new_layers.append(Image.fromarray(arr, "RGBA"))
 
-    comp = Image.new("RGBA", (W, H), (255, 0, 255, 255))
-    for c in new_layers:
-        comp.alpha_composite(c)
     if a.preview:
+        def show(imgs):
+            o = Image.new("RGBA", (W, H), (255, 0, 255, 255))
+            for c in imgs:
+                o.alpha_composite(c)
+            return o.convert("RGB")
         side = Image.new("RGB", (W, H * 2))
-        ob = Image.new("RGBA", (W, H), (255, 0, 255, 255))
-        ob.alpha_composite(orig)
-        side.paste(ob.convert("RGB"), (0, 0))
-        side.paste(comp.convert("RGB"), (0, H))
+        side.paste(show(canv), (0, 0))
+        side.paste(show(new_layers), (0, H))
         side.thumbnail((2400, 2400))
         side.save(a.preview, quality=85)
-    print(f"{room}: {W}x{H}, {len(rng)} part(s), {len(layers)} tile layer(s); solid px {solid}, magenta fixed {fixed} ({100*fixed/max(1,solid):.2f}%)")
+    print(f"{room}: {W}x{H}, {len(rng)} part(s), {len(layers)} tile layer(s){' + inside view' if inner is not None else ''}; solid px {solid}, magenta fixed {fixed} ({100*fixed/max(1,solid):.2f}%)")
 
     if a.apply:
         mods = M.get("file_modules")

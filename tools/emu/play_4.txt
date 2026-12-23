@@ -1,0 +1,49 @@
+# Run 4: online room as it works today, then an online match to the death choice
+tap 173 115
+wait 4
+shot mode_select
+tap 356 224
+wait 2
+shot room_list
+tap 386 49
+wait 0.6
+shot room_list_lock_box
+tap 453 49
+wait 1
+shot room_list_refreshed
+tap 124 251
+wait 1.5
+shot create_room
+tap 223 110
+wait 0.4
+tap 223 110
+wait 0.4
+shot create_room_more_players
+tap 240 247
+wait 2
+shot room_lobby
+tap 220 65
+wait 0.8
+shot room_map_next
+tap 80 251
+wait 0.6
+tap 80 251
+wait 0.6
+tap 80 251
+wait 0.8
+shot room_with_bots
+tap 358 251
+wait 3
+shot after_ready
+burst char_lock 3 1.5
+tap 326 251
+wait 2
+shot after_lock
+burst online_match 6 3
+note wait for death or the end of the round
+burst online_match_later 20 6
+shot online_end
+tap 184 151
+wait 2
+shot after_watch_choice
+burst online_tail 6 6

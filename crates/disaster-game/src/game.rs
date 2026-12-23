@@ -383,6 +383,17 @@ pub fn controls_from_touches_with_sens(
         c.b |= near(layout.btn_b, BTN_R * layout.b_scale, t);
         c.c |= near(layout.btn_c, BTN_R * layout.c_scale, t);
     }
+    // A quick tap can go down and up between two frames, so no held touch is
+    // seen; the menu button must still answer it.
+    if let Some(t) = tap {
+        if hit(BTN_MENU_RECT, t) && !c.back {
+            c.back = true;
+            c.touch_back = true;
+        }
+        c.a |= near(layout.btn_a, BTN_R * layout.a_scale, t);
+        c.b |= near(layout.btn_b, BTN_R * layout.b_scale, t);
+        c.c |= near(layout.btn_c, BTN_R * layout.c_scale, t);
+    }
     c
 }
 
@@ -6122,6 +6133,21 @@ mod tests {
 
     fn tap_rect(r: Rect) -> Controls {
         tap((r.0 + r.2 / 2) as f32, (r.1 + r.3 / 2) as f32)
+    }
+
+    #[test]
+    fn quick_tap_on_the_menu_button_counts() {
+        let mid = ((BTN_MENU_RECT.0 + BTN_MENU_RECT.2 / 2) as f32, (BTN_MENU_RECT.1 + BTN_MENU_RECT.3 / 2) as f32);
+        // Down and up inside one frame: no held touch, only the tap.
+        let c = controls_from_touches(&[], Some(mid));
+        assert!(c.back && c.touch_back);
+        // Held: the same, and no second press from the tap.
+        let c = controls_from_touches(&[mid], Some(mid));
+        assert!(c.back && c.touch_back);
+        // Elsewhere: nothing.
+        assert!(!controls_from_touches(&[], Some((240.0, 135.0))).back);
+        // A quick tap on jump still jumps.
+        assert!(controls_from_touches(&[], Some(BTN_A_POS)).a);
     }
 
     #[test]

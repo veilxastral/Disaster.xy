@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Read run config
-        run: grep -E '^(APK|STEPS)=' tools/emu/run.conf >> "$GITHUB_ENV"
+        run: grep -E '^(APK|STEPS|LOCALE)=' tools/emu/run.conf >> "$GITHUB_ENV"
 
       - name: Enable KVM
         run: |
@@ -73,6 +73,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           script: |
             adb install -r -g app.apk
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            adb root || true
+            sleep 4
+            if [ -n "$LOCALE" ]; then adb shell setprop persist.sys.locale "$LOCALE"; fi
+            adb shell getprop persist.sys.locale > emu_locale.txt || true
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 1
             adb shell getprop ro.build.version.release > emu_android.txt
@@ -106,7 +111,7 @@ jobs:
                   print("skip", f, e)
           PY
           cp out/*.mp4 out/*.txt out/*.log "/tmp/$D/" 2>/dev/null || true
-          cp emu_android.txt apk_tag.txt "/tmp/$D/" 2>/dev/null || true
+          cp emu_android.txt emu_locale.txt apk_tag.txt "/tmp/$D/" 2>/dev/null || true
           echo "commit ${GITHUB_SHA} apk ${APK} steps ${STEPS}" > "/tmp/$D/run.txt"
           URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git clone -q --depth 1 --branch emu-review "$URL" /tmp/pub 2>/dev/null; then :; else

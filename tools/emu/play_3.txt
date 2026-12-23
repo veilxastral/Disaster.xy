@@ -1,0 +1,111 @@
+# Run 3: Turkish, first launch without the system pop-up: menus and settings
+clear
+launch
+burst logo 5 0.6
+note tap during the logo must not skip it
+tap 240 135
+wait 0.3
+shot logo_after_tap
+wait 4
+shot menu_first
+note lobby idle 20 s
+burst lobby_idle 5 4
+note phone back once: message, menu stays
+key BACK
+wait 0.4
+shot back_once
+wait 3
+tap 12 10
+wait 0.4
+tap 12 10
+wait 1
+shot menu_after_topleft_twice
+note options
+tap 415 22
+wait 1.5
+shot opt_audio
+drag 300 99 380 99 500
+wait 0.5
+shot opt_audio_music_dragged
+tap 57 102
+wait 0.8
+shot opt_video
+tap 57 146
+wait 0.8
+shot opt_controls
+tap 294 159
+wait 1.5
+shot controls_editor
+drag 150 22 210 22 600
+wait 0.4
+drag 260 22 300 22 600
+wait 0.4
+shot controls_editor_dragged
+tap 25 14
+wait 1.5
+shot after_editor_back
+tap 57 190
+wait 0.8
+shot opt_system
+tap 294 99
+wait 2.5
+shot name_dialog
+text Astral
+wait 0.6
+shot name_typed
+key ENTER
+wait 1.5
+shot name_after_enter
+tap 294 67
+wait 1.5
+shot language_page
+tap 455 14
+wait 1.5
+shot after_language_close
+tap 25 14
+wait 1.5
+shot menu_with_name
+tap 453 22
+wait 1.5
+shot about_info
+tap 57 102
+wait 0.8
+shot about_howto
+tap 454 89
+wait 0.8
+shot about_howto_next
+tap 382 63
+wait 0.8
+shot about_howto_chars
+tap 57 146
+wait 0.8
+shot about_credits
+tap 57 190
+wait 0.8
+shot about_notes
+tap 25 14
+wait 1.5
+tap 377 22
+wait 1.5
+shot achievements
+tap 25 14
+wait 1.5
+note shop: tap an item, must ask first
+tap 309 115
+burst shop_transition 8 0.3
+wait 3
+shot shop
+tap 300 150
+wait 1
+shot shop_item_tapped
+tap 189 170
+wait 1
+shot shop_after_no
+tap 300 150
+wait 1
+tap 291 170
+wait 1
+shot shop_after_yes
+tap 25 14
+wait 2
+shot menu_back

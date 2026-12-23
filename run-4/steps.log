@@ -1,0 +1,72 @@
+18:07:44 screen 1920x1080, game area 1920x1080
+18:07:53 shot 001_menu.png
+18:08:02 shot 002_name_dialog_selected.png
+18:08:07 shot 003_name_after_enter.png
+18:08:11 shot 004_menu_with_name.png
+18:08:15 shot 005_about_howto_badge.png
+18:08:17 note offline: 1 vs 1, play as EXE
+18:08:34 shot 006_settings_1v1.png
+18:08:42 shot 007_char_select_exe.png
+18:08:43 shot 008_exe_match_start_0.png
+18:08:46 shot 009_exe_match_start_1.png
+18:08:48 shot 010_exe_match_start_2.png
+18:08:50 shot 011_exe_match_start_3.png
+18:08:52 note pause with one quick tap on the menu button
+18:08:54 shot 012_pause_menu.png
+18:08:57 shot 013_resumed.png
+18:08:57 note hunt: run right and attack
+18:09:03 shot 014_exe_attack.png
+18:09:58 rec exe_play.mp4
+18:09:59 shot 015_exe_wait_0.png
+18:10:06 shot 016_exe_wait_1.png
+18:10:12 shot 017_exe_wait_2.png
+18:10:19 shot 018_exe_wait_3.png
+18:10:26 shot 019_exe_wait_4.png
+18:10:33 shot 020_exe_wait_5.png
+18:10:40 shot 021_exe_wait_6.png
+18:10:46 shot 022_exe_wait_7.png
+18:11:01 shot 023_exe_results.png
+18:11:02 shot 024_exe_results_b_0.png
+18:11:04 shot 025_exe_results_b_1.png
+18:11:06 note results: Character button
+18:11:10 shot 026_results_to_character.png
+18:11:13 shot 027_char_back.png
+18:11:17 shot 028_back_again.png
+18:11:23 shot 029_menu_again.png
+18:11:23 note online room with bots
+18:11:33 shot 030_create_room.png
+18:11:36 shot 031_room_lobby.png
+18:11:42 shot 032_room_with_bots.png
+18:11:46 shot 033_char_lock_0.png
+18:11:48 shot 034_char_lock_1.png
+18:11:50 shot 035_char_lock_2.png
+18:11:55 shot 036_after_lock.png
+18:11:56 shot 037_online_match_0.png
+18:12:00 shot 038_online_match_1.png
+18:12:04 shot 039_online_match_2.png
+18:12:08 shot 040_online_match_3.png
+18:12:11 note wait for death, then the choice
+18:12:12 shot 041_online_match_later_0.png
+18:12:18 shot 042_online_match_later_1.png
+18:12:24 shot 043_online_match_later_2.png
+18:12:30 shot 044_online_match_later_3.png
+18:12:36 shot 045_online_match_later_4.png
+18:12:41 shot 046_online_match_later_5.png
+18:12:47 shot 047_online_match_later_6.png
+18:12:53 shot 048_online_match_later_7.png
+18:12:59 shot 049_online_match_later_8.png
+18:13:04 shot 050_online_match_later_9.png
+18:13:10 shot 051_online_match_later_10.png
+18:13:16 shot 052_online_match_later_11.png
+18:13:21 shot 053_online_match_later_12.png
+18:13:27 shot 054_online_match_later_13.png
+18:13:33 shot 055_online_match_later_14.png
+18:13:38 shot 056_online_match_later_15.png
+18:13:44 shot 057_online_choice.png
+18:13:47 shot 058_after_watch.png
+18:13:48 shot 059_online_tail_0.png
+18:13:53 shot 060_online_tail_1.png
+18:13:59 shot 061_online_tail_2.png
+18:14:05 shot 062_online_tail_3.png
+18:14:13 shot 063_back_to_room_from_watching.png
+18:14:13 done

@@ -5219,6 +5219,54 @@ mod tests {
     /// with a broken position, and the bots have to actually get around.
     /// Writes a per-map summary to $MAP_REPORT when set (CI publishes it).
     #[test]
+    fn every_exe_bot_hunts_an_idle_player_on_every_map() {
+        // The player stands still at spawn as Tails; the bot EXE should find
+        // someone. Report only: lists map/EXE pairs where the hunter did nothing.
+        let io = Rc::new(FsIo(root()));
+        let rooms = playable_rooms(&*io);
+        let kinds = [Kind::Exe, Kind::Chaos, Kind::Exetior, Kind::Exeller, Kind::Rewrite];
+        let mut report = String::from("map | exe | seconds | outcome | survivors hurt | exe moved px | closest to player px\n");
+        let mut idle = Vec::new();
+        for (ri, room) in rooms.iter().enumerate() {
+            for (ki, &k) in kinds.iter().enumerate() {
+                let cfg = MatchConfig {
+                    difficulty: Difficulty::Medium,
+                    survivor_count: 4,
+                    exe_kind: Some(k),
+                    round_seconds: 120,
+                    ..Default::default()
+                };
+                let mut lvl = Level::new_configured(&*io, room, Kind::Tails, cfg, 7000 + (ri * 10 + ki) as u64).unwrap();
+                let exe_i = lvl.actors.iter().position(|a| a.kind.is_exe()).unwrap();
+                let start = (lvl.actors[exe_i].p.x, lvl.actors[exe_i].p.y);
+                let mut far = 0.0f32;
+                let mut closest = f32::MAX;
+                let mut ticks = 0u32;
+                while ticks < 60 * 130 && lvl.outcome == Outcome::Playing {
+                    lvl.update(&InputState::default(), Pressed::default());
+                    ticks += 1;
+                    let e = &lvl.actors[exe_i];
+                    far = far.max((e.p.x - start.0).hypot(e.p.y - start.1));
+                    let p0 = &lvl.actors[0];
+                    if p0.alive() {
+                        closest = closest.min((e.p.x - p0.p.x).hypot(e.p.y - p0.p.y));
+                    }
+                }
+                let hurt = lvl.actors.iter().filter(|a| !a.kind.is_exe() && (a.hp < 100.0 || a.p.is_dead)).count();
+                report.push_str(&format!("{} | {:?} | {} | {:?} | {} | {:.0} | {:.0}\n", room, k, ticks / 60, lvl.outcome, hurt, far, closest));
+                if hurt == 0 {
+                    idle.push(format!("{} {:?}: nobody hurt, moved {:.0} px, closest {:.0} px", room, k, far, closest));
+                }
+            }
+        }
+        report.push_str(&format!("\nIDLE HUNTERS ({})\n{}\n", idle.len(), idle.join("\n")));
+        if let Ok(path) = std::env::var("MAP_REPORT") {
+            let p = std::path::Path::new(&path).with_file_name("exe_hunt_report.log");
+            let _ = std::fs::write(p, &report);
+        }
+    }
+
+    #[test]
     fn full_bot_match_on_every_map() {
         let io = Rc::new(FsIo(root()));
         let rooms = playable_rooms(&*io);

@@ -430,6 +430,11 @@ pub struct Level {
     pub hazards_enabled: bool,
     pub rings_respawn: bool,
     drawables: Vec<Drawable>,
+    /// Sprite of this map's moving background, used when the bank has it.
+    bgvid: String,
+    /// Background layers deeper than this sit behind all tiles.
+    bg_behind_tiles: i32,
+    bg_back_depth: Option<i32>,
     pub world: CollisionWorld,
     pub nav: NavGraph,
     pub actors: Vec<Actor>,
@@ -970,6 +975,14 @@ impl Level {
             zip_starts_raw.into_iter().zip(zip_ends_raw).collect()
         };
         drawables.sort_by(|a, b| b.depth.cmp(&a.depth));
+        // Background layers behind every tile layer; a moving background (bgvid_<map>)
+        // replaces them and is drawn at the deepest one.
+        let tile_front = room.tile_layers.iter().filter(|t| t.visible).map(|t| t.depth).min().unwrap_or(i32::MIN);
+        let bg_back_depth = drawables
+            .iter()
+            .filter(|d| matches!(d.item, Item::Bg { .. }) && d.depth > tile_front)
+            .map(|d| d.depth)
+            .max();
 
         let mut rng = Rng(seed | 1);
         let mut spawns: Vec<(f32, f32)> = world.spawns.iter().filter(|s| s.2 == "obj_spawnpoint").map(|s| (s.0, s.1)).collect();
@@ -1142,6 +1155,9 @@ impl Level {
             hazards_enabled: cfg.hazards_enabled,
             rings_respawn: cfg.rings_respawn,
             drawables,
+            bgvid: format!("bgvid_{}", room_name.trim_start_matches("room_")),
+            bg_behind_tiles: tile_front,
+            bg_back_depth,
             world,
             nav,
             actors,
@@ -4338,9 +4354,39 @@ impl Level {
         }
     }
 
+    /// Moving background made from a video: drawn a little larger than the screen,
+    /// sliding with the camera across the map, with a crossfade between its frames
+    /// so a few frames a second still move smoothly.
+    fn draw_bg_video(&self, bank: &SpriteBank, out: &mut Frame, cx: f32, cy: f32, t: f32) {
+        let Some(def) = bank.get(&self.bgvid) else { return };
+        let n = def.frames.len().max(1);
+        let (w, h) = (def.width.max(1) as f32, def.height.max(1) as f32);
+        let (sw, sh) = (SCREEN_W as f32, SCREEN_H as f32);
+        let k = (sw * 1.15 / w).max(sh * 1.12 / h);
+        let (dw, dh) = (w * k, h * k);
+        let fx = if self.width > sw { (cx / (self.width - sw)).clamp(0.0, 1.0) } else { 0.5 };
+        let fy = if self.height > sh { (cy / (self.height - sh)).clamp(0.0, 1.0) } else { 0.5 };
+        let x = -(dw - sw) * fx;
+        let y = -(dh - sh) * fy;
+        let pos = t * def.fps.max(0.1) / 60.0;
+        let f0 = pos.floor() as usize % n;
+        let f1 = (f0 + 1) % n;
+        let mix = ((pos - pos.floor()) * 255.0) as u32;
+        bank.draw(out, &self.bgvid, f0, x.floor(), y.floor(), k, k, 255, 0xFFFFFFFF);
+        if n > 1 && mix > 8 {
+            bank.draw(out, &self.bgvid, f1, x.floor(), y.floor(), k, k, mix, 0xFFFFFFFF);
+        }
+    }
+
     fn draw_item(&self, bank: &SpriteBank, out: &mut Frame, depth: i32, it: &Item, cx: f32, cy: f32, t: f32) {
         match it {
             Item::Bg { sprite, x, y, hspeed, htiled, vtiled, par } => {
+                if depth > self.bg_behind_tiles && bank.has(&self.bgvid) {
+                    if Some(depth) == self.bg_back_depth {
+                        self.draw_bg_video(bank, out, cx, cy, t);
+                    }
+                    return;
+                }
                 let Some(def) = bank.get(sprite) else { return };
                 let (w, h) = (def.width as f32, def.height as f32);
                 let is_fog = sprite.contains("fog") || sprite.contains("mist");
@@ -5243,6 +5289,36 @@ mod tests {
     /// A full bot match on every map: nobody may leave the world or end up
     /// with a broken position, and the bots have to actually get around.
     /// Writes a per-map summary to $MAP_REPORT when set (CI publishes it).
+    #[test]
+    fn moving_background_draws_in_place_of_back_layers() {
+        // Only runs when a map has a bgvid_ sprite (made by tools/maps/import_bg_video.py).
+        let io = Rc::new(FsIo(root()));
+        let bank = SpriteBank::load(io.clone()).unwrap();
+        let font = Font::load(&*io, "world/fonts/fnt_big.json").unwrap();
+        for room in OFFICIAL_LEVELS {
+            let short = room.trim_start_matches("room_");
+            if !bank.has(&format!("bgvid_{short}")) {
+                continue;
+            }
+            let mut lvl = Level::new(&*io, room, Kind::Tails, 7).unwrap();
+            assert!(lvl.bg_back_depth.is_some(), "{room}: no background layer to replace");
+            let mut a = Frame::new();
+            let mut b = Frame::new();
+            lvl.render(&bank, &font, &mut a);
+            for _ in 0..40 {
+                lvl.update(&InputState::default(), Pressed::default());
+            }
+            lvl.render(&bank, &font, &mut b);
+            let changed = a.px.iter().zip(b.px.iter()).filter(|(x, y)| x != y).count();
+            assert!(changed > 1000, "{room}: background did not move ({changed} px)");
+            if let Ok(path) = std::env::var("MAP_REPORT") {
+                let p = std::path::Path::new(&path);
+                let _ = std::fs::write(p.with_file_name(format!("results_bgvid_{short}_a.png")), a.to_png());
+                let _ = std::fs::write(p.with_file_name(format!("results_bgvid_{short}_b.png")), b.to_png());
+            }
+        }
+    }
+
     #[test]
     fn short_rounds_start_sudden_death_at_half_time_and_banners_exist() {
         assert_eq!(sudden_death_start(60 * 60), 30 * 60);

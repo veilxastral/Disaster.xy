@@ -1,0 +1,127 @@
+17:37:41 screen 1920x1080, game area 1920x1080
+17:37:41 note first launch, logo sequence
+17:37:42 shot 001_logo_0.png
+17:37:43 shot 002_logo_1.png
+17:37:44 shot 003_logo_2.png
+17:37:46 shot 004_logo_3.png
+17:37:47 shot 005_logo_4.png
+17:37:48 shot 006_logo_5.png
+17:37:50 shot 007_logo_6.png
+17:37:51 shot 008_logo_7.png
+17:37:52 shot 009_logo_8.png
+17:37:54 shot 010_logo_9.png
+17:37:58 shot 011_menu_first.png
+17:37:58 note lobby left idle 25 s: Sonic must not turn into EXE by itself
+17:37:59 shot 012_lobby_idle_0.png
+17:38:04 shot 013_lobby_idle_1.png
+17:38:08 shot 014_lobby_idle_2.png
+17:38:13 shot 015_lobby_idle_3.png
+17:38:18 shot 016_lobby_idle_4.png
+17:38:22 shot 017_lobby_idle_5.png
+17:38:26 note top-left corner twice on the main menu must not quit
+17:38:30 shot 018_menu_after_topleft_twice.png
+17:38:30 note profile
+17:38:33 shot 019_profile.png
+17:38:35 note options: audio, video, controls, system
+17:38:37 shot 020_opt_audio.png
+17:38:39 shot 021_opt_video.png
+17:38:41 shot 022_opt_controls.png
+17:38:44 shot 023_controls_editor.png
+17:38:44 note size slider: drag, not tap
+17:38:45 shot 024_controls_editor_size_dragged.png
+17:38:48 shot 025_after_editor_back.png
+17:38:50 shot 026_opt_system.png
+17:38:50 note player name: phone keyboard dialog
+17:38:53 shot 027_name_dialog.png
+17:38:55 shot 028_name_typed.png
+17:38:58 shot 029_name_after_enter.png
+17:39:01 shot 030_language_page.png
+17:39:05 shot 031_after_language_close.png
+17:39:08 shot 032_back_to_menu_from_options.png
+17:39:08 note about
+17:39:10 shot 033_about_info.png
+17:39:12 shot 034_about_howto.png
+17:39:15 shot 035_about_howto_chars.png
+17:39:17 shot 036_about_howto_chars_next.png
+17:39:19 shot 037_about_credits.png
+17:39:21 shot 038_about_notes.png
+17:39:23 note achievements
+17:39:26 shot 039_achievements.png
+17:39:28 shot 040_achievements_page2.png
+17:39:30 note shop: play the transition, then tap an item (must ask before buying)
+17:39:32 shot 041_shop_transition_0.png
+17:39:34 shot 042_shop_transition_1.png
+17:39:35 shot 043_shop_transition_2.png
+17:39:37 shot 044_shop_transition_3.png
+17:39:39 shot 045_shop_transition_4.png
+17:39:41 shot 046_shop_transition_5.png
+17:39:45 shot 047_shop.png
+17:39:48 shot 048_shop_pets.png
+17:39:51 shot 049_shop_icons.png
+17:39:54 shot 050_shop_auras.png
+17:39:58 shot 051_shop_item_tapped.png
+17:40:01 shot 052_shop_after_no.png
+17:40:04 shot 053_menu_back.png
+17:40:04 note leave the app and come back
+17:40:10 screen 1920x1080, game area 1920x1080
+17:40:14 shot 054_after_return.png
+17:40:14 note phone back key on the menu
+17:40:17 shot 055_after_back_key.png
+17:40:19 screen 1920x1080, game area 1920x1080
+17:40:29 shot 056_menu.png
+17:40:30 shot 057_play_transition_0.png
+17:40:31 shot 058_play_transition_1.png
+17:40:32 shot 059_play_transition_2.png
+17:40:33 shot 060_play_transition_3.png
+17:40:34 shot 061_play_transition_4.png
+17:40:35 shot 062_play_transition_5.png
+17:40:39 shot 063_mode_select.png
+17:40:43 shot 064_offline_setup.png
+17:40:45 shot 065_offline_setup_next_map.png
+17:40:47 note tapping the map picture must not open map select
+17:40:50 shot 066_offline_after_map_tap.png
+17:40:53 shot 067_offline_settings.png
+17:40:53 note tapping a setting label (not + or -) must change nothing
+17:40:56 shot 068_offline_settings_label_taps.png
+17:40:56 note round time down to the minimum, survivors to 1 vs 1
+17:41:03 shot 069_offline_settings_changed.png
+17:41:06 shot 070_offline_setup_after_ok.png
+17:41:10 shot 071_char_select.png
+17:41:11 shot 072_char_info_open_0.png
+17:41:12 shot 073_char_info_open_1.png
+17:41:13 shot 074_char_info_open_2.png
+17:41:14 shot 075_char_info.png
+17:41:17 shot 076_char_info_closed.png
+17:41:19 shot 077_char_next.png
+17:41:21 shot 078_char_prev.png
+17:41:23 shot 079_char_select_exe.png
+17:41:25 shot 080_char_select_survivor.png
+17:41:26 note match start
+17:41:26 shot 081_match_start_0.png
+17:41:28 shot 082_match_start_1.png
+17:41:30 shot 083_match_start_2.png
+17:41:31 shot 084_match_start_3.png
+17:41:33 shot 085_match_start_4.png
+17:41:35 shot 086_match_start_5.png
+17:41:36 note walk right and jump
+17:41:41 shot 087_match_jump.png
+17:41:45 shot 088_match_after_run.png
+17:42:01 rec match_play.mp4
+17:42:01 note pause menu
+17:42:03 shot 089_pause_menu.png
+17:42:05 shot 090_pause_settings.png
+17:42:09 shot 091_resumed.png
+17:42:09 note let the round run out (1 minute)
+17:42:10 shot 092_match_wait_0.png
+17:42:19 shot 093_match_wait_1.png
+17:42:27 shot 094_match_wait_2.png
+17:42:36 shot 095_match_wait_3.png
+17:42:45 shot 096_match_wait_4.png
+17:42:53 shot 097_match_wait_5.png
+17:43:02 shot 098_match_wait_6.png
+17:43:10 shot 099_match_wait_7.png
+17:43:29 shot 100_results_maybe.png
+17:43:30 shot 101_results_0.png
+17:43:33 shot 102_results_1.png
+17:43:37 shot 103_results_2.png
+17:43:40 done

@@ -19,14 +19,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  play:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          S=$(grep -E '^SHARDS=' tools/emu/run.conf | cut -d= -f2-)
+          [ -n "$S" ] || S=$(grep -E '^STEPS=' tools/emu/run.conf | cut -d= -f2-)
+          echo "shards=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1].split()))' "$S")" >> "$GITHUB_OUTPUT"
+
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        steps: ${{ fromJson(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Read run config
-        run: grep -E '^(APK|STEPS|LOCALE)=' tools/emu/run.conf >> "$GITHUB_ENV"
+        run: |
+          grep -E '^(APK|LOCALE)=' tools/emu/run.conf >> "$GITHUB_ENV"
+          echo "STEPS=${{ matrix.steps }}" >> "$GITHUB_ENV"
+          echo "SHARD=$(basename '${{ matrix.steps }}' .txt | tr ',' '_')" >> "$GITHUB_ENV"
 
       - name: Enable KVM
         run: |
@@ -94,7 +114,7 @@ jobs:
         run: |
           set -e
           mkdir -p out
-          D=run-${GITHUB_RUN_NUMBER}
+          D=run-${GITHUB_RUN_NUMBER}-${SHARD}
           mkdir -p "/tmp/$D"
           python3 -m pip install -q pillow || pip install -q pillow
           python3 - "$D" <<'PY'
@@ -119,4 +139,5 @@ jobs:
           cp -r "/tmp/$D" /tmp/pub/
           cd /tmp/pub
           git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Emulator run ${GITHUB_RUN_NUMBER}" && git push -q origin emu-review
+          git add -A && git commit -q -m "Emulator run ${GITHUB_RUN_NUMBER} ${SHARD}"
+          for i in 1 2 3 4 5; do git push -q origin emu-review && break; git pull -q --rebase origin emu-review; sleep 3; done

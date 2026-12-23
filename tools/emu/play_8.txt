@@ -1,0 +1,596 @@
+# Run 8: all 20 maps offline, each character once, abilities used (Turkish, 1-minute rounds)
+clear
+launch
+wait 8
+tap 173 115
+wait 4
+tap 124 148
+wait 2.5
+shot setup_start
+tap 172 245
+wait 1.2
+tap 276 97
+tap 276 97
+tap 276 97
+tap 276 97
+tap 276 97
+tap 240 220
+wait 1
+
+note match 1
+tap 455 133
+wait 1.2
+shot m01_map
+tap 308 245
+wait 2.5
+shot m01_char
+tap 240 246
+wait 5
+shot m01_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m01_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m01_play 3 12
+wait 22
+shot m01_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 2
+tap 455 133
+wait 1.2
+shot m02_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m02_char
+tap 240 246
+wait 5
+shot m02_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m02_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m02_play 3 12
+wait 22
+shot m02_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 3
+tap 455 133
+wait 1.2
+shot m03_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m03_char
+tap 240 246
+wait 5
+shot m03_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m03_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m03_play 3 12
+wait 22
+shot m03_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 4
+tap 455 133
+wait 1.2
+shot m04_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m04_char
+tap 240 246
+wait 5
+shot m04_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m04_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m04_play 3 12
+wait 22
+shot m04_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 5
+tap 455 133
+wait 1.2
+shot m05_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m05_char
+tap 240 246
+wait 5
+shot m05_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m05_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m05_play 3 12
+wait 22
+shot m05_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 6
+tap 455 133
+wait 1.2
+shot m06_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m06_char
+tap 240 246
+wait 5
+shot m06_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m06_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m06_play 3 12
+wait 22
+shot m06_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 7
+tap 455 133
+wait 1.2
+shot m07_map
+tap 308 245
+wait 2.5
+tap 426 16
+wait 1
+shot m07_char
+tap 240 246
+wait 5
+shot m07_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m07_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m07_play 3 12
+wait 22
+shot m07_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 8
+tap 455 133
+wait 1.2
+shot m08_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m08_char
+tap 240 246
+wait 5
+shot m08_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m08_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m08_play 3 12
+wait 22
+shot m08_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 9
+tap 455 133
+wait 1.2
+shot m09_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m09_char
+tap 240 246
+wait 5
+shot m09_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m09_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m09_play 3 12
+wait 22
+shot m09_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 10
+tap 455 133
+wait 1.2
+shot m10_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m10_char
+tap 240 246
+wait 5
+shot m10_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m10_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m10_play 3 12
+wait 22
+shot m10_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 11
+tap 455 133
+wait 1.2
+shot m11_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m11_char
+tap 240 246
+wait 5
+shot m11_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m11_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m11_play 3 12
+wait 22
+shot m11_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 12
+tap 455 133
+wait 1.2
+shot m12_map
+tap 308 245
+wait 2.5
+tap 426 16
+wait 1
+shot m12_char
+tap 240 246
+wait 5
+shot m12_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m12_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m12_play 3 12
+wait 22
+shot m12_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 13
+tap 455 133
+wait 1.2
+shot m13_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m13_char
+tap 240 246
+wait 5
+shot m13_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m13_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m13_play 3 12
+wait 22
+shot m13_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 14
+tap 455 133
+wait 1.2
+shot m14_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m14_char
+tap 240 246
+wait 5
+shot m14_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m14_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m14_play 3 12
+wait 22
+shot m14_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 15
+tap 455 133
+wait 1.2
+shot m15_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m15_char
+tap 240 246
+wait 5
+shot m15_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m15_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m15_play 3 12
+wait 22
+shot m15_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 16
+tap 455 133
+wait 1.2
+shot m16_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m16_char
+tap 240 246
+wait 5
+shot m16_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m16_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m16_play 3 12
+wait 22
+shot m16_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 17
+tap 455 133
+wait 1.2
+shot m17_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m17_char
+tap 240 246
+wait 5
+shot m17_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m17_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m17_play 3 12
+wait 22
+shot m17_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 18
+tap 455 133
+wait 1.2
+shot m18_map
+tap 308 245
+wait 2.5
+tap 426 16
+wait 1
+shot m18_char
+tap 240 246
+wait 5
+shot m18_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m18_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m18_play 3 12
+wait 22
+shot m18_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 19
+tap 455 133
+wait 1.2
+shot m19_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m19_char
+tap 240 246
+wait 5
+shot m19_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m19_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m19_play 3 12
+wait 22
+shot m19_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2
+
+note match 20
+tap 455 133
+wait 1.2
+shot m20_map
+tap 308 245
+wait 2.5
+tap 357 126
+wait 0.8
+shot m20_char
+tap 240 246
+wait 5
+shot m20_start
+hold 100 187 2000
+tap 378 221
+tap 416 171
+hold 452 221 1500
+tap 452 221
+shot m20_ability
+hold 36 187 2000
+tap 416 171
+tap 378 221
+burst m20_play 3 12
+wait 22
+shot m20_results
+tap 373 248
+wait 2.5
+tap 25 14
+wait 2

@@ -48,6 +48,13 @@ pub struct SpriteDef {
     pub fps: f32,
     pub bbox: [i32; 4],
     pub frames: Vec<Vec<Piece>>,
+    /// Map tile layers stored at a lower resolution are drawn this many times larger.
+    #[serde(default = "unit_scale")]
+    pub scale: f32,
+}
+
+fn unit_scale() -> f32 {
+    1.0
 }
 
 #[derive(Deserialize)]

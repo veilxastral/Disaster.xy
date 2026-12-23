@@ -22,6 +22,8 @@ def frame(name,i=0):
     s=S[name]; im=Image.new('RGBA',(s['width'],s['height']))
     for p in s['frames'][i]:
         a=atlas(p['file']); im.alpha_composite(a.crop((p['sx'],p['sy'],p['sx']+p['w'],p['sy']+p['h'])),(p['dx'],p['dy']))
+    sc=s.get('scale',1.0) or 1.0
+    if sc!=1.0: im=im.resize((round(s['width']*sc),round(s['height']*sc)),Image.LANCZOS)
     return im
 def mag(im):
     b=Image.new('RGBA',im.size,(255,0,255,255)); b.alpha_composite(im); return b.convert('RGB')
@@ -38,7 +40,7 @@ for n,name in enumerate(LEVELS,1):
         for tl in sorted(lays,key=lambda t:-t['depth']):
             s=S[tl['sprite']]
             for i in range(len(s['frames'])):
-                c.alpha_composite(frame(tl['sprite'],i),(i*s['width'],max(0,int(tl['y_offset']))))
+                c.alpha_composite(frame(tl['sprite'],i),(i*round(s['width']*(s.get('scale',1.0) or 1.0)),max(0,int(tl['y_offset']))))
         return c
     lays=regen_layers(r)
     comp=compose(lays)

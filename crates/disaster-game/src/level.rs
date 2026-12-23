@@ -4438,13 +4438,14 @@ impl Level {
                 if a < 4 {
                     return;
                 }
-                let w = def.width as f32;
+                let sc = if def.scale > 0.0 { def.scale } else { 1.0 };
+                let w = def.width as f32 * sc;
                 for (i, _) in def.frames.iter().enumerate() {
                     let x0 = (i as f32 * w - cx).floor();
                     if x0 + w < 0.0 || x0 > SCREEN_W as f32 {
                         continue;
                     }
-                    bank.draw(out, sprite, i, x0, (*y_offset - cy).floor(), 1.0, 1.0, a, 0xFFFFFFFF);
+                    bank.draw(out, sprite, i, x0, (*y_offset - cy).floor(), sc, sc, a, 0xFFFFFFFF);
                 }
             }
             Item::Spr { sprite, x, y, xs, ys, frame0, speed } => {
@@ -5289,6 +5290,29 @@ mod tests {
     /// A full bot match on every map: nobody may leave the world or end up
     /// with a broken position, and the bots have to actually get around.
     /// Writes a per-map summary to $MAP_REPORT when set (CI publishes it).
+    #[test]
+    fn imported_map_art_draws_at_full_size() {
+        // Only runs for maps whose tile layers came from tools/maps/import_map_art.py.
+        let io = Rc::new(FsIo(root()));
+        let bank = SpriteBank::load(io.clone()).unwrap();
+        let font = Font::load(&*io, "world/fonts/fnt_big.json").unwrap();
+        for room in OFFICIAL_LEVELS {
+            let lvl = Level::new(&*io, room, Kind::Tails, 7).unwrap();
+            let scaled = lvl.drawables.iter().any(|d| matches!(&d.item, Item::Tile { sprite, .. } if bank.get(sprite).map(|s| s.scale > 1.0).unwrap_or(false)));
+            if !scaled {
+                continue;
+            }
+            let mut f = Frame::new();
+            lvl.render(&bank, &font, &mut f);
+            let lit = f.px.iter().filter(|p| (**p & 0xFFFFFF) > 0x101010).count();
+            assert!(lit > 20_000, "{room}: imported map looks empty");
+            if let Ok(path) = std::env::var("MAP_REPORT") {
+                let short = room.trim_start_matches("room_");
+                let _ = std::fs::write(std::path::Path::new(&path).with_file_name(format!("results_mapart_{short}.png")), f.to_png());
+            }
+        }
+    }
+
     #[test]
     fn moving_background_draws_in_place_of_back_layers() {
         // Only runs when a map has a bgvid_ sprite (made by tools/maps/import_bg_video.py).

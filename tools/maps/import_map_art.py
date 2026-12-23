@@ -44,6 +44,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--colors", type=int, default=0, help="quantize the new art to N colours (smaller APK)")
     ap.add_argument("--preview")
+    ap.add_argument("--scale", type=float, default=0.5, help="store the art at this size; the game draws it back at full size (the image model's output is about this sharp anyway)")
     a = ap.parse_args()
     room = a.room if a.room.startswith("room_") else "room_" + a.room
     M = json.load(open(f"{A}/sprites/sprite_manifest.json"))
@@ -61,6 +62,9 @@ def main():
         im = Image.new("RGBA", (s["width"], s["height"]))
         for p in s["frames"][i]:
             im.alpha_composite(atlas(p["file"]).crop((p["sx"], p["sy"], p["sx"] + p["w"], p["sy"] + p["h"])), (p["dx"], p["dy"]))
+        sc = s.get("scale", 1.0) or 1.0
+        if sc != 1.0:
+            im = im.resize((round(s["width"] * sc), round(s["height"] * sc)), Image.LANCZOS)
         return im
 
     r = json.load(open(f"{A}/world/rooms/{room}.json"))
@@ -72,7 +76,7 @@ def main():
         s = S[tl["sprite"]]
         c = Image.new("RGBA", (W, H))
         for i in range(len(s["frames"])):
-            c.alpha_composite(frame(tl["sprite"], i), (i * s["width"], max(0, int(tl["y_offset"]))))
+            c.alpha_composite(frame(tl["sprite"], i), (i * round(s["width"] * (s.get("scale", 1.0) or 1.0)), max(0, int(tl["y_offset"]))))
         canv.append(c)
     import numpy as np
     alphas = [np.array(c)[..., 3] for c in canv]
@@ -170,13 +174,36 @@ def main():
             folder = os.path.dirname(files[s["frames"][0][0]["file"]])
             os.makedirs(f"{A}/sprites/{folder}/art", exist_ok=True)
             yo = max(0, int(tl["y_offset"]))
+            # Native frame size: an earlier import may already have scaled the sprite.
+            old_sc = s.get("scale", 1.0) or 1.0
+            W0, H0 = round(s["width"] * old_sc), round(s["height"] * old_sc)
+            sw, sh = max(1, round(W0 * a.scale)), max(1, round(H0 * a.scale))
             for i in range(len(s["frames"])):
-                fr = img.crop((i * s["width"], yo, i * s["width"] + s["width"], yo + s["height"]))
+                fr = img.crop((i * W0, yo, i * W0 + W0, yo + H0))
+                if a.scale != 1.0:
+                    fr = fr.resize((sw, sh), Image.LANCZOS)
                 rel = f"{folder}/art/{tl['sprite']}_{i}.png"
+                # Keep only the 256x256 pieces that have something in them, packed in a
+                # column, so empty air costs no memory on the phone.
+                T = 256
+                pieces = []
+                for ty in range(0, fr.height, T):
+                    for tx in range(0, fr.width, T):
+                        c = fr.crop((tx, ty, min(tx + T, fr.width), min(ty + T, fr.height)))
+                        if c.getchannel("A").getbbox():
+                            pieces.append((tx, ty, c))
+                cols = 8
+                rows = max(1, (len(pieces) + cols - 1) // cols)
+                at = Image.new("RGBA", (cols * T, rows * T))
+                entry = []
+                for k, (tx, ty, c) in enumerate(pieces):
+                    ax, ay = (k % cols) * T, (k // cols) * T
+                    at.paste(c, (ax, ay))
+                    entry.append({"w": c.width, "h": c.height, "dx": tx, "dy": ty, "sx": ax, "sy": ay})
                 if a.colors:
                     # Palette PNG with alpha: the game's loader expands it to RGBA.
-                    fr = fr.quantize(colors=a.colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
-                fr.save(f"{A}/sprites/{rel}", optimize=True)
+                    at = at.quantize(colors=a.colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
+                at.save(f"{A}/sprites/{rel}", optimize=True)
                 if rel in files:
                     fi = files.index(rel)
                 else:
@@ -184,7 +211,12 @@ def main():
                     if mods is not None:
                         mods.append(mod)
                     fi = len(files) - 1
-                s["frames"][i] = [{"file": fi, "w": s["width"], "h": s["height"], "dx": 0, "dy": 0, "sx": 0, "sy": 0}]
+                for e in entry:
+                    e["file"] = fi
+                s["frames"][i] = entry
+            s["width"], s["height"] = sw, sh
+            s["scale"] = W0 / sw
+            s["bbox"] = [0, 0, sw - 1, sh - 1]
         with open(f"{A}/sprites/sprite_manifest.json", "w") as f:
             json.dump(M, f, separators=(",", ":"))
         print("applied: manifest updated")

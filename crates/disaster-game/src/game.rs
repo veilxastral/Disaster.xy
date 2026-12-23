@@ -1439,6 +1439,7 @@ impl Game {
         match Level::new_configured(&*self.io, room, kind, self.match_cfg, self.seed) {
             Ok(mut l) => {
                 l.show_hud = true;
+                l.lang_code = LANGUAGES[self.lang_idx % LANGUAGES.len()].code;
                 self.death_ticks = 0;
                 self.death_choice_done = false;
                 l.equipped_pet = self.progress.equipped_pet;
@@ -5691,7 +5692,16 @@ impl Game {
                     Outcome::ExeWins => 0,
                     Outcome::SurvivorsWin | Outcome::Playing => 1,
                 };
-                if is_tr {
+                // Time ran out with nobody through the escape ring: they lived, they didn't escape.
+                let nobody_escaped = frame == 1
+                    && self.level.as_ref().map(|l| !l.actors.iter().any(|a| !a.kind.is_exe() && a.escaped)).unwrap_or(false);
+                if nobody_escaped {
+                    let (left, right) = if is_tr { ("KURTULANLAR", "HAYATTA KALDI") } else { ("THE SURVIVORS", "SURVIVED") };
+                    let col = pack(110, 250, 155, 255);
+                    out.ui_fill_rect(0, 0, SCREEN_W as i32, 27, pack(14, 5, 8, 245));
+                    self.hd_font.draw_in_rect(out, left, (8, 5, 208, 18), 12.0, TextAlign::Right, col);
+                    self.hd_font.draw_in_rect(out, right, (272, 5, 200, 18), 12.0, TextAlign::Left, col);
+                } else if is_tr {
                     // The bar art has the English title baked in; draw a
                     // Turkish title around the same timer slot instead.
                     let (left, right, col) = match frame {
@@ -5971,7 +5981,7 @@ impl Game {
         }
 
         // Small pill under the timer while Sudden Death lasts.
-        if l.show_hud && l.sudden_death_enabled && l.time_left > 0 && l.time_left <= 120 * 60 && l.sudden_death_banner_timer == 0 && l.escape_banner_timer == 0 {
+        if l.show_hud && l.sudden_death_enabled && l.time_left > 0 && l.time_left <= l.sudden_death_at && l.sudden_death_banner_timer == 0 && l.escape_banner_timer == 0 {
             let pulse = 0.65 + 0.35 * ((l.tick as f32) * 0.08).sin().abs();
             let label = if is_tr { "ANİ ÖLÜM" } else { "SUDDEN DEATH" };
             let pw = 96;

@@ -201,6 +201,15 @@ pub enum Outcome {
     ExeWins,
 }
 
+/// Sudden Death covers the last 2 minutes of a round...
+pub const SUDDEN_DEATH_TICKS: i32 = 120 * 60;
+
+/// ...or the second half of a round of 2 minutes or less, so a short round
+/// still opens with revivals allowed.
+pub fn sudden_death_start(round_ticks: i32) -> i32 {
+    SUDDEN_DEATH_TICKS.min(round_ticks / 2).max(1)
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct MatchConfig {
     pub difficulty: Difficulty,
@@ -508,6 +517,11 @@ pub struct Level {
     pub outcome: Outcome,
     pub end_timer: i32,
     pub player_is_exe: bool,
+    /// Game language code; picks the translated "FIND THE EXIT!!!" banner.
+    pub lang_code: &'static str,
+    /// Sudden Death starts when this many ticks are left: the last 2 minutes,
+    /// or the second half of a round of 2 minutes or less.
+    pub sudden_death_at: i32,
     rng: Rng,
     near: Vec<usize>,
     pub sfx: Vec<&'static str>,
@@ -1228,12 +1242,15 @@ impl Level {
             outcome: Outcome::Playing,
             end_timer: 0,
             player_is_exe,
+            lang_code: "en",
+            sudden_death_at: 0,
             rng,
             near: Vec::with_capacity(64),
             sfx: if has_rewrite { vec!["snd_rewrite_laugh"] } else { Vec::new() },
             kills: 0,
             rings_collected: 0,
         };
+        lvl.sudden_death_at = sudden_death_start(lvl.time_left);
         lvl.snap_camera();
         let (p0x, p0y) = (lvl.actors[0].p.x, lvl.actors[0].p.y);
         if lvl.is_in_interior(p0x, p0y) {
@@ -1702,7 +1719,7 @@ impl Level {
             self.hazards(&mut evs);
             self.update_projectiles(&mut evs);
             // Official TD2DR Sudden Death (triggers at <= 2:00, locks Revival permanently, crimson tension & <60s adrenaline!)
-            if self.sudden_death_enabled && self.time_left > 0 && self.time_left <= 120 * 60 {
+            if self.sudden_death_enabled && self.time_left > 0 && self.time_left <= self.sudden_death_at {
                 if !self.sudden_death_triggered {
                     self.sudden_death_triggered = true;
                     self.sudden_death_banner_timer = 180;
@@ -3658,7 +3675,7 @@ impl Level {
             self.outcome = if escaped_any { Outcome::SurvivorsWin } else { Outcome::ExeWins };
         } else {
             self.time_left -= 1;
-            if self.sudden_death_enabled && self.time_left == 120 * 60 {
+            if self.sudden_death_enabled && self.time_left == self.sudden_death_at {
                 self.sfx.push("snd_suddendeath");
             } else if self.time_left > 0 && self.time_left <= 60 * 10 && self.time_left % 60 == 0 {
                 self.sfx.push("snd_clock");
@@ -4671,7 +4688,10 @@ impl Level {
         // 4. Last-minute Escape / Kill status banner (spr_status)
         if secs_total <= 60 && (self.tick / 15) % 2 == 0 {
             let frame = if self.player_is_exe { 1 } else { 0 };
-            bank.draw(out, "spr_status", frame, 240.0, 38.0, 1.0, 1.0, 255, 0xFFFFFFFF);
+            // English keeps the original art; other languages have their own copy in the same style.
+            let local = format!("spr_status_{}", self.lang_code);
+            let name = if self.lang_code != "en" && bank.has(&local) { local.as_str() } else { "spr_status" };
+            bank.draw(out, name, frame, 240.0, 38.0, 1.0, 1.0, 255, 0xFFFFFFFF);
         }
 
         // 5. Original Rings indicator shifted left of top-right Emoji button (live count so taking damage resets HUD to 0, #5)
@@ -5218,6 +5238,24 @@ mod tests {
     /// A full bot match on every map: nobody may leave the world or end up
     /// with a broken position, and the bots have to actually get around.
     /// Writes a per-map summary to $MAP_REPORT when set (CI publishes it).
+    #[test]
+    fn short_rounds_start_sudden_death_at_half_time_and_banners_exist() {
+        assert_eq!(sudden_death_start(60 * 60), 30 * 60);
+        assert_eq!(sudden_death_start(120 * 60), 60 * 60);
+        assert_eq!(sudden_death_start(180 * 60), 120 * 60);
+        assert_eq!(sudden_death_start(300 * 60), 120 * 60);
+        let io = Rc::new(FsIo(root()));
+        let bank = SpriteBank::load(io.clone()).unwrap();
+        for l in crate::i18n::LANGUAGES.iter() {
+            if l.code != "en" {
+                assert!(bank.has(&format!("spr_status_{}", l.code)), "no status banner for {}", l.code);
+            }
+        }
+        let cfg = MatchConfig { round_seconds: 60, sudden_death: true, difficulty_timers: false, ..Default::default() };
+        let lvl = Level::new_configured(&*io, "room_greenhill", Kind::Tails, cfg, 5).unwrap();
+        assert_eq!(lvl.sudden_death_at, lvl.time_left / 2);
+    }
+
     #[test]
     fn every_exe_bot_hunts_an_idle_player_on_every_map() {
         // The player stands still at spawn as Tails; the bot EXE should find

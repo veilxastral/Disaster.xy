@@ -207,7 +207,7 @@ pub const SUDDEN_DEATH_TICKS: i32 = 120 * 60;
 /// ...or the second half of a round of 2 minutes or less, so a short round
 /// still opens with revivals allowed.
 pub fn sudden_death_start(round_ticks: i32) -> i32 {
-    SUDDEN_DEATH_TICKS.min(round_ticks / 2).max(1)
+    if round_ticks > SUDDEN_DEATH_TICKS { SUDDEN_DEATH_TICKS } else { (round_ticks / 2).max(1) }
 }
 
 #[derive(Clone, Copy, Debug)]

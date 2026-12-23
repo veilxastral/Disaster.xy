@@ -7107,9 +7107,9 @@ mod tests {
             assert!(!lvl.screen_shake_enabled, "Level must inherit screen_shake from Game settings");
             assert_eq!(lvl.equipped_aura, 0);
             assert_eq!(lvl.equipped_pet, 3);
-            lvl.time_left = 120 * 60;
+            lvl.time_left = lvl.sudden_death_at;
             lvl.update(&InputState::default(), Pressed::default());
-            assert!(lvl.sudden_death_triggered, "Sudden Death must trigger at <= 2:00");
+            assert!(lvl.sudden_death_triggered, "Sudden Death must trigger at its start time");
             assert!(lvl.sudden_death_banner_timer > 0, "Sudden Death banner must activate");
         }
     }

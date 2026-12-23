@@ -6190,6 +6190,11 @@ mod tests {
         let playing = g.level.as_ref().map(|l| l.outcome == Outcome::Playing).unwrap_or(false);
         if playing {
             assert!(g.death_choice_pending(), "a dead online player gets the choice");
+            if let Ok(path) = std::env::var("MAP_REPORT") {
+                let mut f = Frame::new();
+                g.render(&mut f);
+                let _ = std::fs::write(std::path::Path::new(&path).with_file_name("results_death_choice.png"), f.to_png());
+            }
             g.tick(&tap_rect(DEATH_WATCH_BTN));
             assert!(!g.death_choice_pending());
             assert_eq!(g.scene, Scene::Play);

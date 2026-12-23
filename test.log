@@ -1,0 +1,196 @@
+[1m[92m   Compiling[0m disaster-core v0.1.0 (/home/runner/work/Disaster.xy/Disaster.xy/crates/disaster-core)
+[1m[92m   Compiling[0m disaster-assets v0.1.0 (/home/runner/work/Disaster.xy/Disaster.xy/crates/disaster-assets)
+[1m[33mwarning[0m[1m: unused import: `crate::ui_pack::UiPack`[0m
+    [1m[94m--> [0mcrates/disaster-game/src/game.rs:3733:21
+     [1m[94m|[0m
+[1m[94m3733[0m [1m[94m|[0m                 use crate::ui_pack::UiPack;
+     [1m[94m|[0m                     [1m[33m^^^^^^^^^^^^^^^^^^^^^^[0m
+     [1m[94m|[0m
+     [1m[94m= [0m[1mnote[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: unused import: `crate::ui_pack::UiPack`[0m
+    [1m[94m--> [0mcrates/disaster-game/src/game.rs:4741:21
+     [1m[94m|[0m
+[1m[94m4741[0m [1m[94m|[0m                 use crate::ui_pack::UiPack;
+     [1m[94m|[0m                     [1m[33m^^^^^^^^^^^^^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: unused import: `pack`[0m
+ [1m[94m--> [0mcrates/disaster-game/src/ui_pack.rs:2:18
+  [1m[94m|[0m
+[1m[94m2[0m [1m[94m|[0m use crate::gfx::{pack, Blit, Frame, Image, SCREEN_W};
+  [1m[94m|[0m                  [1m[33m^^^^[0m
+
+[1m[33mwarning[0m[1m: unused variable: `cur_lang`[0m
+    [1m[94m--> [0mcrates/disaster-game/src/game.rs:4679:21
+     [1m[94m|[0m
+[1m[94m4679[0m [1m[94m|[0m                 let cur_lang = &LANGUAGES[self.lang_idx % LANGUAGES.len()];
+     [1m[94m|[0m                     [1m[33m^^^^^^^^[0m [1m[33mhelp: if this is intentional, prefix it with an underscore: `_cur_lang`[0m
+     [1m[94m|[0m
+     [1m[94m= [0m[1mnote[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: method `draw_map_preview` is never used[0m
+    [1m[94m--> [0mcrates/disaster-game/src/game.rs:3685:8
+     [1m[94m|[0m
+[1m[94m1188[0m [1m[94m|[0m impl Game {
+     [1m[94m|[0m [1m[94m---------[0m [1m[94mmethod in this implementation[0m
+[1m[94m...[0m
+[1m[94m3685[0m [1m[94m|[0m     fn draw_map_preview(&self, out: &mut Frame, room_idx: usize, r: Rect) {
+     [1m[94m|[0m        [1m[33m^^^^^^^^^^^^^^^^[0m
+     [1m[94m|[0m
+     [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m: `disaster-game` (lib) generated 5 warnings (run `cargo fix --lib -p disaster-game` to apply 4 suggestions)
+[1m[92m   Compiling[0m disaster-server v0.1.0 (/home/runner/work/Disaster.xy/Disaster.xy/crates/disaster-server)
+[1m[92m   Compiling[0m disaster-game v0.1.0 (/home/runner/work/Disaster.xy/Disaster.xy/crates/disaster-game)
+[1m[33mwarning[0m: `disaster-game` (lib test) generated 5 warnings (5 duplicates)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 24.60s
+[1m[92m     Running[0m unittests src/lib.rs (target/release/build/disaster-assets/56075372c0862e90/out/disaster_assets-56075372c0862e90)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/main.rs (target/release/build/disaster-assets/83884644ae8ea051/out/disaster_assets-83884644ae8ea051)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/bin/pack_world.rs (target/release/build/disaster-assets/b0cffabee5b46e00/out/pack_world-b0cffabee5b46e00)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/lib.rs (target/release/build/disaster-core/ecce79b4e7372b8d/out/disaster_core-ecce79b4e7372b8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/bin/sim_test.rs (target/release/build/disaster-core/56b1c5eee819069d/out/sim_test-56b1c5eee819069d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/lib.rs (target/release/build/disaster-game/4da1af6611230256/out/disaster-4da1af6611230256)
+
+running 67 tests
+test actor::tests::cream_dash_modifies_and_restores_speed ... ok
+test actor::tests::death_when_hp_depleted ... ok
+test actor::tests::exe_attack_invisibility_cycle ... ok
+test actor::tests::gravity_pulls_actor_down_and_clamps ... ok
+test actor::tests::rng_is_deterministic_and_bounded ... ok
+test actor::tests::shield_absorbs_damage_and_sally_shield_breaks ... ok
+test actor::tests::tails_flight_has_cooldown_and_limits ... ok
+test audio::tests::opus_stream_loop_wraps ... ok
+test audio::tests::rejects_garbage ... ok
+test audio::tests::resampler_matches_device_rate ... ok
+test char_info::tests::every_character_has_abilities_with_text ... ok
+test characters::tests::sprite_fallback_chain ... ok
+test characters::tests::stats_match_gml_constants ... ok
+test audio::tests::music_loops_and_mixer_outputs_signal ... ok
+test game::tests::all_screens_render_content ... ok
+test game::tests::character_select_swap_dots_and_info_page ... ok
+test game::tests::controls_editor_sliders_follow_the_finger ... ok
+test game::tests::joystick_keeps_control_when_dragged_outside_circle ... ok
+test game::tests::every_character_sprite_set_and_showcase_exists ... ok
+test game::tests::modern_flows_maps_confirm_chars_name_language_search_work ... ok
+test game::tests::online_room_is_set_up_like_offline_and_the_host_runs_it ... ok
+test game::tests::quick_tap_on_the_menu_button_counts ... ok
+test game::tests::online_death_offers_watch_or_back_to_room ... ok
+test game::tests::rewrite_full_verification ... ok
+test game::tests::timed_out_results_say_survived_not_escaped ... ok
+test game::tests::update11_full_verification ... ok
+test game::tests::update15_exact_blueprint_verification ... ok
+test game::tests::update16_hd_full_verification ... ok
+test gfx::tests::blit_alpha_blend_and_transparent ... ok
+test gfx::tests::blit_mirror_swaps_columns ... ok
+test gfx::tests::blit_opaque_and_clip ... ok
+test gfx::tests::inverse_and_png_roundtrip ... ok
+test gfx::tests::scale_doubles_size ... ok
+test i18n::tests::fifty_languages_loaded_and_locale_detection_works ... ok
+test level::tests::all_21_maps_have_valid_music_in_soundbank ... ok
+test game::tests::update17_fullscreen_gifs_icons_verification ... ok
+test level::tests::at_least_a_dozen_playable_maps ... ok
+test level::tests::custom_match_config_spawns_up_to_8_survivors ... ok
+test level::tests::deserttown_interior_trigger_fades_exterior ... ok
+test level::tests::eggman_electroshield_stuns_exe ... ok
+test level::tests::escape_ring_activates_and_survivor_escapes ... ok
+test level::tests::all_characters_play_every_ability_without_panics ... ok
+test level::tests::every_character_plays_and_uses_all_abilities_on_every_map ... ok
+test level::tests::every_playable_map_loads_renders_and_simulates ... ok
+test level::tests::exe_destroys_golden_rings ... ok
+test level::tests::exe_hunts_idle_survivor_and_wins ... ok
+test level::tests::exe_melee_attack_damages_and_kills_nearby_survivor ... ok
+test audio::tests::music_decodes_continuously_without_dropouts ... ok
+test level::tests::imported_map_art_draws_at_full_size ... ok
+test level::tests::lava_and_spikes_deal_damage ... ok
+test level::tests::moving_background_draws_in_place_of_back_layers ... ok
+test level::tests::shields_traps_clones_and_blackrings_work_and_render ... ok
+test level::tests::short_rounds_start_sudden_death_at_half_time_and_banners_exist ... ok
+test level::tests::spin_ball_combat_and_rebound ... ok
+test level::tests::survivor_wins_when_timer_expires ... ok
+test level::tests::trace_stuck_hunters ... ok
+test level::tests::update8_mechanics_and_visual_snapshots ... ok
+test online::tests::eight_players_lock_with_one_repeat ... ok
+test online::tests::every_character_is_locked_once ... ok
+test online::tests::ready_needs_two_players_and_everyone_ready ... ok
+test online::tests::room_caps_at_eight_players_plus_two_watchers ... ok
+test online::tests::room_names_are_checked ... ok
+test online::tests::search_and_filters ... ok
+test online::tests::spectator_watches_bots_play ... ok
+test level::tests::full_bot_match_on_every_map ... ok
+test level::tests::every_exe_bot_hunts_an_idle_player_on_every_map ... ok
+test audio::tests::every_sound_parses_and_decodes_first_packets has been running for over 60 seconds
+test audio::tests::every_sound_parses_and_decodes_first_packets ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 68.34s
+
+[1m[92m     Running[0m unittests src/bin/headless.rs (target/release/build/disaster-game/1fb6b843ef80eefd/out/headless-1fb6b843ef80eefd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/bin/perf_bench.rs (target/release/build/disaster-game/410148886dc7d429/out/perf_bench-410148886dc7d429)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/bin/ui_capture.rs (target/release/build/disaster-game/116f44e639e4c7b4/out/ui_capture-116f44e639e4c7b4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m     Running[0m unittests src/main.rs (target/release/build/disaster-server/20119df5939fb10e/out/disaster_server-20119df5939fb10e)
+
+running 4 tests
+test rooms::tests::password_lock_filter_and_host_handover ... ok
+test rooms::tests::eight_players_two_watchers_then_hidden ... ok
+test rooms::tests::default_name_and_check ... ok
+test tests::json_flow ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m disaster_assets
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+[1m[92m   Doc-tests[0m disaster_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m disaster
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

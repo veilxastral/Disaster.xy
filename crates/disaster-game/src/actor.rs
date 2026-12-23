@@ -1674,6 +1674,11 @@ pub struct Ai {
     pub goal_stall: u16,
     /// Waypoints the bot couldn't get past; routes avoid them until each timer runs out.
     pub avoid_wps: [(f32, f32, u16); 3],
+    /// Times the bot rerouted without reaching the same goal; after two it picks
+    /// another target for a while (`give_up` and its timer).
+    pub goal_fails: u8,
+    pub give_up: Option<(f32, f32)>,
+    pub give_up_timer: u16,
 }
 
 impl Ai {
@@ -1685,6 +1690,10 @@ impl Ai {
         if self.roam_timer > 0 { self.roam_timer -= 1; }
         for a in self.avoid_wps.iter_mut() {
             if a.2 > 0 { a.2 -= 1; }
+        }
+        if self.give_up_timer > 0 {
+            self.give_up_timer -= 1;
+            if self.give_up_timer == 0 { self.give_up = None; }
         }
     }
 
@@ -1795,6 +1804,9 @@ impl Ai {
         // is on for 10 s. Up to three such waypoints at once.
         let goal_d = dx_direct.hypot(dy_direct);
         if (goal.x - self.goal_ref.0).hypot(goal.y - self.goal_ref.1) > 120.0 || goal_d + 24.0 < self.goal_best {
+            if (goal.x - self.goal_ref.0).hypot(goal.y - self.goal_ref.1) > 120.0 {
+                self.goal_fails = 0;
+            }
             self.goal_ref = (goal.x, goal.y);
             self.goal_best = goal_d;
             self.goal_stall = 0;
@@ -1808,6 +1820,12 @@ impl Ai {
                 self.goal_stall = 0;
                 self.goal_best = goal_d;
                 self.nav_cd = 0;
+                self.goal_fails = self.goal_fails.saturating_add(1);
+                if self.goal_fails >= 2 {
+                    self.give_up = Some((goal.x, goal.y));
+                    self.give_up_timer = 900;
+                    self.goal_fails = 0;
+                }
             }
         }
         if self.nav_cd == 0 || reached_wp {

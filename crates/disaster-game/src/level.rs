@@ -1546,8 +1546,13 @@ impl Level {
                         })
                         .map(|p| Target { x: p.1, y: p.2 })
                         .min_by(|a, b| {
-                            let da = (a.x - me.p.x).hypot(a.y - me.p.y);
-                            let db = (b.x - me.p.x).hypot(b.y - me.p.y);
+                            // A target the bot couldn't reach a moment ago counts as far away.
+                            let far = |t: &Target| match self.ais[i].give_up {
+                                Some((gx, gy)) if (t.x - gx).hypot(t.y - gy) < 200.0 => 100_000.0,
+                                _ => 0.0,
+                            };
+                            let da = (a.x - me.p.x).hypot(a.y - me.p.y) + far(a);
+                            let db = (b.x - me.p.x).hypot(b.y - me.p.y) + far(b);
                             da.partial_cmp(&db).unwrap()
                         });
                     let was_taunting = self.ais[i].taunt_timer > 0;

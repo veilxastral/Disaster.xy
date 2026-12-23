@@ -91,8 +91,20 @@ jobs:
           mkdir -p out
           D=run-${GITHUB_RUN_NUMBER}
           mkdir -p "/tmp/$D"
-          for f in out/*.png; do [ -e "$f" ] || continue
-            ffmpeg -v error -y -i "$f" -vf "scale='min(960,iw)':-2" -q:v 3 "/tmp/$D/$(basename "${f%.png}").jpg"; done
+          python3 -m pip install -q pillow || pip install -q pillow
+          python3 - "$D" <<'PY'
+          import glob, os, sys
+          from PIL import Image
+          d = "/tmp/" + sys.argv[1]
+          for f in sorted(glob.glob("out/*.png")):
+              try:
+                  im = Image.open(f).convert("RGB")
+                  if im.width > 960:
+                      im = im.resize((960, round(im.height * 960 / im.width)), Image.LANCZOS)
+                  im.save(os.path.join(d, os.path.basename(f)[:-4] + ".jpg"), quality=88)
+              except Exception as e:
+                  print("skip", f, e)
+          PY
           cp out/*.mp4 out/*.txt out/*.log "/tmp/$D/" 2>/dev/null || true
           cp emu_android.txt apk_tag.txt "/tmp/$D/" 2>/dev/null || true
           echo "commit ${GITHUB_SHA} apk ${APK} steps ${STEPS}" > "/tmp/$D/run.txt"

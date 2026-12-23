@@ -5257,6 +5257,34 @@ mod tests {
     }
 
     #[test]
+    fn trace_stuck_hunters() {
+        // Where the hunters that hurt nobody end up (report only).
+        let io = Rc::new(FsIo(root()));
+        let mut rep = String::new();
+        for (room, k) in [("room_deserttown", Kind::Exe), ("room_deserttown", Kind::Exetior), ("room_deserttown", Kind::Rewrite), ("room_ravinemist", Kind::Exetior)] {
+            let cfg = MatchConfig { difficulty: Difficulty::Medium, survivor_count: 4, exe_kind: Some(k), round_seconds: 120, ..Default::default() };
+            let mut lvl = Level::new_configured(&*io, room, Kind::Tails, cfg, 4242).unwrap();
+            let ei = lvl.actors.iter().position(|a| a.kind.is_exe()).unwrap();
+            rep.push_str(&format!("== {} {:?} size {:.0}x{:.0}\n", room, k, lvl.width, lvl.height));
+            for t in 0..60 * 60 {
+                lvl.update(&InputState::default(), Pressed::default());
+                if t % 90 == 0 {
+                    let e = &lvl.actors[ei];
+                    let ai = &lvl.ais[ei];
+                    let surv: Vec<String> = lvl.actors.iter().filter(|a| !a.kind.is_exe()).map(|a| format!("({:.0},{:.0}{})", a.p.x, a.p.y, if a.alive() { "" } else { " x" })).collect();
+                    rep.push_str(&format!(
+                        "t{:>4} exe ({:.0},{:.0}) g{} xs{:.1} ys{:.1} dir{} wp{:?} stuck{} | {}\n",
+                        t / 60, e.p.x, e.p.y, e.p.is_grounded as u8, e.p.xspd, e.p.yspd, ai.dir, ai.nav_wp.map(|w| (w.0 as i32, w.1 as i32, w.2)), ai.stuck, surv.join(" ")
+                    ));
+                }
+            }
+        }
+        if let Ok(path) = std::env::var("MAP_REPORT") {
+            let _ = std::fs::write(std::path::Path::new(&path).with_file_name("exe_trace.log"), &rep);
+        }
+    }
+
+    #[test]
     fn every_exe_bot_hunts_an_idle_player_on_every_map() {
         // The player stands still at spawn as Tails; the bot EXE should find
         // someone. Report only: lists map/EXE pairs where the hunter did nothing.

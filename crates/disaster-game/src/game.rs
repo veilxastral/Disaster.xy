@@ -5954,7 +5954,11 @@ impl Game {
             band(out, 38, 54, ease(t / 22.0), fade, th::PRIMARY, &name, &sub, 1.0 - ease(t / 18.0));
         }
 
-        if l.sudden_death_banner_timer > 0 {
+        // Short rounds start inside Sudden Death: wait for the intro to go so
+        // the two bands never sit on top of each other.
+        let intro_up = l.outcome == crate::level::Outcome::Playing && l.tick < 100;
+        if intro_up {
+        } else if l.sudden_death_banner_timer > 0 {
             let t = (180 - l.sudden_death_banner_timer as i32) as f32;
             let fade = if l.sudden_death_banner_timer < 30 { l.sudden_death_banner_timer as f32 / 30.0 } else { ease(t / 12.0) };
             let (title, sub) = if is_tr { ("ANİ ÖLÜM", "Artık kimse diriltilemez") } else { ("SUDDEN DEATH", "Nobody can be revived now") };

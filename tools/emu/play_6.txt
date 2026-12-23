@@ -1,0 +1,71 @@
+# Run 6 (fixed build, Turkish): short-round intro banners, leaving a match, online rounds until the death choice shows
+clear
+launch
+wait 8
+tap 173 115
+wait 4
+tap 124 148
+wait 2
+tap 172 245
+wait 1.2
+tap 276 97
+tap 276 97
+tap 276 97
+tap 276 97
+tap 276 97
+tap 240 220
+wait 1
+tap 308 245
+wait 2.5
+tap 240 246
+burst intro_banners 10 0.5
+burst later_banners 4 1
+note leave the match: pause, then exit twice
+tap 19 17
+wait 1
+tap 240 186
+wait 0.5
+shot exit_asks_again
+tap 240 186
+wait 2.5
+shot after_exit
+tap 25 14
+wait 2
+tap 25 14
+wait 2
+shot mode_select
+tap 356 224
+wait 2
+tap 124 251
+wait 1.5
+tap 240 247
+wait 2
+tap 135 251
+wait 0.5
+tap 135 251
+wait 0.5
+tap 135 251
+wait 0.8
+tap 358 251
+wait 3
+shot round1_lock
+tap 326 251
+wait 2
+burst round1 36 5
+tap 184 151
+wait 1.5
+shot round1_after_choice
+burst round1_tail 6 5
+tap 304 248
+wait 3
+shot back_in_room
+tap 358 251
+wait 3
+shot round2_lock
+tap 326 251
+wait 2
+burst round2 36 5
+tap 184 151
+wait 1.5
+shot round2_after_choice
+burst round2_tail 6 5

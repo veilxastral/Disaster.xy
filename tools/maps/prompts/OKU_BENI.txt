@@ -1,0 +1,57 @@
+The Disaster - haritalar için yeni görseller (Google Flow)
+
+Bu zipte 20 haritanın hepsi var. Her klasörde dosyalar sırayla numaralı:
+  1_harita.png (uzun haritalarda 1_harita_parca1, parca2...)  + yanında aynı adla _prompt.txt
+  Desert Town'da ayrıca 2_harita_ic.png: binaların içi (içeri girince görünen kısım)
+  sonra arkaplan.png + prompt: haritanın arkasında duran resim, 16:9
+  en sonda video_prompt.txt: arka planı hareketli yapmak için
+  BILGI.txt: görsellerin ölçüsü ve oranı
+Toplam: 29 harita görseli, 20 arka plan, 20 video.
+
+Harita görselinde renkli her yer zemin, duvar ya da platform. Düz pembe (magenta, #FF00FF) yerler boşluk.
+Yerleşim aynı kalacak: yeni görselde kenarlar, basamaklar ve delikler aynı yerde olmalı.
+
+HER HARİTA İÇİN SIRA
+
+1) Harita (Nano Banana 3)
+   - Flow'da modeli Nano Banana 3 seç. Mümkünse 2K üret, değilse 1K.
+   - Harita görselini prompt kutusuna ekle, yanındaki prompt dosyasının içeriğini yapıştır.
+   - Çıkan görselin oranı BILGI.txt'deki oranla aynı olmalı (örnek 4608x1664 = 2,77).
+     Oran farklıysa ya da bir platform kaymışsa yeniden üret.
+   - Boş (pembe) alanlara bir şey boyarsa sorun değil: oyuna koyarken eski zeminin şekliyle ben kesiyorum.
+     Önemli olan zeminin kenarlarının yerinde kalması.
+   - Parçalı haritalarda önce parça 1'i üret. Parça 2 için hem parça 2 referansını hem senin
+     ürettiğin parça 1'i ekle; prompt bunu istiyor, böylece parçaların renk ve stili aynı kalıyor.
+
+2) Arka plan (Nano Banana 3)
+   - arkaplan.png'yi ekle, arkaplan_prompt.txt'yi yapıştır, oran 16:9.
+
+3) Hareketli arka plan (video)
+   - Flow'da Video > Frames. Model: Veo 3.1 Lite. Oran 16:9, süre 8 saniye.
+   - Başlangıç karesine VE bitiş karesine 2. adımda ürettiğin arka planı koy, video_prompt.txt'yi yapıştır.
+     Başlangıç ve bitiş aynı olunca video kesintisiz döngü olur.
+   - Omni Flash 1.2 de video yapıyor, ama Flow'un yardım sayfasında başlangıç ve bitiş karesi
+     seçeneği sadece Veo 3.1 Lite için yazıyor.
+
+4) İndir ve gönder
+   - Görselleri en yüksek çözünürlükle indir (2K yükseltme), videoyu MP4 olarak.
+   - Sohbete gönderirken haritanın adını yaz (örnek: "Hill parça 2"). Oyuna ben yerleştiriyorum.
+
+OYUNDA NE OLACAK
+   - Harita görseli eski zeminin şekliyle kesilip oyuna giriyor; çarpışma aynı kalıyor.
+   - Hareketli tuzaklar ve eşyalar bu görsellerde yok, şimdilik eski halleriyle kalıyor.
+   - Video: 8 saniyeden 24 kare alıyorum, kareler arası yumuşak geçiş var. Arka plan ekrandan biraz
+     büyük çiziliyor ve kamerayla yavaşça kayıyor. Sis gibi önde duran katmanlar aynı kalıyor.
+   - Karakterler değişmiyor, orijinalleri kalıyor.
+   - ornek_kesim_Hide_And_Seek_2.jpg: senin ürettiğin Hide And Seek 2 görseli oyuna yerleşmiş hali (üstte eski, altta yeni).
+   - Torture Cave: kayada yüz olursa taş oyma yüz olmalı, gerçek bir insan fotoğrafı değil.
+
+FLOW'DA BİLİNMESİ GEREKEN (Google yardım sayfası, Aralık 2026)
+   - Nano Banana 3: 1K ve 2K üretim, en fazla 14 referans görsel. Ücretsiz planda günde 20 görsel (1K),
+     2K sadece ücretli planlarda (Plus/Pro günde 75).
+   - Veo 3.1 Lite: 16:9 ya da 9:16, 4, 6 veya 8 saniye, başlangıç ve bitiş karesi var.
+   - Uygulamada bir ad ya da seçenek farklı görünürse bana yaz.
+
+İLK DENEME
+   Hide And Seek 2: haritasını zaten ürettin, o yüzden önce bunun arka planını ve videosunu yap.
+   Böylece harita, arka plan ve video oyunda birlikte denenmiş olur. Sonra Hill (3 parça) ile parçalı haritayı dene.

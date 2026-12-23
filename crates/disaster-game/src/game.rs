@@ -554,8 +554,8 @@ pub const LOB_SPEC_BTN: Rect = (152, 238, 84, 26);
 pub const LOB_SPEC_BTN_WIDE: Rect = (12, 238, 224, 26);
 pub const LOB_READY_BTN: Rect = (248, 238, 220, 26);
 /// The host switches the room's map with these, on the map banner.
-pub const LOB_MAP_PREV: Rect = (16, 48, 24, 34);
-pub const LOB_MAP_NEXT: Rect = (208, 48, 24, 34);
+pub const LOB_MAP_PREV: Rect = (16, 40, 24, 30);
+pub const LOB_MAP_NEXT: Rect = (208, 40, 24, 30);
 /// The box that opens on a tap on another player.
 pub const LOB_MENU_PANEL: Rect = (150, 54, 180, 162);
 fn lob_menu_btn(i: usize) -> Rect {
@@ -4055,14 +4055,16 @@ impl Game {
                         format!("Tur süresi {} dk", ONLINE_ROUND_SECS / 60),
                         format!("Botlar: {}", difficulty_title(ONLINE_BOT_DIFFICULTY, true)),
                         format!("+{} izleyici yeri", SPECTATOR_SLOTS),
-                        format!("Harita odada seçilir · Sunucu: {}", o.region().name_tr),
+                        "Harita odada seçilir".to_string(),
+                        format!("Sunucu: {}", o.region().name_tr),
                     ]
                 } else {
                     [
                         format!("Rounds last {} min", ONLINE_ROUND_SECS / 60),
                         format!("Bots: {}", difficulty_title(ONLINE_BOT_DIFFICULTY, false)),
                         format!("+{} places to watch", SPECTATOR_SLOTS),
-                        format!("Map chosen in the room · Server: {}", o.region().name_en),
+                        "Map is chosen in the room".to_string(),
+                        format!("Server: {}", o.region().name_en),
                     ]
                 };
                 for (i, l) in lines.iter().enumerate() {
@@ -4100,7 +4102,11 @@ impl Game {
                     (false, true) => "Herkese açık",
                     (false, false) => "Open to all",
                 };
-                let info = if is_tr { format!("Tur {} dk  ·  {}", mins, access) } else { format!("{} min rounds  ·  {}", mins, access) };
+                let info = if is_tr {
+                    format!("Tur {} dk · {} · Botlar: {}", mins, access, difficulty_title(ONLINE_BOT_DIFFICULTY, true))
+                } else {
+                    format!("{} min rounds · {} · Bots: {}", mins, access, difficulty_title(ONLINE_BOT_DIFFICULTY, false))
+                };
                 f.draw_in_rect(out, &info, (12, 97, 210, 13), t::T_SMALL, TextAlign::Left, t::TEXT_DIM);
                 if self.online.active_private {
                     Self::draw_ui_icon(out, &self.icon_lock, 230, 103, 10);
@@ -4114,17 +4120,15 @@ impl Game {
                 };
                 let rules = if is_tr {
                     format!(
-                        "Şeytanlaşma {}  ·  Kırmızı yüzük {}  ·  Botlar {}",
+                        "Şeytanlaşma {} · Kırmızı yüzük {}",
                         on_off(self.online.active_demonization, true),
-                        on_off(self.online.active_red_rings, true),
-                        difficulty_title(ONLINE_BOT_DIFFICULTY, true)
+                        on_off(self.online.active_red_rings, true)
                     )
                 } else {
                     format!(
-                        "Demonization {}  ·  Red rings {}  ·  Bots {}",
+                        "Demonization {} · Red rings {}",
                         on_off(self.online.active_demonization, false),
-                        on_off(self.online.active_red_rings, false),
-                        difficulty_title(ONLINE_BOT_DIFFICULTY, false)
+                        on_off(self.online.active_red_rings, false)
                     )
                 };
                 f.draw_in_rect(out, &rules, (12, 109, 224, 13), t::T_SMALL, TextAlign::Left, t::TEXT_MUTED);
@@ -4985,7 +4989,7 @@ impl Game {
                         out.ui_fill_rect(122, 104, 172, 152, pack(22, 8, 13, 240));
                         out.ui_fill_rect(123, 105, 170, 2, pack(235, 52, 68, 235));
                         out.ui_rect_outline(122, 104, 172, 152, pack(175, 40, 56, 235));
-                        let badge = format!("{}/{} | REMAKE DEMO", idx + 1, n);
+                        let badge = format!("{} | {}/{}", crate::ui::theme::upper(cur_t, is_tr), idx + 1, n);
                         self.hd_font.draw_in_rect(out, &badge, (128, 110, 160, 12), 7.2, TextAlign::Left, pack(160, 244, 255, 255));
                         out.ui_fill_rect(128, 124, 160, 1, pack(155, 36, 50, 210));
                         let joined = if is_tr { entry.lines_tr.join(" ") } else { entry.lines_en.join(" ") };

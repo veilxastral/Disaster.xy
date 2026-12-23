@@ -145,7 +145,9 @@ public class MainActivity extends NativeActivity {
                 | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         if (initial != null) {
             input.setText(initial);
-            input.setSelection(input.getText().length());
+            // Whole text selected: typing replaces it, a tap puts the cursor anywhere.
+            input.setSelectAllOnFocus(true);
+            input.selectAll();
         }
         root.addView(input, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -199,7 +201,9 @@ public class MainActivity extends NativeActivity {
         input.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                        && event.getAction() == KeyEvent.ACTION_DOWN;
+                if (actionId == EditorInfo.IME_ACTION_DONE || enter) {
                     finishTextInput("1" + input.getText().toString());
                     dialog.dismiss();
                     return true;

@@ -1,0 +1,125 @@
+# Run 5 (fixed build, Turkish): name dialog, how-to badge, offline EXE match with pause, online room with bots to the death choice
+clear
+launch
+wait 8
+shot menu
+tap 415 22
+wait 1.5
+tap 57 190
+wait 0.8
+tap 294 99
+wait 2.5
+shot name_dialog_selected
+text Astral
+wait 0.6
+key ENTER
+wait 1.5
+shot name_after_enter
+tap 25 14
+wait 1.5
+shot menu_with_name
+tap 453 22
+wait 1.5
+tap 57 102
+wait 0.8
+shot about_howto_badge
+tap 25 14
+wait 1.5
+note offline: 1 vs 1, play as EXE
+tap 173 115
+wait 4
+tap 124 148
+wait 2
+tap 172 245
+wait 1.2
+tap 276 65
+tap 276 65
+tap 276 65
+tap 276 97
+tap 276 97
+tap 276 97
+tap 276 97
+tap 276 97
+wait 0.5
+shot settings_1v1
+tap 240 220
+wait 1.2
+tap 308 245
+wait 2.5
+tap 426 16
+wait 1
+shot char_select_exe
+tap 240 246
+burst exe_match_start 4 1.5
+note pause with one quick tap on the menu button
+tap 19 17
+wait 1
+shot pause_menu
+tap 240 102
+wait 1
+shot resumed
+note hunt: run right and attack
+hold 100 187 3000
+tap 378 221
+tap 416 171
+wait 0.5
+shot exe_attack
+hold 36 187 3000
+tap 416 171
+rec exe_play 12
+burst exe_wait 8 6
+wait 8
+shot exe_results
+burst exe_results_b 2 2
+note results: Character button
+tap 373 248
+wait 2.5
+shot results_to_character
+tap 25 14
+wait 2
+shot char_back
+tap 25 14
+wait 2
+shot back_again
+tap 25 14
+wait 2
+tap 25 14
+wait 2
+shot menu_again
+note online room with bots
+tap 173 115
+wait 4
+tap 356 224
+wait 2
+tap 124 251
+wait 1.5
+shot create_room
+tap 240 247
+wait 2
+shot room_lobby
+tap 220 55
+wait 0.8
+tap 135 251
+wait 0.5
+tap 135 251
+wait 0.5
+tap 135 251
+wait 0.8
+shot room_with_bots
+tap 358 251
+wait 3
+burst char_lock 3 1.5
+tap 326 251
+wait 2
+shot after_lock
+burst online_match 4 3
+note wait for death, then the choice
+burst online_match_later 16 5
+shot online_choice
+tap 184 151
+wait 2
+shot after_watch
+burst online_tail 4 5
+tap 420 226
+wait 2
+shot back_to_room_from_watching

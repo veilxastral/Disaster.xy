@@ -1528,6 +1528,12 @@ impl NavGraph {
 
     /// BFS shortest path returning immediate next waypoint `(x, y, edge_kind)` toward `(gx, gy)`.
     pub fn next_step(&self, fx: f32, fy: f32, gx: f32, gy: f32) -> Option<(f32, f32, NavEdgeKind)> {
+        self.next_step_avoiding(fx, fy, gx, gy, &[])
+    }
+
+    /// Like `next_step`, but never routes through the node nearest `avoid`
+    /// (a waypoint the bot kept failing to reach).
+    pub fn next_step_avoiding(&self, fx: f32, fy: f32, gx: f32, gy: f32, avoid: &[(f32, f32)]) -> Option<(f32, f32, NavEdgeKind)> {
         let n = self.nodes.len();
         if n == 0 {
             return None;
@@ -1542,6 +1548,14 @@ impl NavGraph {
         let mut queue = std::collections::VecDeque::with_capacity(64);
         prev[start] = start as u16;
         queue.push_back(start);
+        for &(ax, ay) in avoid {
+            if let Some(bad) = self.nearest_node(ax, ay) {
+                if bad != start && bad != goal {
+                    // Mark as visited so the search goes round it.
+                    prev[bad] = start as u16;
+                }
+            }
+        }
 
         let mut best_closest = start;
         let mut best_dist2 = {
@@ -1654,6 +1668,12 @@ pub struct Ai {
     pub taunt_timer: u16,
     /// Cooldown after taunting so EXE moves on to hunt other survivors
     pub ignore_hide_cd: u16,
+    /// Closest the bot has come to its goal (and where that goal was), and ticks since that last improved.
+    pub goal_best: f32,
+    pub goal_ref: (f32, f32),
+    pub goal_stall: u16,
+    /// Waypoints the bot couldn't get past; routes avoid them until each timer runs out.
+    pub avoid_wps: [(f32, f32, u16); 3],
 }
 
 impl Ai {
@@ -1663,6 +1683,9 @@ impl Ai {
         if self.ignore_hide_cd > 0 { self.ignore_hide_cd -= 1; }
         if self.nav_cd > 0 { self.nav_cd -= 1; }
         if self.roam_timer > 0 { self.roam_timer -= 1; }
+        for a in self.avoid_wps.iter_mut() {
+            if a.2 > 0 { a.2 -= 1; }
+        }
     }
 
     /// Returns true if moving in `dir` (-1/+1) leads into a pit/cliff with no floor below within 160px.
@@ -1766,8 +1789,37 @@ impl Ai {
             .nav_wp
             .map(|(wx, wy, _)| (wx - me.p.x).hypot(wy - me.p.y) < 42.0)
             .unwrap_or(true);
+        // A bot can move all the time without getting any closer (a drop that isn't
+        // really open, a ledge it can't make, two waypoints it bounces between):
+        // after 4 s with no progress toward the goal, route round the waypoint it
+        // is on for 10 s. Up to three such waypoints at once.
+        let goal_d = dx_direct.hypot(dy_direct);
+        if (goal.x - self.goal_ref.0).hypot(goal.y - self.goal_ref.1) > 120.0 || goal_d + 24.0 < self.goal_best {
+            self.goal_ref = (goal.x, goal.y);
+            self.goal_best = goal_d;
+            self.goal_stall = 0;
+        } else {
+            self.goal_stall = self.goal_stall.saturating_add(1);
+            if self.goal_stall >= 240 {
+                if let Some((wx, wy, _)) = self.nav_wp {
+                    let slot = self.avoid_wps.iter().position(|a| a.2 == 0).unwrap_or(0);
+                    self.avoid_wps[slot] = (wx, wy, 600);
+                }
+                self.goal_stall = 0;
+                self.goal_best = goal_d;
+                self.nav_cd = 0;
+            }
+        }
         if self.nav_cd == 0 || reached_wp {
-            self.nav_wp = nav.next_step(me.p.x, me.p.y, goal.x, goal.y);
+            let mut avoid = [(0.0f32, 0.0f32); 3];
+            let mut na = 0;
+            for a in self.avoid_wps.iter() {
+                if a.2 > 0 {
+                    avoid[na] = (a.0, a.1);
+                    na += 1;
+                }
+            }
+            self.nav_wp = nav.next_step_avoiding(me.p.x, me.p.y, goal.x, goal.y, &avoid[..na]);
             self.nav_cd = 14;
         }
         if let Some((wx, wy, kind)) = self.nav_wp {

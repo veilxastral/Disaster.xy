@@ -1,5 +1,15 @@
 # The Disaster sunucu kurulumu (77.216.133.227)
 
+En kolay yol: `Disaster_Server.py` (yalnızca Python, Rust gerekmez). Önce `kontrol` (hiçbir şeyi değiştirmez), sonra `kur` (her adımda sorar):
+
+```sh
+curl -fsSL -o Disaster_Server.py https://raw.githubusercontent.com/veilxastral/Disaster.xy/main/server/Disaster_Server.py
+python3 Disaster_Server.py kontrol
+python3 Disaster_Server.py kur
+```
+
+Aşağıdaki el ile kurulum aynı şeyi adım adım yapar.
+
 İki parça var. İkisi de diğer projelere dokunmaz:
 
 | Parça | Nerede | Port |

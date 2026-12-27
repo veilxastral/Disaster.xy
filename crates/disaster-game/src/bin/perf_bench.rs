@@ -20,6 +20,11 @@ fn main() {
     let assets = PathBuf::from(args.get(1).expect("assets dir"));
     let frames: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(600);
     let mut g = Game::new(Rc::new(FsIo(assets))).expect("game");
+    // Third argument "low" draws the match at the old 480x270 (Low graphics quality).
+    if args.get(3).map(|s| s == "low").unwrap_or(false) {
+        g.graphics_quality = disaster::gfx::GraphicsQuality::Low;
+    }
+    println!("world scale {}", g.world_scale());
     let mut f = Frame::new();
     g.match_cfg.survivor_count = 7;
     let rooms = g.rooms.clone();

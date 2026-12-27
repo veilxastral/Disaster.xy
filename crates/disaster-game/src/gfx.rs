@@ -136,15 +136,35 @@ pub struct Frame {
     /// When true (the default), every `ui_*` rectangle is snapped to the
     /// shared colour tokens in `ui::theme` and gets softly rounded corners.
     pub themed: bool,
+    /// World scale: when above 1 the frame has `k` physical pixels per logical
+    /// pixel and every drawing call takes logical (480x270) coordinates, so a
+    /// match can be drawn sharper without changing any game code.
+    pub k: i32,
 }
 
 impl Frame {
     pub fn new() -> Frame {
-        Frame { w: SCREEN_W, h: SCREEN_H, px: vec![0xFF000000; SCREEN_W * SCREEN_H], themed: true }
+        Frame { w: SCREEN_W, h: SCREEN_H, px: vec![0xFF000000; SCREEN_W * SCREEN_H], themed: true, k: 1 }
     }
 
     pub fn new_sized(w: usize, h: usize) -> Frame {
-        Frame { w, h, px: vec![0xFF000000; w * h], themed: true }
+        Frame { w, h, px: vec![0xFF000000; w * h], themed: true, k: 1 }
+    }
+
+    /// Logical size (what drawing code sees).
+    #[inline]
+    pub fn lw(&self) -> usize {
+        self.w / self.k.max(1) as usize
+    }
+    #[inline]
+    pub fn lh(&self) -> usize {
+        self.h / self.k.max(1) as usize
+    }
+
+    #[inline]
+    fn kb(&self, b: &Blit) -> Blit {
+        let k = self.k as f32;
+        Blit { dx: b.dx * k, dy: b.dy * k, xs: b.xs * k, ys: b.ys * k, ..*b }
     }
 
     pub fn ensure_size(&mut self, w: usize, h: usize) {
@@ -157,7 +177,7 @@ impl Frame {
 
     #[inline]
     pub fn ui_scale(&self) -> i32 {
-        (self.w / SCREEN_W).max(1) as i32
+        ((self.w / SCREEN_W) as i32 / self.k.max(1)).max(1)
     }
 
     pub fn clear(&mut self, c: u32) {
@@ -165,6 +185,15 @@ impl Frame {
     }
 
     pub fn fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
+        let k = self.k;
+        if k > 1 {
+            return self.fill_rect_px(x * k, y * k, w * k, h * k, c);
+        }
+        self.fill_rect_px(x, y, w, h, c)
+    }
+
+    /// `fill_rect` in physical pixels, whatever the world scale.
+    fn fill_rect_px(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
         let x0 = x.max(0);
         let y0 = y.max(0);
         let x1 = (x + w).min(self.w as i32);
@@ -189,8 +218,8 @@ impl Frame {
     /// Corner radius (logical px) the theme gives a rectangle, or 0 for square.
     /// Rectangles that touch the screen edge (backgrounds, bars) stay square.
     fn ui_radius(&self, x: i32, y: i32, w: i32, h: i32) -> i32 {
-        let lw = (self.w as i32) / self.ui_scale();
-        let lh = (self.h as i32) / self.ui_scale();
+        let lw = (self.w as i32) / (self.ui_scale() * self.k.max(1));
+        let lh = (self.h as i32) / (self.ui_scale() * self.k.max(1));
         if x <= 0 || y <= 0 || x + w >= lw || y + h >= lh {
             return 0;
         }
@@ -206,8 +235,10 @@ impl Frame {
 
     /// Fills a rectangle in physical px with corners cut to radius `r` (physical).
     fn fill_rounded_px(&mut self, x: i32, y: i32, w: i32, h: i32, r: i32, c: u32) {
+        let k = self.k.max(1);
+        let (x, y, w, h, r) = (x * k, y * k, w * k, h * k, r * k);
         if r <= 0 {
-            self.fill_rect(x, y, w, h, c);
+            self.fill_rect_px(x, y, w, h, c);
             return;
         }
         let a = (c >> 24) & 0xFF;
@@ -253,17 +284,19 @@ impl Frame {
 
     /// Outline of thickness `t` (physical) with rounded corners of radius `r`.
     fn outline_rounded_px(&mut self, x: i32, y: i32, w: i32, h: i32, r: i32, t: i32, c: u32) {
+        let k = self.k.max(1);
+        let (x, y, w, h, r, t) = (x * k, y * k, w * k, h * k, r * k, t * k);
         if r <= 0 {
-            self.fill_rect(x, y, w, t, c);
-            self.fill_rect(x, y + h - t, w, t, c);
-            self.fill_rect(x, y + t, t, h - 2 * t, c);
-            self.fill_rect(x + w - t, y + t, t, h - 2 * t, c);
+            self.fill_rect_px(x, y, w, t, c);
+            self.fill_rect_px(x, y + h - t, w, t, c);
+            self.fill_rect_px(x, y + t, t, h - 2 * t, c);
+            self.fill_rect_px(x + w - t, y + t, t, h - 2 * t, c);
             return;
         }
-        self.fill_rect(x + r, y, w - 2 * r, t, c);
-        self.fill_rect(x + r, y + h - t, w - 2 * r, t, c);
-        self.fill_rect(x, y + r, t, h - 2 * r, c);
-        self.fill_rect(x + w - t, y + r, t, h - 2 * r, c);
+        self.fill_rect_px(x + r, y, w - 2 * r, t, c);
+        self.fill_rect_px(x + r, y + h - t, w - 2 * r, t, c);
+        self.fill_rect_px(x, y + r, t, h - 2 * r, c);
+        self.fill_rect_px(x + w - t, y + r, t, h - 2 * r, c);
         let a = (c >> 24) & 0xFF;
         let rf = r as f32;
         let inner = (r - t) as f32;
@@ -423,6 +456,13 @@ impl Frame {
     /// big map chunks stay cheap on phones (64-bit division is a library call
     /// on 32-bit ARM).
     fn blit_core(&mut self, img: &Image, b: &Blit, skin: u8) {
+        let scaled;
+        let b = if self.k > 1 {
+            scaled = self.kb(b);
+            &scaled
+        } else {
+            b
+        };
         if b.sw <= 0 || b.sh <= 0 || b.xs == 0.0 || b.ys == 0.0 || img.w == 0 || img.h == 0 {
             return;
         }
@@ -511,11 +551,20 @@ impl Frame {
 
     /// Bilinear textured quad blit for crisp 960x540 HD typography & anti-aliased UI icons.
     pub fn blit_bilinear(&mut self, img: &Image, b: &Blit) {
-        self.blit_bilinear_clipped(img, b, (0, 0, self.w as i32, self.h as i32));
+        let (lw, lh) = (self.lw() as i32, self.lh() as i32);
+        self.blit_bilinear_clipped(img, b, (0, 0, lw, lh));
     }
 
     /// Bilinear textured quad blit constrained to pixel clip rectangle `(x0, y0, x1, y1)`.
     pub fn blit_bilinear_clipped(&mut self, img: &Image, b: &Blit, clip: (i32, i32, i32, i32)) {
+        let scaled;
+        let (b, clip) = if self.k > 1 {
+            let k = self.k;
+            scaled = self.kb(b);
+            (&scaled, (clip.0 * k, clip.1 * k, clip.2.saturating_mul(k), clip.3.saturating_mul(k)))
+        } else {
+            (b, clip)
+        };
         if b.sw <= 0 || b.sh <= 0 || b.xs == 0.0 || b.ys == 0.0 || img.w == 0 || img.h == 0 {
             return;
         }
@@ -632,6 +681,13 @@ impl Frame {
     /// Additive-blended textured quad blit (saturating RGB add scaled by alpha).
     /// Used for luminous animated Particle Auras in the Shop and in-game!
     pub fn blit_additive(&mut self, img: &Image, b: &Blit) {
+        let scaled;
+        let b = if self.k > 1 {
+            scaled = self.kb(b);
+            &scaled
+        } else {
+            b
+        };
         if b.sw <= 0 || b.sh <= 0 || b.xs == 0.0 || b.ys == 0.0 {
             return;
         }
@@ -711,6 +767,8 @@ impl Frame {
     }
 
     pub fn fill_circle(&mut self, cx: i32, cy: i32, r: i32, c: u32) {
+        let k = self.k.max(1);
+        let (cx, cy, r) = (cx * k, cy * k, r * k);
         let a = (c >> 24) & 0xFF;
         if a == 0 || r <= 0 {
             return;
@@ -738,8 +796,10 @@ impl Frame {
         if a == 0 || r <= 1 {
             return;
         }
+        let k = self.k.max(1);
+        let (cx, cy, r) = (cx * k, cy * k, r * k);
         let r_out2 = r * r;
-        let r_in2 = (r - 2).max(0) * (r - 2).max(0);
+        let r_in2 = (r - 2 * k).max(0) * (r - 2 * k).max(0);
         let y0 = (cy - r).max(0);
         let y1 = (cy + r).min(self.h as i32 - 1);
         let x0 = (cx - r).max(0);
@@ -760,6 +820,9 @@ impl Frame {
 
     /// Draws diagonal caution stripes + centered pixel-art padlock over a locked card.
     pub fn draw_caution_lock_overlay(&mut self, x: i32, y: i32, w: i32, h: i32) {
+        let k = self.k.max(1);
+        let (lx, ly, lw, lh) = (x, y, w, h);
+        let (x, y, w, h) = (x * k, y * k, w * k, h * k);
         let x0 = x.max(0);
         let y0 = y.max(0);
         let x1 = (x + w).min(self.w as i32);
@@ -770,15 +833,15 @@ impl Frame {
         for yy in y0..y1 {
             let row = yy as usize * self.w;
             for xx in x0..x1 {
-                let band = ((xx - x + yy - y) / 8) & 1;
+                let band = ((xx - x + yy - y) / (8 * k)) & 1;
                 let c = if band == 0 { stripe_col } else { dark_col };
                 let d = &mut self.px[row + xx as usize];
                 *d = blend(*d, c, (c >> 24) & 0xFF);
             }
         }
         // Centered padlock badge
-        let cx = x + w / 2;
-        let cy = y + h / 2;
+        let cx = lx + lw / 2;
+        let cy = ly + lh / 2;
         self.fill_circle(cx, cy, 15, pack(16, 12, 22, 225));
         self.circle_outline(cx, cy, 15, pack(235, 175, 45, 255));
         // Shackle (arch)
@@ -860,16 +923,18 @@ impl Frame {
         }
         let w = self.w;
         let h = self.h;
-        let hw = (w / 2) as i32;
-        let hh = (h / 2) as i32;
+        // Distances in logical pixels so the edge glow is the same at any world scale.
+        let k = self.k.max(1);
+        let hw = (w as i32 / k) / 2;
+        let hh = (h as i32 / k) / 2;
         let inv_hh2 = (256 << 8) / (hh * hh).max(1);
         let inv_hw2 = (256 << 8) / (hw * hw).max(1);
         for y in 0..h {
-            let dy = y as i32 - hh;
+            let dy = y as i32 / k - hh;
             let dy_n = (dy * dy * inv_hh2) >> 8;
             let row = y * w;
             for x in 0..w {
-                let dx = x as i32 - hw;
+                let dx = x as i32 / k - hw;
                 let dx_n = (dx * dx * inv_hw2) >> 8;
                 let dist = (dx_n + dy_n).min(512);
                 let p = self.px[row + x];
@@ -913,7 +978,8 @@ impl Frame {
         let phase = tick as f32 * 0.14;
         for y in (h / 3)..h {
             let amp = if y > (h * 2) / 3 { 1.35 } else { 0.75 };
-            let shift = ((y as f32 * 0.22 + phase).sin() * amp).round() as i32;
+            let k = self.k.max(1) as f32;
+            let shift = (((y as f32 / k) * 0.22 + phase).sin() * amp * k).round() as i32;
             if shift == 0 {
                 continue;
             }
@@ -928,7 +994,8 @@ impl Frame {
 
     /// Subtle Green Hill underwater refraction shimmer below `water_screen_y` (`_filter_underwater_shader`).
     pub fn post_underwater(&mut self, water_screen_y: i32, tick: u32) {
-        let y0 = water_screen_y.clamp(0, self.h as i32) as usize;
+        let kk = self.k.max(1);
+        let y0 = (water_screen_y * kk).clamp(0, self.h as i32) as usize;
         if y0 >= self.h {
             return;
         }
@@ -936,7 +1003,7 @@ impl Frame {
         let mut row_tmp = vec![0u32; w];
         let phase = tick as f32 * 0.12;
         for y in y0..self.h {
-            let shift = ((y as f32 * 0.25 + phase).sin() * 1.4).round() as i32;
+            let shift = (((y as f32 / kk as f32) * 0.25 + phase).sin() * 1.4 * kk as f32).round() as i32;
             let row = y * w;
             row_tmp.copy_from_slice(&self.px[row..row + w]);
             for x in 0..w {

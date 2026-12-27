@@ -166,7 +166,7 @@ impl SpriteBank {
             let dx = if xs < 0.0 { x + ox + pw } else { x + ox };
             let dy = if ys < 0.0 { y + oy + ph } else { y + oy };
             // Quick reject.
-            if dx > out.w as f32 || dy > out.h as f32 || dx + pw.abs() < 0.0 || dy + ph.abs() < 0.0 {
+            if dx > out.lw() as f32 || dy > out.lh() as f32 || dx + pw.abs() < 0.0 || dy + ph.abs() < 0.0 {
                 continue;
             }
             out.blit(&img, &Blit { sx: p.sx, sy: p.sy, sw: p.w, sh: p.h, dx, dy, xs, ys, alpha, tint });
@@ -210,7 +210,7 @@ impl SpriteBank {
             } else {
                 y + (p.dy - s.origin_y) as f32 * ys + ph
             };
-            if dx > out.w as f32 || dy > out.h as f32 || dx + pw.abs() < 0.0 || dy + ph.abs() < 0.0 {
+            if dx > out.lw() as f32 || dy > out.lh() as f32 || dx + pw.abs() < 0.0 || dy + ph.abs() < 0.0 {
                 continue;
             }
             out.blit_skinned(&img, &Blit { sx: p.sx, sy: p.sy, sw: p.w, sh: p.h, dx, dy, xs, ys, alpha, tint }, skin);

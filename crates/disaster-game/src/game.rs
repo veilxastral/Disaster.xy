@@ -3691,10 +3691,20 @@ impl Game {
         out.ui_rect_outline(r.0, r.1, r.2, r.3, pack(225, 52, 70, 245));
     }
 
+    /// Physical pixels per logical pixel for the match. Low quality keeps the
+    /// original 480x270; the others draw the match at 960x540 so new map art
+    /// shows its detail (same view, physics, touch and HUD layout).
+    pub fn world_scale(&self) -> i32 {
+        if self.graphics_quality == GraphicsQuality::Low { 1 } else { 2 }
+    }
+
     pub fn render(&self, out: &mut Frame) {
         if self.scene == Scene::Play {
-            out.ensure_size(SCREEN_W, SCREEN_H);
+            let k = self.world_scale();
+            out.k = k;
+            out.ensure_size(SCREEN_W * k as usize, SCREEN_H * k as usize);
         } else {
+            out.k = 1;
             out.ensure_size(UI_W, UI_H);
         }
         match self.scene {
@@ -7315,7 +7325,8 @@ mod tests {
             lvl.update(&InputState::default(), Pressed::default());
         }
         g.render(&mut f);
-        assert_eq!((f.w, f.h), (SCREEN_W, SCREEN_H), "Scene::Play must stay 480x270");
+        assert_eq!((f.lw(), f.lh()), (SCREEN_W, SCREEN_H), "Scene::Play must stay 480x270 logical");
+        assert_eq!((f.w, f.h), (SCREEN_W * g.world_scale() as usize, SCREEN_H * g.world_scale() as usize));
         let _ = std::fs::write(format!("{out_dir}/u16_26_play_hud.png"), f.to_png());
 
         g.result_outcome = Outcome::ExeWins;

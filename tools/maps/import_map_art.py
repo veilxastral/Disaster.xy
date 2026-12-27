@@ -226,7 +226,8 @@ def main():
             s = S[tl["sprite"]]
             mod = s["module"]
             # Folder of the layer's current atlas.
-            folder = os.path.dirname(files[s["frames"][0][0]["file"]])
+            src_frames = (s.get("orig") or s)["frames"]
+            folder = os.path.dirname(files[src_frames[0][0]["file"]])
             os.makedirs(f"{A}/sprites/{folder}/art", exist_ok=True)
             yo = max(0, int(tl["y_offset"]))
             if "orig" not in s:

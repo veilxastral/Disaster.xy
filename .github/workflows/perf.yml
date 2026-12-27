@@ -26,5 +26,7 @@ jobs:
           key: perf
       - name: Build
         run: cargo build --release -p disaster-game --bin perf_bench
-      - name: Bench (x86, one core)
+      - name: Bench, match at 480x270 (Low quality, x86, one core)
+        run: taskset -c 0 ./target/release/perf_bench assets 600 low
+      - name: Bench, match at 960x540 (default quality, x86, one core)
         run: taskset -c 0 ./target/release/perf_bench assets 600

@@ -51,6 +51,9 @@ pub struct SpriteDef {
     /// Map tile layers stored at a lower resolution are drawn this many times larger.
     #[serde(default = "unit_scale")]
     pub scale: f32,
+    /// New high-resolution map art (from tools/maps/import_map_art.py).
+    #[serde(default)]
+    pub hires: bool,
 }
 
 fn unit_scale() -> f32 {

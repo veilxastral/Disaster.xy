@@ -272,6 +272,7 @@ def main():
                 s["frames"][i] = entry
             s["width"], s["height"] = sw, sh
             s["scale"] = W0 / sw
+            s["hires"] = True
             s["bbox"] = [0, 0, sw - 1, sh - 1]
         with open(f"{A}/sprites/sprite_manifest.json", "w") as f:
             json.dump(M, f, separators=(",", ":"))

@@ -153,6 +153,11 @@ struct Drawable {
     item: Item,
 }
 
+thread_local! {
+    /// Scratch 480x270 frame for the low-resolution part of a sharper match.
+    static LOWRES: std::cell::RefCell<Frame> = std::cell::RefCell::new(Frame::new());
+}
+
 pub struct Pickup {
     pub x: f32,
     pub y: f32,
@@ -3774,7 +3779,38 @@ impl Level {
         let world_tint = if is_act9 { 0xFF000000 } else { 0xFFFFFFFF };
 
         let mut actors_drawn = false;
-        for d in &self.drawables {
+        // At a world scale above 1, everything behind the characters that is the
+        // map's old pixel art (backgrounds, decorations, old tile layers) looks the
+        // same drawn at 480x270 and enlarged, and that is several times cheaper.
+        // Stop at the first new high-resolution layer or a moving background.
+        let mut start = 0;
+        if out.k > 1 && !bank.has(&self.bgvid) {
+            while start < self.drawables.len() {
+                let d = &self.drawables[start];
+                let low = d.depth > 0
+                    && match &d.item {
+                        Item::Tile { sprite, .. } => !bank.get(sprite).map(|s| s.hires).unwrap_or(false),
+                        _ => true,
+                    };
+                if !low {
+                    break;
+                }
+                start += 1;
+            }
+            if start > 0 {
+                LOWRES.with(|lr| {
+                    let mut lo = lr.borrow_mut();
+                    lo.ensure_size(SCREEN_W, SCREEN_H);
+                    lo.k = 1;
+                    lo.clear(self.bg_color);
+                    for d in &self.drawables[..start] {
+                        self.draw_item(bank, &mut *lo, d.depth, &d.item, cx, cy, t);
+                    }
+                    out.upscale_from(&lo);
+                });
+            }
+        }
+        for d in &self.drawables[start..] {
             if !actors_drawn && d.depth <= 0 {
                 self.draw_traps(bank, out, cx, cy, t, world_tint);
                 self.draw_actors(bank, out, cx, cy);

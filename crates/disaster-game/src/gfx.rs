@@ -180,6 +180,28 @@ impl Frame {
         ((self.w / SCREEN_W) as i32 / self.k.max(1)).max(1)
     }
 
+    /// Copies `src` (a frame at world scale 1) into this frame enlarged by `self.k`.
+    pub fn upscale_from(&mut self, src: &Frame) {
+        let k = self.k.max(1) as usize;
+        let w = self.w.min(src.w * k);
+        let h = self.h.min(src.h * k);
+        for sy in 0..(h / k) {
+            let srow = &src.px[sy * src.w..sy * src.w + w / k];
+            let d0 = sy * k * self.w;
+            {
+                let drow = &mut self.px[d0..d0 + w];
+                for (i, &p) in srow.iter().enumerate() {
+                    for j in 0..k {
+                        drow[i * k + j] = p;
+                    }
+                }
+            }
+            for r in 1..k {
+                self.px.copy_within(d0..d0 + w, d0 + r * self.w);
+            }
+        }
+    }
+
     pub fn clear(&mut self, c: u32) {
         self.px.iter_mut().for_each(|p| *p = c);
     }

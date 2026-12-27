@@ -524,26 +524,46 @@ impl Frame {
                 lut.push(((b.sx + u).max(0) as usize).min(iw - 1) as u32);
             }
             let w = self.w;
+            // When a sprite is enlarged, the next screen row often reads the same
+            // source row; if that row was fully opaque, the result is the same and
+            // can be copied instead of drawn again (cheap at a world scale of 2).
+            let mut prev: Option<(usize, usize)> = None;
             for y in cy0..cy1 {
                 let mut v = ((y - top) as i64 * b.sh as i64 / dh as i64) as i32;
                 if flip_y {
                     v = b.sh - 1 - v;
                 }
                 let srow = ((b.sy + v).max(0) as usize).min(img.h - 1) * iw;
-                let src = &img_px[srow..srow + iw];
                 let drow = y as usize * w + cx0 as usize;
-                let dst = &mut self.px[drow..drow + lut.len()];
                 if plain {
+                    if let Some((psrow, pdrow)) = prev {
+                        if psrow == srow {
+                            self.px.copy_within(pdrow..pdrow + lut.len(), drow);
+                            continue;
+                        }
+                    }
+                    let src = &img_px[srow..srow + iw];
+                    let dst = &mut self.px[drow..drow + lut.len()];
+                    let mut opaque = true;
                     for (d, &u) in dst.iter_mut().zip(lut.iter()) {
                         let s = src[u as usize];
                         let a = s >> 24;
                         if a == 0 {
+                            opaque = false;
                             continue;
                         }
-                        *d = if a == 255 { s } else { blend(*d, s, a) };
+                        if a == 255 {
+                            *d = s;
+                        } else {
+                            opaque = false;
+                            *d = blend(*d, s, a);
+                        }
                     }
+                    prev = if opaque { Some((srow, drow)) } else { None };
                     continue;
                 }
+                let src = &img_px[srow..srow + iw];
+                let dst = &mut self.px[drow..drow + lut.len()];
                 for (d, &u) in dst.iter_mut().zip(lut.iter()) {
                     let mut s = src[u as usize];
                     let mut a = s >> 24;

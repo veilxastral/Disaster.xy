@@ -3773,7 +3773,6 @@ impl Level {
         };
         let cx = (self.cam_x + sh).floor();
         let cy = self.cam_y.floor();
-        out.clear(self.bg_color);
         let t = self.tick as f32;
         let is_act9 = self.room_name == "room_act9";
         let world_tint = if is_act9 { 0xFF000000 } else { 0xFFFFFFFF };
@@ -3806,9 +3805,18 @@ impl Level {
                     for d in &self.drawables[..start] {
                         self.draw_item(bank, &mut *lo, d.depth, &d.item, cx, cy, t);
                     }
+                    if let Some(boost) = self.vibrance_boost() {
+                        // Most of the screen is this part, so the colour boost is done here, at
+                        // 480x270, instead of over the whole 960x540 frame at the end.
+                        lo.post_vibrance(boost);
+                    }
                     out.upscale_from(&lo);
                 });
             }
+        }
+        let lowres_done = start > 0;
+        if !lowres_done {
+            out.clear(self.bg_color);
         }
         for d in &self.drawables[start..] {
             if !actors_drawn && d.depth <= 0 {
@@ -4298,8 +4306,11 @@ impl Level {
                     }
                 }
             }
-            let boost = if self.graphics_quality == crate::gfx::GraphicsQuality::Ultra { 290 } else { 274 };
-            out.post_vibrance(boost);
+            if !(lowres_done && out.k > 1) {
+                if let Some(boost) = self.vibrance_boost() {
+                    out.post_vibrance(boost);
+                }
+            }
         }
         if self.modern_shaders && self.graphics_quality != crate::gfx::GraphicsQuality::Low {
             let danger = if self.player_is_exe {
@@ -4411,6 +4422,15 @@ impl Level {
         bank.draw(out, &self.bgvid, f0, x.floor(), y.floor(), k, k, 255, 0xFFFFFFFF);
         if n > 1 && mix > 8 {
             bank.draw(out, &self.bgvid, f1, x.floor(), y.floor(), k, k, mix, 0xFFFFFFFF);
+        }
+    }
+
+    /// Colour boost for High and Ultra quality.
+    fn vibrance_boost(&self) -> Option<i32> {
+        match self.graphics_quality {
+            crate::gfx::GraphicsQuality::Ultra => Some(290),
+            crate::gfx::GraphicsQuality::High => Some(274),
+            _ => None,
         }
     }
 

@@ -5291,6 +5291,41 @@ mod tests {
     /// with a broken position, and the bots have to actually get around.
     /// Writes a per-map summary to $MAP_REPORT when set (CI publishes it).
     #[test]
+    fn map_view_captures() {
+        // In-game views of maps that are getting new art, written next to $MAP_REPORT
+        // (ui-review branch) so the art can be checked where players stand.
+        const VIEWS: &[(&str, &[(f32, f32)])] = &[(
+            "room_hideandseek2",
+            &[(530.0, 756.0), (691.0, 640.0), (1382.0, 687.0), (2166.0, 1216.0), (2534.0, 1401.0), (3571.0, 640.0), (3917.0, 756.0), (4147.0, 1216.0)],
+        )];
+        let Ok(path) = std::env::var("MAP_REPORT") else { return };
+        let io = Rc::new(FsIo(root()));
+        let bank = SpriteBank::load(io.clone()).unwrap();
+        let font = Font::load(&*io, "world/fonts/fnt_big.json").unwrap();
+        let mut log = String::new();
+        for (room, pts) in VIEWS {
+            for (i, (x, y)) in pts.iter().enumerate() {
+                let mut lvl = Level::new(&*io, room, Kind::Tails, 7).unwrap();
+                lvl.show_hud = false;
+                lvl.actors[0].p.x = *x;
+                lvl.actors[0].p.y = *y;
+                lvl.actors[0].p.yspd = 0.0;
+                for _ in 0..90 {
+                    lvl.update(&InputState::default(), Pressed::default());
+                }
+                lvl.snap_camera();
+                let mut f = Frame::new();
+                lvl.render(&bank, &font, &mut f);
+                let short = room.trim_start_matches("room_");
+                let _ = std::fs::write(std::path::Path::new(&path).with_file_name(format!("results_view_{short}_{i}.png")), f.to_png());
+                let a = &lvl.actors[0].p;
+                log.push_str(&format!("{room} view {i}: start ({x},{y}) -> ({:.0},{:.0}) grounded {}\n", a.x, a.y, a.is_grounded));
+            }
+        }
+        let _ = std::fs::write(std::path::Path::new(&path).with_file_name("map_views.log"), log);
+    }
+
+    #[test]
     fn imported_map_art_draws_at_full_size() {
         // Only runs for maps whose tile layers came from tools/maps/import_map_art.py.
         let io = Rc::new(FsIo(root()));

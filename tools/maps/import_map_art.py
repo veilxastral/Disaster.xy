@@ -44,6 +44,8 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--colors", type=int, default=0, help="quantize the new art to N colours (smaller APK)")
     ap.add_argument("--preview")
+    ap.add_argument("--keep-decor", action="store_true", help="keep things the image model painted into empty air (lanterns, chains, ropes) as decoration with no collision")
+    ap.add_argument("--crop", help="WxH: use only the top-left WxH of a single-part image (e.g. 2576x932 when Flow returned 16:9)")
     ap.add_argument("--scale", type=float, default=0.5, help="store the art at this size; the game draws it back at full size (the image model's output is about this sharp anyway)")
     a = ap.parse_args()
     room = a.room if a.room.startswith("room_") else "room_" + a.room
@@ -108,7 +110,11 @@ def main():
                 if not alt:
                     return None
                 p = os.path.join(a.art_dir, alt[0])
-            im = Image.open(p).convert("RGBA").resize((x1 - x0, H), Image.LANCZOS)
+            im = Image.open(p).convert("RGBA")
+            if a.crop:
+                cw, ch = (int(v) for v in a.crop.lower().split("x"))
+                im = im.crop((0, 0, cw, ch))
+            im = im.resize((x1 - x0, H), Image.LANCZOS)
             if x0 > 0:
                 mask = Image.new("L", im.size, 255)
                 ov = min(2 * OV, im.width)
@@ -142,6 +148,29 @@ def main():
 
     # Each layer starts from its own art (so parts hidden behind another layer stay
     # as they were) and takes the new art where it is the one you see.
+    decor = None
+    if a.keep_decor:
+        # In empty air, anything that isn't magenta is decoration. Soft key on how
+        # magenta a pixel is, pull the magenta out of the edges, drop specks.
+        from PIL import ImageFilter
+        air = np.zeros((H, W), dtype=bool)
+        for al in alphas:
+            air |= al > 0
+        air = ~air
+        rgb = outer.astype(np.int16)
+        k = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
+        da = np.clip((140 - k) / 100.0, 0.0, 1.0)
+        da[~air] = 0
+        m = Image.fromarray(((da > 0.5) * 255).astype(np.uint8))
+        m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
+        da *= np.array(m) > 0
+        g = rgb[..., 1]
+        clean_rgb = rgb.copy()
+        clean_rgb[..., 0] = np.minimum(rgb[..., 0], g + 60)
+        clean_rgb[..., 2] = np.minimum(rgb[..., 2], g + 60)
+        decor = (clean_rgb.astype(np.uint8), (da * 255).astype(np.uint8))
+        print(f"decoration kept over empty air: {int((da > 0.5).sum())} px ({100 * (da > 0.5).sum() / max(1, air.sum()):.2f}% of the air)")
+
     new_layers = []
     for li, c in enumerate(canv):
         arr = np.array(c).copy()
@@ -150,6 +179,11 @@ def main():
         if inner is not None and not facade[li]:
             s2 = own_in == li
             arr[..., :3][s2] = inner[s2]
+        if decor is not None and li == 0:
+            # Decoration goes on the back tile layer, behind the characters.
+            dsel = decor[1] > 0
+            arr[..., :3][dsel] = decor[0][dsel]
+            arr[..., 3][dsel] = decor[1][dsel]
         new_layers.append(Image.fromarray(arr, "RGBA"))
 
     if a.preview:

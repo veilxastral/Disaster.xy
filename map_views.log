@@ -1,0 +1,12 @@
+room_hideandseek2 view 0: start (530,756) -> (530,943) grounded true
+room_hideandseek2 view 1: start (691,640) -> (691,750) grounded true
+room_hideandseek2 view 2: start (1382,687) -> (1382,686) grounded true
+room_hideandseek2 view 3: start (2166,1216) -> (2283,1198) grounded true
+room_hideandseek2 view 4: start (2534,1401) -> (2534,1405) grounded true
+room_hideandseek2 view 5: start (3571,640) -> (3571,1006) grounded true
+room_hideandseek2 view 6: start (3917,756) -> (3917,777) grounded true
+room_hideandseek2 view 7: start (4147,1216) -> (4147,1326) grounded true
+room_greenhill view 0: start (-1,-1) -> (152,628) grounded true
+room_torturecave view 0: start (-1,-1) -> (1184,333) grounded false
+room_deserttown view 0: start (-1,-1) -> (192,894) grounded true
+room_volcanovalley view 0: start (-1,-1) -> (705,1358) grounded true

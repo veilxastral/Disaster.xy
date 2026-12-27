@@ -1,0 +1,321 @@
+spr_tails_attack1 (1 frames, 30.0 fps): OK
+spr_tails_balancing (6 frames, 10.0 fps): OK
+spr_tails_dead (4 frames, 10.0 fps): OK
+spr_tails_emotion1 (10 frames, 8.0 fps): OK
+spr_tails_emotion2 (10 frames, 8.0 fps): OK
+spr_tails_emotion3 (11 frames, 8.0 fps): OK
+spr_tails_fall (2 frames, 10.0 fps): OK
+spr_tails_fly (2 frames, 10.0 fps): OK
+spr_tails_hurt (1 frames, 30.0 fps): OK
+spr_tails_idle (79 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 49 holds 48; frame 56 holds 55; frame 57 holds 56; frame 58 holds 57; frame 59 holds 58; frame 60 holds 59; frame 61 holds 60; frame 70 holds 69; frame 71 holds 70; frame 72 holds 71; frame 73 holds 72; frame 76 holds 75; frame 77 holds 76)
+spr_tails_jump (3 frames, 30.0 fps): OK
+spr_tails_lookdown (1 frames, 30.0 fps): OK
+spr_tails_lookup (1 frames, 30.0 fps): OK
+spr_tails_ray (6 frames, 0.0 fps): OK
+spr_tails_run (4 frames, 30.0 fps): OK
+spr_tails_tail2 (5 frames, 30.0 fps): OK
+spr_tails_walk (8 frames, 30.0 fps): OK
+spr_tails_zipline (1 frames, 10.0 fps): OK
+spr_knux_attack1 (5 frames, 10.0 fps): OK (notes: frame 4 holds 3)
+spr_knux_attack2 (4 frames, 30.0 fps): OK
+spr_knux_balancing (11 frames, 10.0 fps): OK
+spr_knux_dead (11 frames, 10.0 fps): OK
+spr_knux_emotion1 (8 frames, 10.0 fps): OK
+spr_knux_emotion2 (10 frames, 8.0 fps): OK
+spr_knux_emotion3 (12 frames, 10.0 fps): OK
+spr_knux_fall (2 frames, 30.0 fps): OK
+spr_knux_glide (5 frames, 30.0 fps): OK
+spr_knux_hurt (1 frames, 15.0 fps): OK
+spr_knux_idle (83 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 75 holds 74; frame 76 holds 75; frame 77 holds 76)
+spr_knux_jump (8 frames, 30.0 fps): OK
+spr_knux_lookdown (2 frames, 8.0 fps): OK
+spr_knux_lookup (2 frames, 30.0 fps): OK
+spr_knux_run (4 frames, 30.0 fps): OK
+spr_knux_walk (8 frames, 30.0 fps): OK
+spr_knux_zipline (1 frames, 10.0 fps): OK
+spr_egg_balancing (4 frames, 12.0 fps): OK
+spr_egg_dead (4 frames, 11.0 fps): OK
+spr_egg_djump (4 frames, 30.0 fps): OK
+spr_egg_emotion1 (16 frames, 10.0 fps): OK
+spr_egg_emotion2 (12 frames, 10.0 fps): OK
+spr_egg_emotion3 (10 frames, 6.0 fps): OK
+spr_egg_fall (1 frames, 30.0 fps): OK
+spr_egg_hurt (6 frames, 30.0 fps): OK
+spr_egg_idle (93 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 83 holds 82; frame 84 holds 83; frame 89 holds 88; frame 90 holds 89; frame 91 holds 90; frame 92 holds 91)
+spr_egg_jump (2 frames, 30.0 fps): OK
+spr_egg_lookdown (2 frames, 8.0 fps): OK
+spr_egg_lookup (1 frames, 30.0 fps): OK
+spr_egg_run (8 frames, 30.0 fps): OK (notes: feet move 56..63 px)
+spr_egg_walk (8 frames, 30.0 fps): OK
+spr_egg_zipline (1 frames, 30.0 fps): OK
+spr_amy_attack1 (4 frames, 30.0 fps): OK
+spr_amy_attack2 (4 frames, 30.0 fps): OK
+spr_amy_balancing (4 frames, 10.0 fps): OK
+spr_amy_dead (4 frames, 11.0 fps): OK
+spr_amy_emotion1 (10 frames, 10.0 fps): OK
+spr_amy_emotion2 (12 frames, 10.0 fps): OK
+spr_amy_emotion3 (12 frames, 11.0 fps): OK (notes: frame 10 holds 9; frame 11 holds 10)
+spr_amy_fall (1 frames, 30.0 fps): OK
+spr_amy_hurt (1 frames, 30.0 fps): OK
+spr_amy_idle (82 frames, 11.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 49 holds 48; frame 50 holds 49; frame 51 holds 50; frame 52 holds 51; frame 53 holds 52; frame 54 holds 53; frame 55 holds 54)
+spr_amy_jump (4 frames, 10.0 fps): OK
+spr_amy_lookdown (2 frames, 8.0 fps): OK
+spr_amy_lookup (1 frames, 30.0 fps): OK
+spr_amy_run (6 frames, 30.0 fps): OK
+spr_amy_walk (8 frames, 30.0 fps): OK (notes: feet move 36..39 px)
+spr_amy_zipline (1 frames, 10.0 fps): OK
+spr_cream_balancing (6 frames, 10.0 fps): OK
+spr_cream_dead (4 frames, 11.0 fps): OK
+spr_cream_emotion1 (9 frames, 10.0 fps): OK
+spr_cream_emotion2 (10 frames, 6.0 fps): OK
+spr_cream_emotion3 (12 frames, 11.0 fps): OK
+spr_cream_fall (2 frames, 30.0 fps): OK
+spr_cream_fly (8 frames, 30.0 fps): OK
+spr_cream_hurt (1 frames, 30.0 fps): OK
+spr_cream_idle (83 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47)
+spr_cream_jump (4 frames, 30.0 fps): OK
+spr_cream_lookdown (2 frames, 8.0 fps): OK
+spr_cream_lookup (1 frames, 30.0 fps): OK
+spr_cream_run (8 frames, 30.0 fps): OK
+spr_cream_srings (24 frames, 50.0 fps): OK
+spr_cream_walk (8 frames, 30.0 fps): OK (notes: feet move 36..39 px)
+spr_cream_zipline (1 frames, 10.0 fps): OK
+spr_sally_attack (5 frames, 15.0 fps): OK
+spr_sally_balancing (5 frames, 10.0 fps): OK
+spr_sally_dead (4 frames, 11.0 fps): OK
+spr_sally_emotion1 (10 frames, 10.0 fps): OK
+spr_sally_emotion2 (8 frames, 10.0 fps): OK
+spr_sally_emotion3 (10 frames, 6.0 fps): OK
+spr_sally_fall (1 frames, 10.0 fps): OK
+spr_sally_hurt (1 frames, 10.0 fps): OK
+spr_sally_idle (90 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 76 holds 75; frame 77 holds 76; frame 78 holds 77; frame 83 holds 82; frame 84 holds 83; frame 85 holds 84)
+spr_sally_jump (4 frames, 15.0 fps): OK
+spr_sally_lookdown (2 frames, 8.0 fps): OK
+spr_sally_lookup (1 frames, 10.0 fps): OK
+spr_sally_run (8 frames, 30.0 fps): OK
+spr_sally_slide (1 frames, 10.0 fps): OK
+spr_sally_walk (8 frames, 30.0 fps): OK
+spr_sally_zipline (1 frames, 10.0 fps): OK
+spr_exe_attack1 (6 frames, 10.0 fps): OK (notes: frame 3 holds 2; frame 5 holds 4)
+spr_exe_attack2 (9 frames, 30.0 fps): OK
+spr_exe_balancing (4 frames, 10.0 fps): OK
+spr_exe_emotion (12 frames, 10.0 fps): OK
+spr_exe_emotion2 (21 frames, 15.0 fps): OK
+spr_exe_emotion3 (12 frames, 10.0 fps): OK
+spr_exe_fall (2 frames, 30.0 fps): OK
+spr_exe_hurt (2 frames, 30.0 fps): OK
+spr_exe_idle (118 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 51 holds 50; frame 52 holds 51; frame 53 holds 52; frame 54 holds 53; frame 55 holds 54; frame 56 holds 55; frame 57 holds 56; frame 58 holds 57; frame 59 holds 58; frame 66 holds 65; frame 67 holds 66; frame 72 holds 71; frame 73 holds 72; frame 78 holds 77; frame 79 holds 78; frame 84 holds 83; frame 85 holds 84; frame 86 holds 85; frame 87 holds 86; frame 88 holds 87; frame 89 holds 88; frame 94 holds 93; frame 95 holds 94; frame 96 holds 95; frame 97 holds 96; frame 98 holds 97; frame 99 holds 98; frame 100 holds 99; frame 101 holds 100; frame 102 holds 101; frame 103 holds 102; frame 104 holds 103; frame 105 holds 104; frame 106 holds 105; frame 107 holds 106; frame 110 holds 109; frame 111 holds 110; frame 112 holds 111; frame 113 holds 112; frame 114 holds 113; frame 115 holds 114)
+spr_exe_invis_fall (1 frames, 30.0 fps): OK
+spr_exe_invis_idle (1 frames, 30.0 fps): OK
+spr_exe_invis_jump (4 frames, 30.0 fps): OK
+spr_exe_invis_lookdown (1 frames, 30.0 fps): OK
+spr_exe_invis_lookup (1 frames, 30.0 fps): OK
+spr_exe_invis_run (8 frames, 30.0 fps): OK
+spr_exe_invis_walk (8 frames, 30.0 fps): OK
+spr_exe_jump (4 frames, 30.0 fps): OK
+spr_exe_lookdown (1 frames, 30.0 fps): OK
+spr_exe_lookup (1 frames, 30.0 fps): OK
+spr_exe_lost (4 frames, 10.0 fps): OK
+spr_exe_run (8 frames, 30.0 fps): OK
+spr_exe_shocked (5 frames, 10.0 fps): OK
+spr_exe_walk (8 frames, 30.0 fps): OK
+spr_exe_won (4 frames, 10.0 fps): OK
+spr_exe_zipline (1 frames, 10.0 fps): OK
+spr_chaos_attack1 (5 frames, 10.0 fps): OK
+spr_chaos_attack2 (2 frames, 10.0 fps): OK
+spr_chaos_balancing (4 frames, 10.0 fps): OK
+spr_chaos_emotion1 (9 frames, 15.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7)
+spr_chaos_emotion2 (16 frames, 15.0 fps): OK
+spr_chaos_emotion3 (19 frames, 15.0 fps): OK (notes: frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17)
+spr_chaos_fall (2 frames, 10.0 fps): OK
+spr_chaos_hurt (1 frames, 10.0 fps): OK
+spr_chaos_idle (116 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47)
+spr_chaos_jump (8 frames, 30.0 fps): OK
+spr_chaos_kapla (3 frames, 10.0 fps): OK
+spr_chaos_lookdown (1 frames, 10.0 fps): OK
+spr_chaos_lookup (1 frames, 10.0 fps): OK
+spr_chaos_lost (19 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 18 empty)
+spr_chaos_run (4 frames, 30.0 fps): OK
+spr_chaos_sfall (1 frames, 10.0 fps): OK
+spr_chaos_sidle (3 frames, 10.0 fps): OK
+spr_chaos_sjump (4 frames, 10.0 fps): OK
+spr_chaos_swalk (5 frames, 10.0 fps): OK
+spr_chaos_walk (10 frames, 30.0 fps): OK
+spr_chaos_won (11 frames, 10.0 fps): OK
+spr_chaos_zipline (1 frames, 10.0 fps): OK
+spr_exeller_attack1 (6 frames, 10.0 fps): OK
+spr_exeller_attack2 (6 frames, 20.0 fps): OK
+spr_exeller_balancing (13 frames, 11.0 fps): OK
+spr_exeller_clone (21 frames, 8.0 fps): OK (notes: frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18)
+spr_exeller_clonearrow (2 frames, 0.0 fps): OK
+spr_exeller_clonetracker (1 frames, 30.0 fps): OK
+spr_exeller_clonetracker2 (1 frames, 30.0 fps): OK
+spr_exeller_emotion (12 frames, 10.0 fps): OK
+spr_exeller_emotion2 (16 frames, 10.0 fps): OK
+spr_exeller_emotion3 (29 frames, 15.0 fps): OK
+spr_exeller_fall (2 frames, 10.0 fps): OK
+spr_exeller_hurt (1 frames, 10.0 fps): OK
+spr_exeller_idle (147 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 76 holds 75; frame 77 holds 76; frame 78 holds 77; frame 79 holds 78; frame 80 holds 79; frame 89 holds 88; frame 90 holds 89; frame 91 holds 90; frame 92 holds 91; frame 93 holds 92; frame 100 holds 99; frame 107 holds 106; frame 108 holds 107; frame 109 holds 108; frame 110 holds 109; frame 111 holds 110; frame 120 holds 119; frame 121 holds 120; frame 122 holds 121; frame 123 holds 122; frame 124 holds 123; frame 131 holds 130; frame 132 holds 131; frame 133 holds 132; frame 134 holds 133; frame 135 holds 134; frame 145 holds 144; frame 146 holds 145; body drifts sideways 19..36 px)
+spr_exeller_jump (8 frames, 30.0 fps): OK
+spr_exeller_lookdown (2 frames, 30.0 fps): OK
+spr_exeller_lookup (2 frames, 30.0 fps): OK
+spr_exeller_lost (4 frames, 8.0 fps): OK
+spr_exeller_run (4 frames, 30.0 fps): OK
+spr_exeller_shocked (2 frames, 6.0 fps): OK
+spr_exeller_walk (8 frames, 30.0 fps): OK
+spr_exeller_won (4 frames, 10.0 fps): OK
+spr_exeller_zipline (1 frames, 10.0 fps): OK
+spr_exetior_attack1 (6 frames, 10.0 fps): OK
+spr_exetior_attack2 (9 frames, 35.0 fps): OK
+spr_exetior_balancing (10 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 6 holds 5; frame 7 holds 6)
+spr_exetior_emotion (12 frames, 10.0 fps): OK
+spr_exetior_emotion2 (12 frames, 15.0 fps): OK
+spr_exetior_emotion3 (26 frames, 15.0 fps): OK
+spr_exetior_fall (2 frames, 10.0 fps): OK
+spr_exetior_hurt (1 frames, 10.0 fps): OK
+spr_exetior_idle (143 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 64 holds 63; frame 65 holds 64; frame 66 holds 65; frame 67 holds 66; frame 98 holds 97; frame 99 holds 98; frame 101 holds 100; frame 116 holds 115; frame 119 holds 118; frame 120 holds 119; frame 124 holds 123; frame 125 holds 124; frame 126 holds 125; frame 127 holds 126; frame 131 holds 130; frame 132 holds 131; frame 133 holds 132; frame 137 holds 136; frame 138 holds 137; frame 139 holds 138; frame 140 holds 139; frame 141 holds 140; frame 142 holds 141)
+spr_exetior_jump (4 frames, 30.0 fps): OK
+spr_exetior_lookdown (1 frames, 20.0 fps): OK
+spr_exetior_lookup (2 frames, 20.0 fps): OK
+spr_exetior_lost (4 frames, 12.0 fps): OK
+spr_exetior_run (4 frames, 30.0 fps): OK
+spr_exetior_shocked (4 frames, 10.0 fps): OK
+spr_exetior_stomp (4 frames, 30.0 fps): OK
+spr_exetior_stompballs (5 frames, 25.0 fps): OK
+spr_exetior_stompland (9 frames, 15.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7)
+spr_exetior_walk (8 frames, 30.0 fps): OK
+spr_exetior_won (12 frames, 10.0 fps): OK
+spr_exetior_zipline (1 frames, 10.0 fps): OK
+spr_rewrite_attack1 (6 frames, 22.0 fps): OK
+spr_rewrite_attack2 (6 frames, 26.0 fps): OK
+spr_rewrite_balancing (4 frames, 16.0 fps): OK
+spr_rewrite_bw_attack1 (6 frames, 22.0 fps): OK
+spr_rewrite_bw_attack2 (6 frames, 26.0 fps): OK
+spr_rewrite_bw_balancing (4 frames, 16.0 fps): OK
+spr_rewrite_bw_emotion1 (8 frames, 18.0 fps): OK
+spr_rewrite_bw_emotion2 (8 frames, 18.0 fps): OK
+spr_rewrite_bw_emotion3 (8 frames, 18.0 fps): OK
+spr_rewrite_bw_fall (2 frames, 10.0 fps): OK
+spr_rewrite_bw_hurt (2 frames, 10.0 fps): OK
+spr_rewrite_bw_idle (6 frames, 10.0 fps): OK
+spr_rewrite_bw_jump (6 frames, 30.0 fps): OK
+spr_rewrite_bw_lookdown (2 frames, 16.0 fps): OK
+spr_rewrite_bw_lookup (2 frames, 16.0 fps): OK
+spr_rewrite_bw_lost (4 frames, 16.0 fps): OK
+spr_rewrite_bw_run (4 frames, 20.0 fps): OK
+spr_rewrite_bw_shocked (2 frames, 18.0 fps): OK
+spr_rewrite_bw_special (6 frames, 18.0 fps): OK
+spr_rewrite_bw_walk (5 frames, 18.8 fps): OK
+spr_rewrite_bw_won (6 frames, 16.0 fps): OK
+spr_rewrite_bw_zipline (1 frames, 14.0 fps): OK
+spr_rewrite_emotion1 (8 frames, 18.0 fps): OK
+spr_rewrite_emotion2 (8 frames, 18.0 fps): OK
+spr_rewrite_emotion3 (8 frames, 18.0 fps): OK
+spr_rewrite_fall (2 frames, 10.0 fps): OK
+spr_rewrite_hallucination (4 frames, 14.0 fps): OK
+spr_rewrite_hurt (2 frames, 10.0 fps): OK
+spr_rewrite_idle (6 frames, 10.0 fps): OK
+spr_rewrite_jump (6 frames, 30.0 fps): OK
+spr_rewrite_lookdown (2 frames, 16.0 fps): OK
+spr_rewrite_lookup (2 frames, 16.0 fps): OK
+spr_rewrite_lost (4 frames, 16.0 fps): OK
+spr_rewrite_run (4 frames, 20.0 fps): OK
+spr_rewrite_shocked (2 frames, 18.0 fps): OK
+spr_rewrite_special (6 frames, 18.0 fps): OK
+spr_rewrite_tracker (4 frames, 14.0 fps): OK
+spr_rewrite_transform (4 frames, 18.0 fps): OK
+spr_rewrite_walk (6 frames, 22.5 fps): OK
+spr_rewrite_won (6 frames, 16.0 fps): OK
+spr_rewrite_zipline (1 frames, 14.0 fps): OK
+spr_etails_attack1 (1 frames, 10.0 fps): OK
+spr_etails_balancing (6 frames, 10.0 fps): OK
+spr_etails_emotion1 (10 frames, 6.0 fps): OK
+spr_etails_emotion2 (10 frames, 6.0 fps): OK
+spr_etails_emotion3 (11 frames, 10.0 fps): OK
+spr_etails_fall (2 frames, 10.0 fps): OK
+spr_etails_fly (2 frames, 30.0 fps): OK
+spr_etails_hurt (1 frames, 10.0 fps): OK
+spr_etails_idle (78 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 55 holds 54; frame 56 holds 55; frame 57 holds 56; frame 58 holds 57; frame 59 holds 58; frame 60 holds 59; frame 69 holds 68; frame 70 holds 69; frame 71 holds 70; frame 72 holds 71; frame 75 holds 74; frame 76 holds 75)
+spr_etails_jump (3 frames, 30.0 fps): OK
+spr_etails_lookdown (1 frames, 10.0 fps): OK
+spr_etails_lookup (1 frames, 10.0 fps): OK
+spr_etails_run (4 frames, 30.0 fps): OK
+spr_etails_walk (8 frames, 30.0 fps): OK
+spr_etails_zipline (1 frames, 10.0 fps): OK
+spr_eknux_attack1 (5 frames, 10.0 fps): OK (notes: frame 4 holds 3)
+spr_eknux_attack2 (4 frames, 30.0 fps): OK
+spr_eknux_balancing (11 frames, 10.0 fps): OK
+spr_eknux_emotion1 (8 frames, 10.0 fps): OK
+spr_eknux_emotion2 (10 frames, 6.0 fps): OK
+spr_eknux_emotion3 (12 frames, 10.0 fps): OK
+spr_eknux_fall (2 frames, 0.0 fps): OK
+spr_eknux_glide (5 frames, 10.0 fps): OK
+spr_eknux_hurt (1 frames, 10.0 fps): OK
+spr_eknux_idle (83 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 75 holds 74; frame 76 holds 75; frame 77 holds 76)
+spr_eknux_jump (8 frames, 30.0 fps): OK
+spr_eknux_lookdown (2 frames, 8.0 fps): OK
+spr_eknux_lookup (2 frames, 30.0 fps): OK
+spr_eknux_run (4 frames, 30.0 fps): OK
+spr_eknux_walk (8 frames, 30.0 fps): OK
+spr_eknux_zipline (1 frames, 10.0 fps): OK
+spr_eegg_balancing (4 frames, 12.0 fps): OK
+spr_eegg_djump (4 frames, 30.0 fps): OK
+spr_eegg_emotion1 (16 frames, 10.0 fps): OK
+spr_eegg_emotion2 (12 frames, 10.0 fps): OK
+spr_eegg_emotion3 (10 frames, 6.0 fps): OK
+spr_eegg_fall (1 frames, 10.0 fps): OK
+spr_eegg_hurt (6 frames, 30.0 fps): OK
+spr_eegg_idle (93 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 83 holds 82; frame 84 holds 83; frame 89 holds 88; frame 90 holds 89; frame 91 holds 90; frame 92 holds 91)
+spr_eegg_jump (2 frames, 30.0 fps): OK
+spr_eegg_lookdown (2 frames, 8.0 fps): OK
+spr_eegg_lookup (1 frames, 30.0 fps): OK
+spr_eegg_run (8 frames, 30.0 fps): OK (notes: feet move 45..51 px)
+spr_eegg_walk (8 frames, 30.0 fps): OK
+spr_eegg_zipline (1 frames, 10.0 fps): OK
+spr_eamy_attack1 (4 frames, 30.0 fps): OK
+spr_eamy_attack2 (4 frames, 30.0 fps): OK
+spr_eamy_balancing (4 frames, 10.0 fps): OK
+spr_eamy_emotion1 (10 frames, 10.0 fps): OK
+spr_eamy_emotion2 (10 frames, 10.0 fps): OK
+spr_eamy_emotion3 (12 frames, 10.0 fps): OK (notes: frame 10 holds 9; frame 11 holds 10)
+spr_eamy_fall (1 frames, 30.0 fps): OK
+spr_eamy_hurt (1 frames, 10.0 fps): OK
+spr_eamy_idle (82 frames, 11.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 49 holds 48; frame 50 holds 49; frame 51 holds 50; frame 52 holds 51; frame 53 holds 52; frame 54 holds 53; frame 55 holds 54)
+spr_eamy_jump (4 frames, 30.0 fps): OK
+spr_eamy_lookdown (2 frames, 8.0 fps): OK
+spr_eamy_lookup (1 frames, 30.0 fps): OK
+spr_eamy_run (6 frames, 30.0 fps): OK
+spr_eamy_walk (8 frames, 30.0 fps): OK (notes: feet move 36..39 px)
+spr_eamy_zipline (1 frames, 10.0 fps): OK
+spr_ecream_balancing (6 frames, 10.0 fps): OK
+spr_ecream_emotion1 (9 frames, 10.0 fps): OK
+spr_ecream_emotion2 (10 frames, 6.0 fps): OK
+spr_ecream_emotion3 (12 frames, 10.0 fps): OK
+spr_ecream_fall (2 frames, 10.0 fps): OK
+spr_ecream_fly (8 frames, 30.0 fps): OK
+spr_ecream_hurt (1 frames, 10.0 fps): OK
+spr_ecream_idle (83 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47)
+spr_ecream_jump (4 frames, 30.0 fps): OK
+spr_ecream_lookdown (2 frames, 8.0 fps): OK
+spr_ecream_lookup (1 frames, 30.0 fps): OK
+spr_ecream_run (8 frames, 30.0 fps): OK
+spr_ecream_srings (24 frames, 50.0 fps): OK
+spr_ecream_walk (8 frames, 30.0 fps): OK
+spr_ecream_zipline (1 frames, 10.0 fps): OK
+spr_esally_attack (5 frames, 15.0 fps): OK
+spr_esally_balancing (5 frames, 10.0 fps): OK
+spr_esally_emotion1 (10 frames, 10.0 fps): OK
+spr_esally_emotion2 (8 frames, 10.0 fps): OK
+spr_esally_emotion3 (10 frames, 6.0 fps): OK
+spr_esally_fall (1 frames, 10.0 fps): OK
+spr_esally_hurt (1 frames, 10.0 fps): OK
+spr_esally_idle (90 frames, 10.0 fps): OK (notes: frame 1 holds 0; frame 2 holds 1; frame 3 holds 2; frame 4 holds 3; frame 5 holds 4; frame 6 holds 5; frame 7 holds 6; frame 8 holds 7; frame 9 holds 8; frame 10 holds 9; frame 11 holds 10; frame 12 holds 11; frame 13 holds 12; frame 14 holds 13; frame 15 holds 14; frame 16 holds 15; frame 17 holds 16; frame 18 holds 17; frame 19 holds 18; frame 20 holds 19; frame 21 holds 20; frame 22 holds 21; frame 23 holds 22; frame 24 holds 23; frame 25 holds 24; frame 26 holds 25; frame 27 holds 26; frame 28 holds 27; frame 29 holds 28; frame 30 holds 29; frame 31 holds 30; frame 32 holds 31; frame 33 holds 32; frame 34 holds 33; frame 35 holds 34; frame 36 holds 35; frame 37 holds 36; frame 38 holds 37; frame 39 holds 38; frame 40 holds 39; frame 41 holds 40; frame 42 holds 41; frame 43 holds 42; frame 44 holds 43; frame 45 holds 44; frame 46 holds 45; frame 47 holds 46; frame 48 holds 47; frame 76 holds 75; frame 77 holds 76; frame 78 holds 77; frame 83 holds 82; frame 84 holds 83; frame 85 holds 84)
+spr_esally_jump (4 frames, 15.0 fps): OK
+spr_esally_lookdown (2 frames, 8.0 fps): OK
+spr_esally_lookup (1 frames, 10.0 fps): OK
+spr_esally_run (6 frames, 30.0 fps): OK
+spr_esally_slide (1 frames, 10.0 fps): OK
+spr_esally_walk (8 frames, 30.0 fps): OK
+spr_esally_zipline (1 frames, 10.0 fps): OK
+
+0 animations with errors (notes are holds and motion, checked by eye)

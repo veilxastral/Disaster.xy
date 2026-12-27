@@ -1,0 +1,21 @@
+map | outcome | seconds | survivors alive/total | exe moved px | survivors that barely moved | lowest y / map height
+room_hideandseek2 | SurvivorsWin | 165 | 1/4 | 2181 | - | 1454/1664
+room_ravinemist | SurvivorsWin | 180 | 4/4 | 2182 | - | 2482/2494
+room_dotdotdot | SurvivorsWin | 137 | 0/4 | 1199 | - | 1758/1888
+room_deserttown | ExeWins | 125 | 2/4 | 1442 | - | 1355/1350
+room_youcantrun | SurvivorsWin | 180 | 3/4 | 2470 | - | 2189/2304
+room_limpcity | ExeWins | 61 | 2/4 | 849 | - | 1262/1392
+room_notperfect | ExeWins | 86 | 2/4 | 3866 | - | 2407/2736
+room_kindandfair | ExeWins | 73 | 2/4 | 1978 | - | 1391/1536
+room_act9 | ExeWins | 80 | 2/4 | 1140 | - | 1166/1248
+room_nastyparadise | SurvivorsWin | 180 | 1/4 | 3414 | - | 927/1024
+room_pricelessfreedom | SurvivorsWin | 155 | 1/4 | 2550 | - | 1662/1800
+room_volcanovalley | ExeWins | 48 | 1/4 | 370 | - | 1538/1664
+room_greenhill | ExeWins | 83 | 2/4 | 4114 | - | 703/1024
+room_majongforest | ExeWins | 64 | 2/4 | 1593 | - | 1154/1024
+room_angelisland | SurvivorsWin | 180 | 4/4 | 908 | - | 1517/1536
+room_torturecave | ExeWins | 100 | 2/4 | 2157 | - | 1160/1280
+room_dartower | ExeWins | 94 | 2/4 | 2064 | - | 1989/2000
+room_haundream | ExeWins | 126 | 2/4 | 2250 | - | 1823/1984
+room_weedzone | ExeWins | 113 | 2/4 | 395 | - | 1080/1088
+room_marijuna | SurvivorsWin | 135 | 0/4 | 1761 | - | 1791/1984

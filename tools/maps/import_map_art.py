@@ -60,7 +60,8 @@ def main():
         return cache[i]
 
     def frame(name, i):
-        s = S[name]
+        # Always start from the map's original tiles, even after an earlier import.
+        s = S[name].get("orig") or S[name]
         im = Image.new("RGBA", (s["width"], s["height"]))
         for p in s["frames"][i]:
             im.alpha_composite(atlas(p["file"]).crop((p["sx"], p["sy"], p["sx"] + p["w"], p["sy"] + p["h"])), (p["dx"], p["dy"]))
@@ -78,7 +79,7 @@ def main():
         s = S[tl["sprite"]]
         c = Image.new("RGBA", (W, H))
         for i in range(len(s["frames"])):
-            c.alpha_composite(frame(tl["sprite"], i), (i * round(s["width"] * (s.get("scale", 1.0) or 1.0)), max(0, int(tl["y_offset"]))))
+            c.alpha_composite(frame(tl["sprite"], i), (i * (s.get("orig") or s)["width"], max(0, int(tl["y_offset"]))))
         canv.append(c)
     import numpy as np
     alphas = [np.array(c)[..., 3] for c in canv]
@@ -110,32 +111,58 @@ def main():
                 if not alt:
                     return None
                 p = os.path.join(a.art_dir, alt[0])
-            im = Image.open(p).convert("RGBA")
+            im = Image.open(p).convert("RGB")
             if a.crop:
                 cw, ch = (int(v) for v in a.crop.lower().split("x"))
                 im = im.crop((0, 0, cw, ch))
-            im = im.resize((x1 - x0, H), Image.LANCZOS)
+            # Key out the magenta at the source and take it out of edge pixels, then
+            # scale with premultiplied alpha so no magenta bleeds into the edges.
+            src = np.array(im).astype(np.float32)
+            kk = np.minimum(src[..., 0], src[..., 2]) - src[..., 1]
+            al = np.clip((150.0 - kk) / 90.0, 0.0, 1.0)
+            magc = np.array([255.0, 0.0, 255.0], dtype=np.float32)
+            safe = np.maximum(al, 0.05)[..., None]
+            un = np.clip((src - (1.0 - al[..., None]) * magc) / safe, 0, 255)
+            # JPEG smears colour a few pixels past the magenta: near it, take the purple
+            # cast out (lower red and blue together until neither is above green).
+            from PIL import ImageFilter
+            near = np.array(Image.fromarray(((al < 0.5) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(13))) > 0
+            spill = np.clip(np.minimum(un[..., 0], un[..., 2]) - un[..., 1], 0, None) * near
+            un[..., 0] -= spill
+            un[..., 2] -= spill
+            pre = un * al[..., None]
+            size = (x1 - x0, H)
+            ch_r = [Image.fromarray(pre[..., c]).resize(size, Image.BICUBIC) for c in range(3)]
+            ch_a = Image.fromarray(al).resize(size, Image.BICUBIC)
+            A2 = np.clip(np.array(ch_a), 0.0, 1.0)
+            rgb = np.stack([np.array(c) for c in ch_r], -1) / np.maximum(A2, 1e-3)[..., None]
+            rgba = np.concatenate([np.clip(rgb, 0, 255), (A2 * 255)[..., None]], -1).astype(np.uint8)
+            part = Image.fromarray(rgba, "RGBA")
             if x0 > 0:
-                mask = Image.new("L", im.size, 255)
-                ov = min(2 * OV, im.width)
-                for x in range(ov):
-                    mask.paste(int(255 * x / ov), (x, 0, x + 1, H))
-                im.putalpha(mask)
-            acc.alpha_composite(im, (x0, 0))
-        return np.array(acc.convert("RGB")).astype(np.int16)
+                # Fade in over the overlap so the seam blends.
+                ramp = np.ones((H, size[0]), dtype=np.float32)
+                ov = min(2 * OV, size[0])
+                ramp[:, :ov] = np.linspace(0, 1, ov)[None, :]
+                pa = np.array(part).astype(np.float32)
+                pa[..., 3] *= ramp
+                part = Image.fromarray(pa.astype(np.uint8), "RGBA")
+            acc.alpha_composite(part, (x0, 0))
+        arr = np.array(acc)
+        return arr[..., :3].astype(np.int16), arr[..., 3]
 
     def clean(art, orig):
-        # Magenta-ish pixels inside solid ground fall back to the original.
-        mag = (art[..., 0] > 170) & (art[..., 2] > 170) & (art[..., 1] < 110)
-        fix = mag & (orig[..., 3] > 0)
-        art[fix] = orig[..., :3][fix]
-        return art.astype(np.uint8), int(fix.sum()), int((orig[..., 3] > 0).sum())
+        # Inside solid ground, where the image left it empty (magenta), keep the original.
+        rgb, cov = art
+        fix = (cov < 128) & (orig[..., 3] > 0)
+        rgb = rgb.copy()
+        rgb[fix] = orig[..., :3][fix]
+        return rgb.astype(np.uint8), int(fix.sum()), int((orig[..., 3] > 0).sum())
 
-    outer = assemble("harita")
-    if outer is None:
+    outer_raw = assemble("harita")
+    if outer_raw is None:
         sys.exit("missing harita.png / harita_parcaN.png in " + a.art_dir)
     all_sel = [True] * len(layers)
-    outer, fixed, solid = clean(outer, composite(all_sel))
+    outer, fixed, solid = clean(outer_raw, composite(all_sel))
     own_out = owners(all_sel)
     inner = None
     if any(facade):
@@ -157,18 +184,12 @@ def main():
         for al in alphas:
             air |= al > 0
         air = ~air
-        rgb = outer.astype(np.int16)
-        k = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
-        da = np.clip((140 - k) / 100.0, 0.0, 1.0)
+        da = outer_raw[1].astype(np.float32) / 255.0
         da[~air] = 0
         m = Image.fromarray(((da > 0.5) * 255).astype(np.uint8))
         m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
         da *= np.array(m) > 0
-        g = rgb[..., 1]
-        clean_rgb = rgb.copy()
-        clean_rgb[..., 0] = np.minimum(rgb[..., 0], g + 60)
-        clean_rgb[..., 2] = np.minimum(rgb[..., 2], g + 60)
-        decor = (clean_rgb.astype(np.uint8), (da * 255).astype(np.uint8))
+        decor = (np.clip(outer_raw[0], 0, 255).astype(np.uint8), (da * 255).astype(np.uint8))
         print(f"decoration kept over empty air: {int((da > 0.5).sum())} px ({100 * (da > 0.5).sum() / max(1, air.sum()):.2f}% of the air)")
 
     new_layers = []
@@ -208,9 +229,9 @@ def main():
             folder = os.path.dirname(files[s["frames"][0][0]["file"]])
             os.makedirs(f"{A}/sprites/{folder}/art", exist_ok=True)
             yo = max(0, int(tl["y_offset"]))
-            # Native frame size: an earlier import may already have scaled the sprite.
-            old_sc = s.get("scale", 1.0) or 1.0
-            W0, H0 = round(s["width"] * old_sc), round(s["height"] * old_sc)
+            if "orig" not in s:
+                s["orig"] = {"width": s["width"], "height": s["height"], "frames": json.loads(json.dumps(s["frames"]))}
+            W0, H0 = s["orig"]["width"], s["orig"]["height"]
             sw, sh = max(1, round(W0 * a.scale)), max(1, round(H0 * a.scale))
             for i in range(len(s["frames"])):
                 fr = img.crop((i * W0, yo, i * W0 + W0, yo + H0))

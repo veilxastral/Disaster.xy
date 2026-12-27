@@ -19,7 +19,7 @@ def atlas(i):
     if i not in cache: cache[i]=Image.open(f'{A}/sprites/'+files[i]).convert('RGBA')
     return cache[i]
 def frame(name,i=0):
-    s=S[name]; im=Image.new('RGBA',(s['width'],s['height']))
+    s=S[name].get('orig') or S[name]; im=Image.new('RGBA',(s['width'],s['height']))
     for p in s['frames'][i]:
         a=atlas(p['file']); im.alpha_composite(a.crop((p['sx'],p['sy'],p['sx']+p['w'],p['sy']+p['h'])),(p['dx'],p['dy']))
     sc=s.get('scale',1.0) or 1.0
@@ -40,7 +40,7 @@ for n,name in enumerate(LEVELS,1):
         for tl in sorted(lays,key=lambda t:-t['depth']):
             s=S[tl['sprite']]
             for i in range(len(s['frames'])):
-                c.alpha_composite(frame(tl['sprite'],i),(i*round(s['width']*(s.get('scale',1.0) or 1.0)),max(0,int(tl['y_offset']))))
+                c.alpha_composite(frame(tl['sprite'],i),(i*(s.get('orig') or s)['width'],max(0,int(tl['y_offset']))))
         return c
     lays=regen_layers(r)
     comp=compose(lays)
